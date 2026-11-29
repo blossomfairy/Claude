@@ -4,7 +4,10 @@ Static web app: translates between 100+ languages. No server, account or API key
 
 ## Translation engines
 1. **On-device**: uses the browser's built-in Translator API (Chrome 138+ on desktop). Free and private, and it works offline once the language model is downloaded.
-2. **MyMemory fallback**: uses the free MyMemory API in other browsers, or when the on-device engine can't handle a language pair. The anonymous limit is about 5,000 words a day per IP address.
+2. **Google Translate public endpoint** (`translate.googleapis.com`, `client=gtx`): used in other browsers. It has no key and no daily word cap. Long text is split into sentence-aligned chunks and sent 4 at a time. It is unofficial, so Google may rate-limit very heavy use.
+3. **MyMemory**: a last-resort backup used only if Google fails. Its anonymous limit is about 5,000 words a day.
+
+The input has no length limit. Up to 5,000 characters it translates as you type; for longer text, press **Translate**.
 
 ## Features
 Auto-detects the source language, translates as you type, swaps languages, copies the result, reads text aloud (speech synthesis) and takes voice input (speech recognition, where the browser supports it). It also remembers your language choices.

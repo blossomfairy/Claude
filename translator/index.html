@@ -17,9 +17,9 @@
   </div>
   <div class="panes">
     <div class="pane">
-      <textarea id="input" placeholder="Type or paste text…" maxlength="5000"></textarea>
+      <textarea id="input" placeholder="Type or paste text…"></textarea>
       <div class="tools">
-        <span id="count">0 / 5000</span>
+        <span id="count">0 chars</span>
         <button id="speakIn" title="Listen">🔊</button>
         <button id="mic" title="Speak to type">🎤</button>
         <button id="clear" title="Clear">✕</button>
@@ -35,7 +35,7 @@
     </div>
   </div>
   <button id="go" class="primary">Translate</button>
-  <p class="note">Uses your browser's built-in on-device translator when available (Chrome 138+), otherwise the free MyMemory service. No sign-up, no key.</p>
+  <p class="note">Uses your browser's built-in on-device translator when available (Chrome 138+), otherwise Google Translate's free public endpoint (MyMemory as backup). No word limit, no sign-up, no key.</p>
 </main>
 <script src="langs.js"></script>
 <script src="app.js"></script>
