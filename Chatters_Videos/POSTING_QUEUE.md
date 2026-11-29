@@ -18,3 +18,10 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 
 Test: #1 (Marina, before first) and #2 (Asma, after first) are the hook test. Log skip rate, average watch and sends per reach for each after 48 h.
+
+## Trend refresh 2026-11-29 (gene) applied
+- Captions now carry search keywords (service + Saskatoon) because Instagram search weighs caption text over comments: #1 Marina, #3 Gabby, #4 Asma Christmas ("holiday hair"), #5 Asma.
+- Send-to-a-friend line added: #3 Gabby, #5 Asma, #7 Fola, #9 Gabby highlight. New first_comment.txt (5 tags max) for #3 and #5.
+- Kept: all cuts (20-26 s), SILENT versions, dates. Max 5 hashtags confirmed. Reels series linking removed (28 Oct 2026): don't plan "Part 1/2".
+- #1-3 were due Nov 24-28: if already posted, leave them.
+- Dec 1 clashes with Seniors Day: put Seniors Day in a story, not a second reel.
