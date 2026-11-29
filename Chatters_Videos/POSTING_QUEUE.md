@@ -13,7 +13,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 7 | Tue Dec 8 | Fola Stylist Highlight | `stylist_highlight/fola/` | D / E / F | `caption.txt` + `first_comment.txt` |
 | 8 | Thu Dec 10 | Rose layered cut & style (trend) | `rose_layers_trend/` | SILENT + trending (or X Jingle Bells) | `caption.txt` + `first_comment.txt` |
 | 9 | Sat Dec 12 | Gabby Stylist Highlight | `stylist_highlight/gabby/` | D / E / F | `caption.txt` + `first_comment.txt` |
-| 10 | Tue Dec 15 | Lorne men's perm (trend) | `lorne_perm_trend/` | D / E / F | `caption.txt` + `first_comment.txt` |
+| 10 | Tue Dec 15 | Lorne men's perm v2 (Lorne on camera + voice) | `lorne_perm_trend/` | `_v2_` D / E / F | `caption.txt` + `first_comment.txt` |
 
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 

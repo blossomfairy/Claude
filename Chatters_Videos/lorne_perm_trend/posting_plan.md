@@ -1,3 +1,11 @@
+# v2 (2026-11-29, use this): rebuilt on gene's research
+**Files:** `CHATTERS_LORNE_perm_trend_v2_D_pop.mp4` / `_v2_E_lofi.mp4` / `_v2_F_funk.mp4` (21.7 s; -14.1 LUFS / -1.1 to -1.3 dBTP; qc PASS, house_check talking PASS).
+- 0-4 s Lorne on camera, his voice ("Day after your perm…"), "Meet Lorne" → "Lorne, Elite Stylist" (face + voice in the first second: talking-to-camera was our 3.6x format; +10 % retention with a person in the first 3 s, Emplifi).
+- His perm-care tip continues over the wrap → curls B-roll, captions from his clip's own subtitles.
+- Back to Lorne + "Named in a 5-star Google review" → curls + "Men's perm, start to finish" → portrait + "Book with Lorne".
+- Caption carries the search keywords (men's perm, Saskatoon) and his tip (search weighs caption text, gene 2026-11-29).
+v1 (below, music-only) is the fallback.
+
 # Lorne men's perm trending reel (2026-11-29)
 
 | File | Music |
