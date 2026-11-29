@@ -10,7 +10,7 @@ Static web app: translates between 100+ languages. No server, account or API key
 Auto-detects the source language, translates as you type, swaps languages, copies the result, reads text aloud (speech synthesis) and takes voice input (speech recognition, where the browser supports it). It also remembers your language choices.
 
 ## Deploy on GitHub Pages
-1. Merge this folder and `.github/workflows/translator-pages.yml` into `main`.
+1. Merge this folder and `.github/workflows/translator-pages.yml` into the repo's default branch.
 2. Go to repo **Settings → Pages → Source** and select **GitHub Actions**.
 3. The workflow deploys the site to `https://<user>.github.io/<repo>/`. You can also run it manually from the **Actions** tab.
 
