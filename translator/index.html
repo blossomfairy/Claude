@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Translator</title>
+<meta name="description" content="Free translator for any language. No account, no API key.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Free Translator</h1>
+  <div class="bar">
+    <select id="src" aria-label="From language"></select>
+    <button id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+    <select id="dst" aria-label="To language"></select>
+  </div>
+  <div class="panes">
+    <div class="pane">
+      <textarea id="input" placeholder="Type or paste text…" maxlength="5000"></textarea>
+      <div class="tools">
+        <span id="count">0 / 5000</span>
+        <button id="speakIn" title="Listen">🔊</button>
+        <button id="mic" title="Speak to type">🎤</button>
+        <button id="clear" title="Clear">✕</button>
+      </div>
+    </div>
+    <div class="pane">
+      <textarea id="output" readonly placeholder="Translation"></textarea>
+      <div class="tools">
+        <span id="status"></span>
+        <button id="speakOut" title="Listen">🔊</button>
+        <button id="copy" title="Copy">📋</button>
+      </div>
+    </div>
+  </div>
+  <button id="go" class="primary">Translate</button>
+  <p class="note">Uses your browser's built-in on-device translator when available (Chrome 138+), otherwise the free MyMemory service. No sign-up, no key.</p>
+</main>
+<script src="langs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
