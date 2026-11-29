@@ -20,13 +20,14 @@ S = 1.30  # seconds per work shot (2 beats at 92 BPM)
 CTA_AT, TOTAL = 16.0, 20.5
 # (start, end, still, mode, label)   mode: "pan" = 9:16 crop from a tall still, "card" = whole frame over its blur
 SEG = [(0.0, 3.0, "portrait", "portrait", None), (3.0, 4.3, "portrait", "portrait2", None)]
-WORK = [("c1_before", "card", "Before"), ("c1_after", "pan", "After"), ("c2_after1", "pan", None),
-        ("c2_after3", "pan", None), ("c2_after2", "pan", None), ("c2_after4", "pan", None),
+WORK = [("c1_before", "card", "Before"), ("c1_after", "pan", "After"),
+        ("reel", "reel", None),  # 5.2 s of Gabby's own auburn reel in motion (user: "include the attached")
         ("c1_after", "pan", None), ("c2_after1", "pan", None), ("c2_after3", "pan", None)]
 t = 4.3
 for k, m, lab in WORK:
-    SEG.append((t, t + S, k, m, lab))
-    t += S
+    d = 4 * S if m == "reel" else S
+    SEG.append((t, t + d, k, m, lab))
+    t += d
 SEG.append((t, TOTAL, "portrait", "cta", None))
 assert abs(t - CTA_AT) < .01, t
 FLASH_AT = SEG[3][0]  # first "After"
@@ -113,6 +114,9 @@ for n in range(round(TOTAL * FPS)):
         fr = card(P[k], 1.03 + 0.02 * e, top=int(H * .06), width=980, dim=0.55)
     elif m == "cta":
         fr = card(P[k], 0.72 + 0.03 * e, top=int(H * .08), width=980, dim=0.5)
+    elif m == "reel":  # clean middle of the 2026-11-20 auburn reel (2.0-7.2 s: after the title, before the lower third)
+        n_ = min(len(os.listdir(f"{D}/src/reel")), int((tt - a) * 30) + 1)
+        fr = Image.open(f"{D}/src/reel/{n_:04d}.jpg").convert("RGB")
     elif m == "card":
         fr = card(P[k], 1.0 + 0.04 * e)
     else:
@@ -120,8 +124,8 @@ for n in range(round(TOTAL * FPS)):
     fr = fr.convert("RGBA")
     over(fr, O["meet"], 1.0 if tt < .3 else fade(tt, 0, 2.9, .3))
     over(fr, O["who"], fade(tt, 3.0, 4.25))
-    over(fr, O["skills"], fade(tt, SEG[4][0], SEG[6][1] - .05, .25))
-    over(fr, O["more"], fade(tt, SEG[8][0], CTA_AT - .05, .25))
+    over(fr, O["skills"], fade(tt, SEG[4][0], SEG[4][1] - .05, .25))
+    over(fr, O["more"], fade(tt, SEG[5][0], CTA_AT - .05, .25))
     over(fr, O["cta"], fade(tt, CTA_AT + .2, TOTAL + 1, .35))
     if lab:
         over(fr, LABELS[lab], fade(tt, a + .05, b - .05, .12))
