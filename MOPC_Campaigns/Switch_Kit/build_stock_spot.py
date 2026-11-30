@@ -24,7 +24,7 @@ SHOTS = [
 ]
 # Native vertical set (user 2026-11-30: "images already reel size, not YouTube"). (id, in, dur, caption, note, zoom)
 VSHOTS = [
-    ("705964874", 0.0, 3.0, "Thinking about a satellite \U0001F47D dish?", "woman at window, snowy branches, tea, candle (user: alien emoji = not from Canada)", 1.0),
+    ("705964874", 0.0, 3.0, "Thinking about a satellite\u00a0\U0001F47D dish?", "woman at window, snowy branches, tea, candle (user: alien emoji = not from Canada)", 1.0),
     ("687746285", 5.6, 3.0, "Fibre is reaching roads across Pictou County.", "snowy tree-lined country road POV; zoom crops dashboard; skips shed at 2.8s", 1.12),
     ("705693110", 3.4, 3.2, "Check your address first. Call 1-833-727-2256", "senior woman on phone at home, red cardigan", 1.0),
     ("2067654915", 1.25, 3.3, "We do the switch. You connect with your loved ones.", "couple in winter sweaters laughing at phone, wood windows", 1.0),
@@ -52,7 +52,7 @@ def font(size):
 
 
 def wrap(text, f, max_w):
-    words, lines, cur = text.split(), [], ""
+    words, lines, cur = text.split(" "), [], ""
     for w in words:
         t = (cur + " " + w).strip()
         if run_len(t, f, f.size) <= max_w:
@@ -61,8 +61,8 @@ def wrap(text, f, max_w):
             lines.append(cur)
             cur = w
     lines.append(cur)
-    if len(lines) > 1 and len(lines[-1].split()) == 1:  # no orphan last word: move one word down
-        prev = lines[-2].split()
+    if len(lines) > 1 and len(lines[-1].split(" ")) == 1:  # no orphan last word: move one word down
+        prev = lines[-2].split(" ")
         if len(prev) > 1:
             lines[-2], lines[-1] = " ".join(prev[:-1]), prev[-1] + " " + lines[-1]
     return lines
