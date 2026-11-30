@@ -1,0 +1,23 @@
+{
+  "_status": "DRAFT 2026-11-30. Names Starlink with no factual claim about it. Needs written client OK to name Starlink before posting.",
+  "_sources": {"phone": "1-833-727-2256, user-supplied (memory mopc-phone-number)", "starlink_naming": "user permission 2026-11-30 (memory mopc-starlink-naming)", "archetype": "CBC Dec 2023, resident switched to Starlink while fibre build was late (starlink-facts.md)"},
+  "output": "mopc_switch_fair_enough",
+  "formats": ["9x16", "16x9", "1x1"],
+  "sec_per_word": 0.5, "min_hold": 2.0, "pad": true,
+  "scenes": [
+    {"bg": "navy", "items": [
+      {"kind": "pop", "text": "Got Starlink?", "y": 0.38, "size": 110},
+      {"kind": "rise", "text": "Fair enough.", "y": 0.52, "size": 110, "at": 0.4}]},
+    {"bg": "purple", "items": [
+      {"kind": "rise", "text": "It made sense when", "y": 0.38, "size": 76},
+      {"kind": "rise", "text": "nothing reached your road.", "y": 0.50, "size": 76, "at": 0.3}]},
+    {"bg": "navy", "items": [
+      {"kind": "pop", "text": "Now fibre may be", "y": 0.38, "size": 90},
+      {"kind": "rise", "text": "at your road.", "y": 0.52, "size": 90, "at": 0.35}]},
+    {"bg": "purple", "items": [
+      {"kind": "pop", "text": "We do the switch", "y": 0.38, "size": 90},
+      {"kind": "rise", "text": "for you.", "y": 0.50, "size": 90, "at": 0.3},
+      {"kind": "pill", "text": "A local installer, start to finish", "y": 0.66, "size": 46, "at": 0.65}]}
+  ],
+  "end_card": {"cta": "Check your address."}
+}
