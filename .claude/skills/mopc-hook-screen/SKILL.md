@@ -39,7 +39,7 @@ Out-of-area towns (New Glasgow, Stellarton, Westville, Trenton, town of Pictou) 
 - Face first on video: the hook line is the speaker's own words plus a name tag with "Pictou County".
 - Medical Alert / seniors: reassure, never scare. "Peace of mind for living independently" beats "What if Mom falls".
 - Stream MSC: lead with the evening (couch, remote, search by voice), not specs; wording per `mopc-social-strategy`.
-- No speeds, prices, install cost, guarantees, competitor names, or unconfirmed names (FibreMax).
+- No speeds, prices, install cost, guarantees, competitor names (Starlink allowed: lint WARN, needs a dated source), or unconfirmed names (FibreMax).
 
 ## Test set (2026-11-30, heuristic)
 | Hook | Score | Verdict |

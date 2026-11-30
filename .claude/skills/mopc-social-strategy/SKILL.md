@@ -86,7 +86,7 @@ Weather rule: show the team working in winter; never claim service survives stor
   sign-off per piece**. Default: none in content.
 - Fibre install fee contradictory on the live site ($99 card vs free first 150 m): keep install cost out of ads.
 - "FibreMax", "The Way Internet Should Be", "FibreFirst Pro": unconfirmed; never use until the client confirms.
-- Never name competitors (Eastlink, Bell, Xplore, Rogers/Seaside, TekSavvy). **Exception (user, 2026-11-30): Starlink may be named** — dated source for every Starlink claim, no Starlink logo/mark graphics, no mocking Starlink or its users, all-in price comparisons, legal review before paid ads.
+- Never name competitors (Eastlink, Bell, Xplore, Rogers/Seaside, TekSavvy). **Exception (user, 2026-11-30): Starlink may be named** — dated source for every Starlink claim, no Starlink logo/mark graphics, no mocking Starlink or its users, all-in price comparisons, legal review before paid ads. All Starlink facts live in `references/starlink-facts.md` (dated, with sources).
 - **October "Towns" Google ad group** targets New Glasgow, Stellarton, Westville, Trenton, Pictou (keywords +
   headlines), and the workbook Overview lists them as geography, while paid-media-strategy says those towns are
   outside the service area. Confirm with the client before the group runs again.

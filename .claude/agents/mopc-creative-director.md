@@ -23,7 +23,7 @@ Hard rules:
 - Burn in captions.
 - Every narrative cut needs the four install-arc b-roll tracks.
 - Don't attribute endorsements a subject never made.
-- Don't name competitors.
+- Competitors: Starlink may be named (user, 2026-11-30) with a dated source for each Starlink fact, no Starlink logo/mark, no mockery; other competitors stay unnamed. Facts: `skills/mopc-social-strategy/references/starlink-facts.md`.
 - Disclose AI-generated shots.
 - Price, speed and install-fee claims need client sign-off.
 - Point people to the phone, 1-833-727-2256, not DMs.
