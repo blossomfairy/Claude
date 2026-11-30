@@ -1,0 +1,34 @@
+{
+  "_status": "EXAMPLE ONLY. Dates/hours are placeholders [TBC]: get the real holiday hours from MOPC before rendering for post.",
+  "_sources": {
+    "phone": "1-833-727-2256, user-supplied 2026-11-30 (memory note mopc-phone-number)",
+    "colours_font_endcard": "mopc-house-style SKILL.md"
+  },
+  "output": "mopc_holiday_hours",
+  "out_dir": "out",
+  "formats": ["9x16", "16x9", "1x1"],
+  "sec_per_word": 0.5,
+  "min_hold": 2.0,
+  "pad": true,
+  "scenes": [
+    {"bg": "navy", "items": [
+      {"kind": "pop", "text": "Holiday hours", "y": 0.38, "size": 120},
+      {"kind": "rise", "text": "MOPC Network office", "y": 0.52, "size": 60, "at": 0.4}
+    ]},
+    {"bg": "navy", "items": [
+      {"kind": "pill", "text": "Dec 24", "y": 0.30, "size": 56},
+      {"kind": "rise", "text": "[TBC hours]", "y": 0.42, "size": 72, "at": 0.3},
+      {"kind": "pill", "text": "Dec 25-26", "y": 0.60, "size": 56, "at": 0.6},
+      {"kind": "rise", "text": "[TBC hours]", "y": 0.72, "size": 72, "at": 0.9}
+    ]},
+    {"bg": "purple", "items": [
+      {"kind": "pop", "text": "Need help?", "y": 0.36, "size": 110},
+      {"kind": "rise", "text": "Call 1-833-727-2256", "y": 0.52, "size": 66, "at": 0.4}
+    ]},
+    {"bg": "navy", "items": [
+      {"kind": "pop", "text": "Happy holidays,", "y": 0.40, "size": 96},
+      {"kind": "rise", "text": "Pictou County", "y": 0.54, "size": 96, "at": 0.35}
+    ]}
+  ],
+  "end_card": {"cta": "Check your address."}
+}
