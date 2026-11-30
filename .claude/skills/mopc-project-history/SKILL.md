@@ -20,6 +20,7 @@ Otherwise, use these copies.
 ## Timeline (latest first)
 | Date | Work | Note |
 |---|---|---|
+| 11-30 | Starlink strategy (naming Starlink allowed): offer-led "Switch Kit" + empathy/local voice + dated facts; Track 1 deter new sign-ups (rebate rule, address check, keyword intercept), Track 2 win switchers; evidence-strength table; Gemini 3.5 Flash + Gemma 4 reviews → `MOPC_Strategy/`. Not yet cleared by client/legal | repo file |
 | 11-30 | Skills added in repo `.claude/skills/`: mopc-house-style, mopc-motion-reel, mopc-social-strategy, mopc-shoot-planner, mopc-hook-screen, mopc-tv-demo, mopc-community-replies, mopc-ad-cutdowns; agents in `.claude/agents/` | this file |
 | 11-30 | Dec 2026–Feb 2027 content research + audit → `MOPC_Content_Research_Dec2026-Feb2027.md` (repo root). Flags: Stream MSC has zero content; Oct "Towns" Google ad group may target out-of-area towns; Eastlink also runs TiVo (differentiate on local/fibre/municipal) | repo file |
 | 11-30 | Social replies point to phone 1-833-727-2256, not DMs | memory: mopc-phone-number |
