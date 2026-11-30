@@ -1,6 +1,6 @@
 ---
 name: mopc-shoot-planner
-description: "Plans MOPC Network shoots and indexes footage: install-arc shot lists, router/ONT hero, Stream MSC, winter b-roll, releases incl. paid use, ffprobe inventory. Use for 'MOPC shot list', 'release', 'ingest'."
+description: "Plans MOPC Network shoots and indexes footage: install-arc shot lists, router/ONT hero, Stream MSC, winter b-roll, paid-use releases, ffprobe inventory. Use for 'MOPC shot list', 'release', 'ingest'."
 ---
 
 # MOPC shoot planner

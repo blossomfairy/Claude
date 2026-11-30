@@ -99,4 +99,4 @@ revised per weekly marketing meeting Aug 26, 2026 — femudesign-owned, authorit
   comparative ("one of Canada's top-rated"), never superlative ("the best"), to stay
   defensible.
 - Canadian-owned/operator-operated framing is allowed and encouraged, but must stay
-  positive — never name Starlink or any competitor directly.
+  positive — never name a competitor directly. Exception (user, 2026-11-30): Starlink may be named, with sourced, dated claims only.

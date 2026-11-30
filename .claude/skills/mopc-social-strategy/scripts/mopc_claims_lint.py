@@ -19,7 +19,8 @@ SITE_PRICES = {65: "FibreFirst 1.0 Gbps", 115: "FibreFirst 2.5 Gbps", 49: "First
                75: "FirstHome 150", 99: "FirstHome 350 / wireless install fee", 79.95: "Business Pro 150",
                149.95: "Business Pro Gigabit / Static Pro 150", 34.99: "Affordable Access Plan (eligibility conditions required)",
                50: "Referral $50 Amazon.ca gift card"}
-COMPETITORS = ["eastlink", "starlink", "xplore", "teksavvy", "rogers", "seaside", "telus internet", "bell aliant"]
+# Starlink may be named (user, 2026-11-30); its factual claims still need a dated source.
+COMPETITORS = ["eastlink", "xplore", "teksavvy", "rogers", "seaside", "telus internet", "bell aliant"]
 UNCONFIRMED = {"fibremax": "'FibreMax' is unconfirmed (seen only on Chris McLean V2 footage). Not in brand guide.",
                "the way internet should be": "'The Way Internet Should Be' is an unconfirmed tagline (tech shirt in V2).",
                "fibrefirst pro": "No verified product called 'FibreFirst Pro' ($79.95 is Business Pro 150)."}
@@ -61,6 +62,8 @@ def lint(text, signed_off=False, ai=False, cta=True):
     for c in COMPETITORS:
         if re.search(r"\b" + re.escape(c) + r"\b", t):
             add("FAIL", "competitor", f"Competitor named ('{c}'). Never name competitors; differentiate on local team and address check.")
+    if "starlink" in t:
+        add("WARN", "starlink", "Starlink named (allowed since 2026-11-30). Every claim about Starlink needs a dated source + 'as of' line; no Starlink logo/mark graphics (Trademarks Act s.22); no disparaging humour; all-in price comparisons only.")
     if re.search(r"\bBell\b(?!s)", text) and not re.search(r"\b(jingle|church|door|sleigh|liberty) bell", t):
         add("FAIL", "competitor", "'Bell' looks like the competitor. Remove or rephrase.")
     for k, msg in UNCONFIRMED.items():
