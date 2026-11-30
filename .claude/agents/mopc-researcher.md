@@ -19,6 +19,6 @@ For context, load the `mopc-project-history` and `mopc-social-strategy` skills f
 Rules:
 - Cite a source URL for every claim and mark anything unverified. Never invent stats, dates or URLs.
 - Don't send the user's personal details to any external service.
-- Don't name competitors in recommended ad copy.
+- Starlink may be named (user, 2026-11-30) with a dated source for each Starlink fact, no Starlink logo/mark, no mockery; other competitors stay unnamed. Facts: `skills/mopc-social-strategy/references/starlink-facts.md`. Add new verified Starlink facts to that file's format in your report.
 
 Output: concise bullets. List 8–12 ranked opportunities, each with the idea, why now (evidence + URL), and format/platform. Then list the gaps.

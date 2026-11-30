@@ -21,7 +21,7 @@ Drafts only. **The user posts every reply themselves.** Never post, like or hide
 ## Never
 - Quote prices, speeds, install fees, timelines or outage ETAs unless the user gives you the current verified figure. The install fee is contradictory on the live site.
 - Admit fault, promise credits or refunds, or discuss someone's account in public.
-- Name or knock competitors.
+- Knock competitors. Starlink may be named neutrally and factually (e.g. "Lots of folks went with Starlink while fibre was being built, and that made sense"); never argue about it, never cite its prices/outages in replies. Other competitors stay unnamed.
 - Argue, or reply to obvious trolls/spam. Recommend that the user hide them instead.
 - Ask for an address, account number or phone number in public.
 

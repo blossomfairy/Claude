@@ -38,7 +38,7 @@ ffmpeg -hide_banner -i OUT.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12
 - The size matches the table exactly, and the bumper duration is ≤ 6.0 s (YouTube rejects 6.01 s).
 - Extract the 1 s and 4.9 s frames and confirm the logo and CTA are visible: `ffmpeg -ss 4.9 -i OUT.mp4 -frames:v 1 f.png`.
 - Run `mopc_house_check.py` (from `mopc-house-style`) and `mopc_qc.py` (from `mopc-video-editor`).
-- Copy must pass `mopc_claims_lint.py`: no unapproved price, speed or install-fee claims, and no competitor names.
+- Copy must pass `mopc_claims_lint.py`: no unapproved price, speed or install-fee claims, and no competitor names (Starlink allowed with a dated source; never its logo).
 
 ## Delivery
 - Save to the user's own Drive folder, `MOPC <Campaign> - <Mon YYYY>/`, never to femudesign's folder.
