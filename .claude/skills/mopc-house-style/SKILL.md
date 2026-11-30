@@ -73,7 +73,8 @@ Sources: footage-and-style, jeff-v19 (v22), testimonial-reel §v4.
 ## Brand + compliance
 - Colours: Navy `#284078` (ink), Green `#99C15C` (**CTA only**), Purple `#794E9E` (accent). brand-facts.
 - Say **subscribers**, never "customers". Slogan "Built by us. For us." (period version). brand-facts.
-- **Never name a competitor** (Starlink etc.) in copy or a kept soundbite. brand-facts (radio rules).
+- **Never name a competitor** in copy or a kept soundbite. brand-facts (radio rules). Exception (user,
+  2026-11-30, per repo mopc-brand-facts): Starlink may be named with dated, sourced claims only; no Starlink marks.
 - No speed figures, prices, plan tiers or coverage promises from interviewees; any price needs
   client sign-off ($65 FibreFirst 1.0 Gbps residential vs $79.95 Business Pro 150, unverified since). spec; brand-facts.
 - No interviewer-fed taglines as testimony (Jeff/Chris "reliable, affordable..."). video-editor "Rejected before".
@@ -93,6 +94,10 @@ Sources: footage-and-style, jeff-v19 (v22), testimonial-reel §v4.
 
 ## Open / unverified
 - The pill style was set on v19 and restated for v4 (2026-10-26); no v22 frame was re-measured here.
-- End-card background colour was never pixel-sampled to a hex; the check only looks for the green pill.
+- End-card background: `#F0F1F4` measured from the last frame of `/home/user/Claude/MOPC_Videos/*.mp4`
+  (2026-11-30); those renders' provenance is unverified, so treat the hex as approximate. Check = light >= 50 % + green pill.
 - Safe areas and caption placement are not machine-checked; eyeball a contact sheet.
-- `/home/user/Claude/MOPC_Videos/*.mp4` are 30 fps ad cuts (15.6-33.7 s), not testimonials; see the check results in the skill history.
+- Calibration 2026-11-30 on `/home/user/Claude/MOPC_Videos/*.mp4` (30 fps ad cuts, not testimonials; `--format cutplan`):
+  both `v2_Not_Everything_Is_Reliable` files PASS (-15.1/-15.2 LUFS); A (33.7 s, -27.4 LUFS) and B (30.7 s, -25.4) FAIL
+  length + loudness; C (15.6 s) FAILs loudness (-25.4). All pass end card + mopc_qc picture checks.
+  Negative test: C's first 10 s FAILs the end-card check (foliage gives 4.8 % green but only 2 % light).

@@ -147,9 +147,9 @@ def main():
         rows.append(("qc", "mopc_qc.py not found", "set $MOPC_QC", "WARN"))
 
     print(f"{a.video}  format={a.format}")
-    print(f"{'check':22}{'value':>40}  {'house':22}result")
+    print(f"{'check':22}{'value':>40}  {'house':30}result")
     for k, val, r, res_ in rows:
-        print(f"{k:22}{str(val):>40}  {r:22}{res_}")
+        print(f"{k:22}{str(val):>40}  {r:30}{res_}")
     print("Eyeball (not machine-checked): Onest Bold purple pills bottom y=1499, no text in top 250 / bottom 400,"
           " no hook/logo bug on testimonials, install-arc 4 tracks, cuts on pauses, no competitor names or"
           " third-party logos, 'subscribers' not 'customers'.")
