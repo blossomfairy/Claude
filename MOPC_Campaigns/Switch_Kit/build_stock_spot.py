@@ -22,6 +22,13 @@ SHOTS = [
     ("239313811", 3.4, 3.2, "Fibre is reaching roads across Pictou County.", "top-down spruce forest road in snow"),
     ("332597106", 2.6, 3.0, "We do the switch. You call the grandkids.", "senior waves at tablet; screen faces away"),
 ]
+# Native vertical set (user 2026-11-30: "images already reel size, not YouTube"). (id, in, dur, caption, note, zoom)
+VSHOTS = [
+    ("705964874", 0.0, 3.0, "Thinking about a satellite dish?", "woman at window, snowy branches, tea, candle", 1.0),
+    ("687746285", 5.6, 3.0, "Fibre is reaching roads across Pictou County.", "snowy tree-lined country road POV; zoom crops dashboard; skips shed at 2.8s", 1.12),
+    ("705693110", 3.4, 3.2, "Check your address first. Call 1-833-727-2256", "senior woman on phone at home, red cardigan", 1.0),
+    ("2067654915", 1.25, 3.3, "We do the switch. You call the grandkids.", "couple in winter sweaters laughing at phone, wood windows", 1.0),
+]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
 
@@ -46,7 +53,12 @@ def wrap(text, f, max_w):
         else:
             lines.append(cur)
             cur = w
-    return lines + [cur]
+    lines.append(cur)
+    if len(lines) > 1 and len(lines[-1].split()) == 1:  # no orphan last word: move one word down
+        prev = lines[-2].split()
+        if len(prev) > 1:
+            lines[-2], lines[-1] = " ".join(prev[:-1]), prev[-1] + " " + lines[-1]
+    return lines
 
 
 def pill_png(text, W, H, y_center, size, path):
@@ -119,14 +131,48 @@ def build_shot(stock, s, fmt, tmp, idx):
     return out
 
 
+def build_vshot(stock, s, tmp, idx):
+    aid, t0, dur, cap, _, zoom = s
+    cap_png = os.path.join(tmp, f"vcap{idx}.png")
+    pill_png(cap, 1080, 1920, 1400, 62 if idx == 0 else 58, cap_png)
+    w, h = int(1080 * zoom) // 2 * 2, int(1920 * zoom) // 2 * 2
+    fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
+          f"scale={w}:{h}:force_original_aspect_ratio=increase,crop=1080:1920:(iw-1080)/2:0[v0];"
+          "[v0][1:v]overlay=0:0,format=yuv420p[v]")
+    out = os.path.join(tmp, f"vshot{idx}.mp4")
+    run(["ffmpeg", "-y", "-i", os.path.join(stock, f"{aid}.mov"), "-i", cap_png, "-filter_complex", fc,
+         "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", "-preset", "medium", out])
+    return out
+
+
+def finish(stock, tmp, parts, total, out):
+    lst = os.path.join(tmp, os.path.basename(out) + ".txt")
+    open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
+    music = os.path.join(stock, "music_511566836.wav")
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", music, "-filter_complex",
+         f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st={total-1.2}:d=1.2,"
+         "loudnorm=I=-15:TP=-1.5:LRA=11[a]", "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-crf", "18",
+         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "-t", str(total), out])
+    print(out, f"{total:.1f}s")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stock")
     ap.add_argument("out")
     ap.add_argument("--formats", default="9x16,16x9")
+    ap.add_argument("--vertical", action="store_true", help="native 9:16 stock set (VSHOTS), Reels only")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
+    if a.vertical:
+        parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(VSHOTS)]
+        end = os.path.join(tmp, "vend.mp4")
+        run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
+             "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
+        finish(a.stock, tmp, parts + [end], sum(s[2] for s in VSHOTS) + END_SEC,
+               os.path.join(a.out, "mopc_switch_reel_before_you_buy_9x16.mp4"))
+        return
     for fmt in a.formats.split(","):
         parts = [build_shot(a.stock, s, fmt, tmp, i) for i, s in enumerate(SHOTS)]
         end_src = os.path.join(a.stock, f"mopc_switch_before_you_buy_{fmt}.mp4")

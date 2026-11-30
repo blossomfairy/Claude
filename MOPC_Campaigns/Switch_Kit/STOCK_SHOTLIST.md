@@ -10,7 +10,29 @@
 - signage
 - whether the action matches the caption
 
-## Spot: "Before you buy a dish" (9:16 + 16:9, 17.7 s)
+## REEL (native vertical, recommended): "Before you buy a dish" (9:16, 15.0 s)
+User, 2026-11-30: "images already reel size, not YouTube".
+- Every clip below was shot vertically (1080x1920), so it fills the frame: no bands and no blur.
+- Build: `build_stock_spot.py STOCK_DIR OUT_DIR --vertical`.
+- `mopc_house_check` exits 0 at −14.2 LUFS.
+
+| # | Adobe ID | In–out (s) | Caption | Why it fits |
+|---|---|---|---|---|
+| 1 | 705964874 | 0.0–3.0 | Thinking about a satellite dish? | Woman looks out at snow-loaded branches with tea and a candle. A cozy winter home |
+| 2 | 687746285 | 5.6–8.6 | Fibre is reaching roads across Pictou County. | Tree-lined snowy country road from the driver's seat. Zoomed 1.12× to crop out the dashboard. In point is after the corrugated shed at 2.8 s |
+| 3 | 705693110 | 3.4–6.6 | Check your address first. Call 1-833-727-2256 | Senior woman in a red cardigan on the phone at home. The action matches the caption |
+| 4 | 2067654915 | 1.25–4.55 | We do the switch. You call the grandkids. | Couple in winter knit sweaters by wooden windows, laughing at a phone |
+| 5 | (motion render) | last 2.5 s | Logo + "Check your address." | End card |
+
+Considered and rejected:
+- **708014566** (vertical spruce forest): dropped as a filler shot.
+- **Previewed only:**
+  - 521305768: tropical road
+  - 764897854: mountain highway with speedometer
+  - 540974360: plaid-shirt video call (a spare)
+  - 528528843: possible wheelchair in background
+
+## Spot: "Before you buy a dish" (9:16 band layout + 16:9, 17.7 s): 16:9/YouTube version
 Build: `build_stock_spot.py STOCK_DIR OUT_DIR`. Layout: in 9:16 the footage sits in a sharp centre band with a blurred fill above and below (house style); 16:9 is full frame. Captions use the purple pill.
 
 | # | Adobe ID | In–out (s) | Caption | Why it fits |
