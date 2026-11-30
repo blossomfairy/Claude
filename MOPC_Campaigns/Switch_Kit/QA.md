@@ -33,4 +33,11 @@ Not linted automatically:
 - before_you_buy, in 9x16, 16x9 and 1x1
 - fair_enough, in 9x16, 16x9 and 1x1
 
-**People spot (stock):** see the render report below.
+**People spot (stock), "Before you buy a dish":**
+- 17.7 s, in 9x16 and 16x9.
+- `mopc_house_check.py --format motion` exits 0 on both.
+- Contact sheet reviewed: every caption matches its action, and every shot is winter and rural.
+- Open items:
+  - The captions use Montserrat until the Onest font is added.
+  - The 16:9 captions are on the small side (52 px); consider 60 px for TV.
+  - Actors must never be captioned as subscribers.
