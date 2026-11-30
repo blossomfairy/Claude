@@ -61,12 +61,19 @@ def frame(p, t, w=270):
 
 
 def endcard(p, dur):
-    """Max share of pixels within RGB distance 45 of #99C15C over 3 frames in the last 1.5 s."""
-    best = 0.0
+    """Light card + green pill in any of 3 frames in the last 1.5 s -> (green share, light share).
+    Light = near-neutral >= 225 (MOPC_Videos end cards measure #F0F1F4); green = RGB dist < 45 of #99C15C.
+    Both are needed: outdoor foliage alone scores ~9 % green."""
+    best = (0.0, 0.0)
     for dt in (0.2, 0.8, 1.5):
         f = frame(p, dur - dt)
-        if f is not None:
-            best = max(best, float((np.linalg.norm(f - GREEN, axis=2) < 45).mean()))
+        if f is None:
+            continue
+        g = float((np.linalg.norm(f - GREEN, axis=2) < 45).mean())
+        lt = float(((f.min(2) >= 225) & (f.max(2) - f.min(2) < 20)).mean())
+        if lt >= 0.5 and g >= 0.002:
+            return g, lt
+        best = max(best, (g, lt), key=lambda x: x[1])
     return best
 
 
@@ -95,7 +102,7 @@ def run_qc(qc, path, graphic):
     for ln in r.stdout.splitlines():
         m = re.match(r"\s+(PASS|FAIL|INFO)\s+(\w+)\s+(.*)", ln)
         if m and m.group(2) != "loud":  # loudness is checked here against the house band
-            rows.append((f"qc:{m.group(2)}", m.group(3)[:60], "mopc_qc.py", m.group(1)))
+            rows.append((f"qc:{m.group(2)}", m.group(3)[:40], "mopc_qc.py", m.group(1)))
     if not rows:
         rows.append(("qc", (r.stderr or r.stdout).strip()[-60:], "mopc_qc.py", "FAIL (did not run)"))
     return rows
@@ -119,7 +126,7 @@ def main():
     add("resolution", f"{res[0]}x{res[1]}", "/".join(f"{w}x{h}" for w, h in F["res"]), res in F["res"])
     add("fps", round(fps, 3), "23.976/25/29.97/30", any(abs(fps - f) < 0.01 for f in FPS_OK))
     add("pix_fmt", v.get("pix_fmt"), "yuv420p", v.get("pix_fmt") == "yuv420p")
-    add("duration s", round(dur, 2), f"{F['dur'][0]}..{F['dur'][1]}", F["dur"][0] <= dur <= F["dur"][1])
+    add("duration s", round(dur, 2), f"{F['dur'][0]}..{F['dur'][1]}", F["dur"][0] <= dur <= F["dur"][1] + 0.05)  # 0.05 s = container rounding
     add("audio stream", len(aud), ">= 1", len(aud) >= 1)
     if aud:
         i, tp = loudness(a.video)
@@ -129,8 +136,8 @@ def main():
             ok = tp is not None and tp <= TP_MAX
             add("TP dBTP", tp, f"{TP_LOW}..{TP_MAX}", ok and tp >= TP_LOW, warn=ok)  # quieter than -3 = WARN
     if F["endcard"]:
-        g = endcard(a.video, dur)
-        add("end card green pill", f"{g:.2%}", ">= 0.20% (heuristic)", g >= 0.002)
+        g, lt = endcard(a.video, dur)
+        add("end card (heuristic)", f"pill {g:.1%} light {lt:.0%}", "pill>=0.2% light>=50%", g >= 0.002 and lt >= 0.5)
     n, cps = cut_rate(a.video, dur, a.thr)
     rows.append(("cuts/s (info)", f"{n} / {cps:.2f}", f"shipped {CUT_REF[0]}-{CUT_REF[1]}", "INFO"))
     qc = None if a.no_qc else find_qc()
@@ -140,9 +147,9 @@ def main():
         rows.append(("qc", "mopc_qc.py not found", "set $MOPC_QC", "WARN"))
 
     print(f"{a.video}  format={a.format}")
-    print(f"{'check':22}{'value':>22}  {'house':22}result")
+    print(f"{'check':22}{'value':>40}  {'house':22}result")
     for k, val, r, res_ in rows:
-        print(f"{k:22}{str(val):>22}  {r:22}{res_}")
+        print(f"{k:22}{str(val):>40}  {r:22}{res_}")
     print("Eyeball (not machine-checked): Onest Bold purple pills bottom y=1499, no text in top 250 / bottom 400,"
           " no hook/logo bug on testimonials, install-arc 4 tracks, cuts on pauses, no competitor names or"
           " third-party logos, 'subscribers' not 'customers'.")
