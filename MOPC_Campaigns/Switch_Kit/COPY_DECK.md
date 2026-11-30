@@ -184,8 +184,8 @@ Starlink is owned by SpaceX, a U.S. company. MOPC is owned by the Municipality o
 | Variant | Hook / super | Note |
 |---|---|---|
 | Control | Thinking about a satellite dish? | Current |
-| A, "alien" (user's wording) | Thinking about an alien satellite dish? | Lint PASS. On its own, readers may take "alien" as a space joke, not "foreign". Risks: reads as mocking current Starlink users; "alien" can feel pointed toward newcomers; Musk-politics comments |
-| B, "alien" with payoff | Thinking about an alien satellite? Fibre is homegrown in Pictou County. | Keeps the user's word; the second line makes "not from here" clear |
+| A, 👽 emoji (user's choice) | Thinking about a satellite 👽 dish? | The emoji does the "not from here" wink without the word. Risk: reads as mocking current Starlink users; Musk-politics comments. One emoji only |
+| B, 👽 with payoff | Thinking about a satellite 👽? Fibre is homegrown in Pictou County 🏡 | The second line makes "not from here" clear |
 | C, factual | Thinking about a U.S. satellite service? Fibre is owned right here in Pictou County. | Safest under Ad Standards clause 6: true, no mockery |
 | D, local idiom | Satellite from away, or fibre from home? | "From away" is the Maritime phrase for not-local. Warm, no jab |
 
