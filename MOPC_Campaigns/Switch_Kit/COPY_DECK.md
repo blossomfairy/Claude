@@ -178,5 +178,18 @@ Planned only. Recruit 2–3 real Starlink switchers. Ask open questions and neve
 
 ---
 
-## Lint and hook results
+## 9. "Not from here" angle: test variants (user request 2026-11-30)
+Starlink is owned by SpaceX, a U.S. company. MOPC is owned by the Municipality of Pictou County. Run these only as an A/B test against the control hook.
+
+| Variant | Hook / super | Note |
+|---|---|---|
+| Control | Thinking about a satellite dish? | Current |
+| A, 👽 emoji (user's choice) | Thinking about a satellite 👽 dish? | The emoji does the "not from here" wink without the word. Risk: reads as mocking current Starlink users; Musk-politics comments. One emoji only |
+| B, 👽 with payoff | Thinking about a satellite 👽? Fibre is homegrown in Pictou County 🏡 | The second line makes "not from here" clear |
+| C, factual | Thinking about a U.S. satellite service? Fibre is owned right here in Pictou County. | Safest under Ad Standards clause 6: true, no mockery |
+| D, local idiom | Satellite from away, or fibre from home? | "From away" is the Maritime phrase for not-local. Warm, no jab |
+
+Before running any of A–D:
+- Run them past `mopc-legal-redteam` and `mopc-audience-panel`.
+- Keep the municipal (PR) voice on C or D.
 See `QA.md`.

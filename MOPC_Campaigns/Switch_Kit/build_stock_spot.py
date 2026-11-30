@@ -20,14 +20,29 @@ SHOTS = [
     ("497291776", 0.3, 2.9, "Check your address first.", "senior woman alone at snowy window, mustard sweater (cut before man enters at 3.3s)"),
     ("431439508", 2.9, 3.1, "Call our local team: 1-833-727-2256", "she's on the phone, he points at the laptop"),
     ("239313811", 3.4, 3.2, "Fibre is reaching roads across Pictou County.", "top-down spruce forest road in snow"),
-    ("332597106", 2.6, 3.0, "We do the switch. You call the grandkids.", "senior waves at tablet; screen faces away"),
+    ("332597106", 2.6, 3.0, "We do the switch. You connect with your loved ones.", "senior waves at tablet; screen faces away"),
 ]
 # Native vertical set (user 2026-11-30: "images already reel size, not YouTube"). (id, in, dur, caption, note, zoom)
 VSHOTS = [
-    ("705964874", 0.0, 3.0, "Thinking about a satellite dish?", "woman at window, snowy branches, tea, candle", 1.0),
+    ("705964874", 0.0, 3.0, "Thinking about a satellite\u00a0\U0001F47D dish?", "woman at window, snowy branches, tea, candle (user: alien emoji = not from Canada)", 1.0),
     ("687746285", 5.6, 3.0, "Fibre is reaching roads across Pictou County.", "snowy tree-lined country road POV; zoom crops dashboard; skips shed at 2.8s", 1.12),
     ("705693110", 3.4, 3.2, "Check your address first. Call 1-833-727-2256", "senior woman on phone at home, red cardigan", 1.0),
-    ("2067654915", 1.25, 3.3, "We do the switch. You call the grandkids.", "couple in winter sweaters laughing at phone, wood windows", 1.0),
+    ("2067654915", 1.25, 3.3, "We do the switch. You connect with your loved ones.", "couple in winter sweaters laughing at phone, wood windows", 1.0),
+]
+# "Got Starlink? Fair enough." people reel (Starlink naming allowed, user 2026-11-30); different segments/clips from the reel above.
+VSHOTS_FAIR = [
+    ("705964874", 5.0, 3.0, "Got Starlink? Fair enough.", "same woman, now sipping tea, content", 1.0),
+    ("708014566", 2.0, 3.0, "It made sense when nothing reached your road.", "snowy spruce forest aerial: remoteness", 1.0),
+    ("2060585073", 0.0, 3.1, "Now fibre may be at your road. We do the switch for you.", "installer in work overalls explaining a clipboard checklist; face out of frame", 1.0),
+    ("2067654915", 5.0, 3.3, "You connect with your loved ones.", "couple in winter sweaters laughing at a phone", 1.0),
+]
+# Upgraded home wireless vs Starlink (client meeting 2026-11-26: "Starlink buster", nearly 30 towers, free month +
+# free installation if ordered before Dec 31). Offer wording + Starlink TV/phone claim still to verify.
+VSHOTS_WIRELESS = [
+    ("687746285", 16.6, 3.0, "No fibre on your road yet?", "snowy tree-lined country road POV (dash cropped)", 1.12),
+    ("708014566", 8.0, 3.4, "Our new home wireless fills the gaps from nearly 30 local towers.", "snowy spruce forest aerial", 1.0),
+    ("830861455", 4.0, 3.2, "TV and home phone too. Starlink doesn't offer those.", "grandmother and kids on couch watching TV; zoom crops TV edge", 1.15),
+    ("1764872782", 2.9, 3.4, "Order by Dec 31: a free month + free installation [TBC]", "family selfie by the Christmas tree", 1.0),
 ]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
@@ -45,20 +60,50 @@ def font(size):
 
 
 def wrap(text, f, max_w):
-    words, lines, cur = text.split(), [], ""
+    words, lines, cur = text.split(" "), [], ""
     for w in words:
         t = (cur + " " + w).strip()
-        if f.getlength(t) <= max_w:
+        if run_len(t, f, f.size) <= max_w:
             cur = t
         else:
             lines.append(cur)
             cur = w
     lines.append(cur)
-    if len(lines) > 1 and len(lines[-1].split()) == 1:  # no orphan last word: move one word down
-        prev = lines[-2].split()
+    if len(lines) > 1 and len(lines[-1].split(" ")) == 1:  # no orphan last word: move one word down
+        prev = lines[-2].split(" ")
         if len(prev) > 1:
             lines[-2], lines[-1] = " ".join(prev[:-1]), prev[-1] + " " + lines[-1]
     return lines
+
+
+EMOJI_FONT = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+
+
+def is_emoji(ch):
+    return ord(ch) >= 0x1F000 or 0x2600 <= ord(ch) <= 0x27BF
+
+
+def emoji_img(ch, size):
+    f = ImageFont.truetype(EMOJI_FONT, 109)
+    im = Image.new("RGBA", (136, 128), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((0, 0), ch, font=f, embedded_color=True)
+    im = im.crop(im.getbbox())
+    return im.resize((int(im.width * size / im.height), size), Image.LANCZOS)
+
+
+def run_len(text, f, size):
+    return sum(size * 1.05 if is_emoji(c) else f.getlength(c) for c in text) if any(is_emoji(c) for c in text) else f.getlength(text)
+
+
+def draw_run(img, d, x, y, text, f, size):
+    for c in text:
+        if is_emoji(c):
+            e = emoji_img(c, int(size * 0.95))
+            img.alpha_composite(e, (int(x), int(y + size * 0.1)))
+            x += size * 1.05
+        else:
+            d.text((x, y), c, font=f, fill=WHITE)
+            x += f.getlength(c)
 
 
 def pill_png(text, W, H, y_center, size, path):
@@ -68,12 +113,12 @@ def pill_png(text, W, H, y_center, size, path):
     f = font(size)
     lines = wrap(text, f, int(W * 0.78))
     lh = int(size * 1.25)
-    tw = max(f.getlength(l) for l in lines)
+    tw = max(run_len(l, f, size) for l in lines)
     pw, ph = int(tw + size * 1.2), lh * len(lines) + int(size * 0.7)
     x0, y0 = (W - pw) // 2, int(y_center - ph / 2)
     d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=int(size * 0.6), fill=PURPLE + (240,))
     for i, l in enumerate(lines):
-        d.text(((W - f.getlength(l)) / 2, y0 + size * 0.35 + i * lh), l, font=f, fill=WHITE)
+        draw_run(img, d, (W - run_len(l, f, size)) / 2, y0 + size * 0.35 + i * lh, l, f, size)
     img.save(path)
 
 
@@ -162,16 +207,19 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--formats", default="9x16,16x9")
     ap.add_argument("--vertical", action="store_true", help="native 9:16 stock set (VSHOTS), Reels only")
+    ap.add_argument("--set", default="dish", choices=["dish", "fair", "wireless"], help="which vertical reel")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
     if a.vertical:
-        parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(VSHOTS)]
+        shots, name = {"dish": (VSHOTS, "before_you_buy"), "fair": (VSHOTS_FAIR, "fair_enough"),
+                       "wireless": (VSHOTS_WIRELESS, "wireless_vs_starlink")}[a.set]
+        parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(shots)]
         end = os.path.join(tmp, "vend.mp4")
         run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
              "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
-        finish(a.stock, tmp, parts + [end], sum(s[2] for s in VSHOTS) + END_SEC,
-               os.path.join(a.out, "mopc_switch_reel_before_you_buy_9x16.mp4"))
+        finish(a.stock, tmp, parts + [end], sum(s[2] for s in shots) + END_SEC,
+               os.path.join(a.out, f"mopc_switch_reel_{name}_9x16.mp4"))
         return
     for fmt in a.formats.split(","):
         parts = [build_shot(a.stock, s, fmt, tmp, i) for i, s in enumerate(SHOTS)]
