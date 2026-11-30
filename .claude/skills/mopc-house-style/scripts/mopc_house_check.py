@@ -53,9 +53,9 @@ def loudness(p):
 
 
 def frame(p, t, w=270):
-    raw = sh(["ffmpeg", "-v", "error", "-ss", f"{max(t, 0):.3f}", "-i", p, "-frames:v", "1",
-              "-vf", f"scale={w}:-2", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
-    out = subprocess.run(raw.args, capture_output=True).stdout
+    out = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(t, 0):.3f}", "-i", p, "-frames:v", "1",
+                          "-vf", f"scale={w}:-2", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
     h = len(out) // (w * 3)
     return np.frombuffer(out, np.uint8)[: h * w * 3].reshape(h, w, 3).astype(int) if h else None
 
