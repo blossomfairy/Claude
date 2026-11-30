@@ -70,8 +70,46 @@ Rejected, with reasons (P(offend) for "Anyone up there?" was 0.30, the highest o
 - "Stop worrying about your data cap": Starlink's residential plans don't use caps in that way. Unverified.
 - "Paying $140+/mo?": an unverified price.
 
-## Research status (2026-11-30)
+## Evidence strength: what this plan rests on
 All Starlink and rebate facts come from **web-search snippets**. The network blocked starlink.com, buildns.ca, support.google.com and other source pages. Confirm the live pages before any fact goes into copy.
+
+### A. Backed by published sources
+| Claim | Source | Strength |
+|---|---|---|
+| Comparative ads raise attention and purchase intent but lower credibility | Grewal et al. 1997, *Journal of Marketing* (meta-analysis of 77 studies) | Strong |
+| Negative or disparaging comparisons cause counter-arguing | *Marketing Letters* 1993 (citation only moderately certain) | Moderate |
+| Older adults prefer rational over emotional appeals | UK study, *Journal of Advertising Research* (exact citation not confirmed) | Moderate–weak |
+| Underdog brand stories raise purchase intent and loyalty | Paharia et al. 2011, *Journal of Consumer Research* | Strong |
+| Top switching barriers are hassle, fear of problems after switching, and confusion | Ofcom (UK regulator) research | Strong (UK, not Canada) |
+| Community pride alone stalls; community groups plus digital help scale | Olds AB (~50% take-up, sold to Telus); Chattanooga EPB (70%) | Moderate (second-hand figures) |
+| Starlink: weather and tree dropouts, 75–100 W draw, July 2025 outage, 24/7 phone support, 12-month commitment, deprioritised tiers, Standby Mode, Residential tied to one address | Starlink support pages and news, via snippets | Moderate; re-verify live |
+| NS rebate is only for addresses fibre or fixed wireless can't feasibly reach | buildns.ca FAQ, via snippet, undated | Moderate; re-verify live |
+| Keyword bidding on a competitor's mark is not unlawful by itself; confusing ad text is the risk | *VCC v. Vancouver Career College*, 2017 BCCA 41, as summarised by law firms | Strong (not legal advice) |
+| s.22 trademark risk from graphic use of a mark; prior testing for performance claims; all-in pricing; private Competition Tribunal access since 2025 | Law-firm summaries; Competition Bureau | Moderate (not legal advice) |
+
+### B. Judgment or simulation, not evidence
+| Item | What it actually is |
+|---|---|
+| Ranking: offer > empathy/local > community > facts > humour | Team judgment built on section A. Gemini 3.5 Flash and Gemma 4 agreed, but AI agreement is opinion, not proof |
+| Focus group (Marg, Dave, Kayla) | **Role-play by an AI agent.** No real people were asked |
+| Hook scores (P(stop), P(offend)) | One model's estimate (Gemma 4, single pass), not measured audience behaviour |
+| Offline hook-scorer verdicts | Keyword rules with hand-set weights |
+| Switch Kit, upfront credit, backup angle, contract-date message | Strategic ideas; no study shows they work for MOPC |
+| Legal red-team | An AI agent, not a lawyer. Items marked "(?)" were uncertain |
+| Promo deals expiring around Jan 2027 | An inference from when the 2026 promotions ran |
+| ~$139 per conversion on competitor search terms | MOPC's earlier internal notes, not new research |
+
+### C. Not verified yet
+- Current Starlink prices and cancel fee in Pictou County.
+- Price of Starlink Standby Mode in Canada.
+- MOPC's own current prices, upload speed, latency, uptime, and ONT/router power draw.
+- Whether the rebate program is still running in its current form.
+
+### D. How to turn this into real evidence
+1. Interview 6–8 real Starlink users in fibre-served areas. This replaces the simulated focus group.
+2. Run a small paid A/B test of the top 3 hooks on Facebook, about $100–200 each, measuring 3-second view rate and clicks. This replaces the model scores.
+3. Build a substantiation file: MOPC's measured speeds, uptime and power draw, plus dated screenshots of Starlink's terms and the rebate FAQ.
+4. Get a short review by an advertising lawyer before any paid ad names Starlink.
 
 ## Never
 - The Starlink logo or mark in graphics.
