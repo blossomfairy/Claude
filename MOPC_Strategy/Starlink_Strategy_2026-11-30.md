@@ -24,12 +24,12 @@ All deterrents must be true, dated and sourced. Under Canadian law, scare claims
 | Lever | How it deters | Status |
 |---|---|---|
 | **"Before you buy a dish, check your address."** | Puts the address check at the decision point. Buyers may not know fibre reaches them. | Ready; makes no claims |
-| **Rebate rule** | The NS $1,000 satellite rebate is for addresses fibre or fixed wireless can't reach. If MOPC serves your address, you likely pay full hardware cost. | **Verifying** (current program terms) |
+| **Rebate rule** | The NS rebate (up to $1,000, hardware/shipping/install/tax only) is "available to homes and businesses that can't feasibly be reached by a fibre or fixed wireless solution", or as an interim option in unfinished project areas. Copy: "If fibre can reach you, the province's satellite rebate likely doesn't apply. Check your address." Point people to the official checker; don't decide eligibility for them. | Snippet of the buildns.ca FAQ, undated. Confirm the live page before use |
 | **2-year total cost, side by side** | Starlink hardware + monthly fee + any one-time charges + 12-month commitment, against MOPC's all-in price | Needs verified prices for both |
-| **"What you're signing" explainer** | Commitment length, prorated cancel fee, deprioritised plans, quoted from Starlink's own terms | **Verifying** |
+| **"What you're signing" explainer** | 12-month commitment on $0-hardware deals; 100/200 Mbps plans are deprioritised below Max at busy times; the 30-day trial is a hardware refund, not a free month; Residential is tied to one service address. The cancel-fee amount ("from $499, dropping ~$42/month") is **unverified**. | Snippets, medium confidence. Don't print prices or fees: they change monthly (half price on 2026-11-30) |
 | **Local vs remote help** | "Your installer lives here. Your support line is local." Never say "no support". | Ready |
 | **Business: upload + uptime** | Parallel-run trial; MOPC's measured upload speeds | Needs MOPC specs |
-| **Search + social intercept** | Google ads on Starlink-intent searches and Meta ads to Starlink-interest audiences, limited to fibre-served areas, landing on the address check. Past competitor-term search ads cost about $139 per conversion with generic copy; retest with an intercept-specific landing page. | Client decision; **verifying** trademark-keyword rules |
+| **Search + social intercept** | Bid on "Starlink" keywords (low legal risk per VCC v. Vancouver Career College, 2017 BCCA 41), but keep "Starlink" **out of ad text and headlines**: Google removes it there on the trademark owner's complaint. Make "MOPC Network" and municipal ownership obvious at first glance so nobody is confused. Meta ads to Starlink-interest audiences; fibre-served areas only. Past competitor-term ads cost about $139 per conversion with generic copy; retest with an intercept landing page. | Client decision + legal sign-off |
 | **Social proof** | Neighbours saying "I checked first" | Needs releases |
 
 ## Track 2 campaign
@@ -38,7 +38,7 @@ All deterrents must be true, dated and sourced. Under Canadian law, scare claims
 | **Switch Kit** | Done-for-you install (a local tech moves your devices); money-back trial with plain terms; a cancel/return checklist for Starlink | Alternative-strategy agent; all reviewers |
 | Fee relief | Give an **upfront credit at install**, not a credit spread over months; Starlink's cancel fee itself is not paid by MOPC | Legal red-team (a taxpayer-funded buyout needs council approval); Gemini (cash flow for seniors) |
 | **TV setup included** | Stream MSC setup and a show-me session at install | Gemini (TV switching anxiety in 65+) |
-| Keep your dish | Business customers keep it as failover; families take it to the camp **only after verifying Starlink's move/plan rules** | Focus group (business owner); Gemma (misleading risk) |
+| Keep your dish | Business customers keep it as failover; Starlink offers a paid **Standby Mode** (Canadian price unverified, about $7–10/month). Camp use: Residential is tied to one address, and moving needs the Roam plan or may fail where capacity is full. **Drop the camp angle from copy.** | Focus group (business owner); research 2026-11-30 |
 | Check your contract end date | Message aimed at Jan 2027, when 12-month free-hardware deals expire | Focus group (young parent) |
 | Business track | Run both services side by side before cutover, so no downtime; give upload speeds and a response time | Focus group (business owner) |
 | Video calls with the grandkids | Sell stability (no freezing), not Mbps | Gemma; Gemini |
@@ -54,7 +54,8 @@ Screened 2026-11-30 two ways: by Gemma 4 31B as a Jev-style judge (single pass, 
 |---|---|---|---|---|
 | "Fibre just reached your road. What happens to your Starlink?" (Gemini) | 2 | 0.85 | 0.05 | Use |
 | "Before you buy a dish, check your address." | 1 | not scored | — | Use; no claims |
-| "Love your Starlink? Keep it for the camp. Fibre at home." (Gemini) | 2 | 0.80 | 0.05 | Use once the move rules are verified |
+| "Love your Starlink? Keep it for the camp. Fibre at home." (Gemini) | 2 | 0.80 | 0.05 | **Dropped.** Residential is tied to one address, so the line would mislead |
+| "Keep Starlink as your backup. Make fibre your main line." | 2 (business) | not scored | — | Candidate; mention Standby Mode only once its price is verified |
 | "Got Starlink? Fair enough. Fibre may have reached your road." | 2 | 0.75 | 0.05 | Use |
 | "Is your Starlink deal ending? Check your date." | 2 | 0.90* | 0.10 | Use. Reworded from "ends in January" because claim risk was 0.80 |
 | "Video calls with the grandkids, clear as day." | 1+2 | 0.80* | 0.00 | Reworded from "without the freeze", a performance claim (HOLD) |
@@ -68,6 +69,9 @@ Rejected, with reasons (P(offend) for "Anyone up there?" was 0.30, the highest o
 - "Reliable even in a Nova Scotia winter": an unsubstantiated weather claim.
 - "Stop worrying about your data cap": Starlink's residential plans don't use caps in that way. Unverified.
 - "Paying $140+/mo?": an unverified price.
+
+## Research status (2026-11-30)
+All Starlink and rebate facts come from **web-search snippets**. The network blocked starlink.com, buildns.ca, support.google.com and other source pages. Confirm the live pages before any fact goes into copy.
 
 ## Never
 - The Starlink logo or mark in graphics.
