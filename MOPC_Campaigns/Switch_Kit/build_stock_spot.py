@@ -36,6 +36,14 @@ VSHOTS_FAIR = [
     ("2060585073", 0.0, 3.1, "Now fibre may be at your road. We do the switch for you.", "installer in work overalls explaining a clipboard checklist; face out of frame", 1.0),
     ("2067654915", 5.0, 3.3, "You connect with your loved ones.", "couple in winter sweaters laughing at a phone", 1.0),
 ]
+# Upgraded home wireless vs Starlink (client meeting 2026-11-26: "Starlink buster", nearly 30 towers, free month +
+# free installation if ordered before Dec 31). Offer wording + Starlink TV/phone claim still to verify.
+VSHOTS_WIRELESS = [
+    ("687746285", 16.6, 3.0, "No fibre on your road yet?", "snowy tree-lined country road POV (dash cropped)", 1.12),
+    ("708014566", 8.0, 3.4, "Our new home wireless fills the gaps from nearly 30 local towers.", "snowy spruce forest aerial", 1.0),
+    ("830861455", 4.0, 3.2, "TV and home phone too. Starlink doesn't offer those.", "grandmother and kids on couch watching TV; zoom crops TV edge", 1.15),
+    ("1764872782", 2.9, 3.4, "Order by Dec 31: a free month + free installation [TBC]", "family selfie by the Christmas tree", 1.0),
+]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
 
@@ -199,12 +207,13 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--formats", default="9x16,16x9")
     ap.add_argument("--vertical", action="store_true", help="native 9:16 stock set (VSHOTS), Reels only")
-    ap.add_argument("--set", default="dish", choices=["dish", "fair"], help="which vertical reel")
+    ap.add_argument("--set", default="dish", choices=["dish", "fair", "wireless"], help="which vertical reel")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
     if a.vertical:
-        shots, name = (VSHOTS, "before_you_buy") if a.set == "dish" else (VSHOTS_FAIR, "fair_enough")
+        shots, name = {"dish": (VSHOTS, "before_you_buy"), "fair": (VSHOTS_FAIR, "fair_enough"),
+                       "wireless": (VSHOTS_WIRELESS, "wireless_vs_starlink")}[a.set]
         parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(shots)]
         end = os.path.join(tmp, "vend.mp4")
         run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),

@@ -18,6 +18,7 @@ Confidence: H = official source, or several sources agree. M = one news source. 
 | Standby mode | Paid low-speed pause, about $15 a month in Canada (reports conflict) | weconnectsky.com ; driveteslacanada.ca | L |
 | Address-bound | A Residential plan is tied to one address; using it elsewhere needs the Roam plan, or may fail where capacity is full | starlink.com support article e9b3304e… | M |
 | Deprioritisation | 100/200 plans rank below Max at busy times | rvmobileinternet.com (US) | M |
+| TV / home phone | Starlink sells internet only: no TV service and no home phone line for residential customers (claim raised by Mike Richard, MOPC meeting 2026-11-26). **Verify on starlink.com/ca before use** | client meeting; general knowledge | L |
 | Support | 24/7 phone line in Canada since Feb 2026, 1-888-864-1321. **Never claim "no phone support."** | teslanorth.com 2026-02-12 ; starlink.com support | M |
 | Tax | Prices exclude tax. NS HST is 14% (since Apr 2025) | general knowledge, verify | M |
 
