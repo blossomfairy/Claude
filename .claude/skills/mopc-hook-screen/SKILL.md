@@ -30,7 +30,7 @@ Exit 1 if any hook FAILs the claims lint (`mopc-social-strategy/scripts/mopc_cla
 | tone | label | warm | hype (exclamation, "blazing", "act now") or anxious (falls, emergency, alone, "what if") cost 2; generic flagged |
 | claims | PASS/WARN/FAIL | | WARN costs 1; FAIL = CUT regardless of score |
 
-Verdict: **SHIP** 7+, **REVISE** 5-6, **CUT** under 5 or any claims FAIL. Each hook gets fix notes.
+Verdict: **SHIP** 7+, **REVISE** 5-6, **CUT** under 5 or any claims FAIL, **HOLD** = would ship but carries a performance claim (reliable, winter/storm, no freeze/lag, data cap, faster than) with no substantiation file yet. Each hook gets fix notes.
 Out-of-area towns (New Glasgow, Stellarton, Westville, Trenton, town of Pictou) count as a claims WARN.
 
 ## Writing hooks that pass

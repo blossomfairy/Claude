@@ -28,6 +28,10 @@ OUT_OF_AREA = ["new glasgow", "stellarton", "westville", "trenton"]  # paid-medi
 GUARANTEE = [r"never drops?", r"never (?:goes|go) down", r"never buffers?", r"\b100\s*%", r"guarantee[ds]?", r"always[ -]on",
              r"no (?:more )?outages", r"zero (?:downtime|outages|lag)", r"lag[- ]free", r"uninterrupted", r"unlimited",
              r"works? (?:in|through) (?:any|every) (?:storm|weather)", r"never (?:lose|lost) (?:connection|internet)"]
+# Performance claims that need a substantiation file (tested, dated) before use (Competition Act s.74.01(1)(b)).
+PERFORMANCE = [r"\breliab\w*", r"\bdependab\w*", r"(?:even )?in (?:a |any |the )?(?:nova scotia |ns )?(?:winter|storm|blizzard|snow)",
+               r"without (?:the )?(?:freez\w*|lag|buffer\w*|drop\w*)", r"no (?:more )?(?:freez\w*|lag|buffer\w*|drop\w*)",
+               r"\bdata caps?\b", r"\b(?:faster|fastest|better|best|more reliable|most reliable|stronger) than\b", r"\bfastest\b"]
 HYPE = [r"blazing", r"game[- ]chang", r"lightning[- ]fast", r"\bact now\b", r"limited time", r"\bhurry\b", r"don'?t miss",
         r"\bthe best\b", r"\bfastest\b", r"\b#1\b", r"number one", r"cheapest"]
 CTA = [r"mopcnetwork\.ca", r"check (?:your |what'?s available at your )?(?:address|availability)", r"what'?s available at your",
@@ -86,6 +90,10 @@ def lint(text, signed_off=False, ai=False, cta=True):
         m = re.search(g, t)
         if m:
             add("FAIL", "guarantee", f"Guarantee wording '{m.group(0)}'. Claim reliability through story, never absolutes.")
+    for pf in PERFORMANCE:
+        m = re.search(pf, t)
+        if m:
+            add("WARN", "performance", f"Performance claim '{m.group(0)}'. Needs a dated substantiation file (tested speeds/uptime/power) before use; show it through a subscriber's story instead.")
     for h in HYPE:
         m = re.search(h, t)
         if m:

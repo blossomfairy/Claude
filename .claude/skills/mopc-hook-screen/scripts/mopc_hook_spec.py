@@ -8,7 +8,7 @@ Optional model path (port of kidvy_hook_spec.py -> system_one.py; needs torch + 
   python mopc_hook_spec.py --file hooks.txt --spec spec.json
   python <kidvy-jev>/scripts/system_one.py spec.json --model Qwen/Qwen2.5-1.5B-Instruct
 Scores: clarity_muted 0-4, stop_scroll 0-4, local_cue 0-2 (total /10), tone, claims (mopc_claims_lint).
-Verdict: CUT if claims FAIL or total<5, REVISE 5-6, SHIP >=7 (tone hype/anxious costs 2, claim WARN costs 1).
+Verdict: CUT if claims FAIL or total<5, REVISE 5-6, SHIP >=7 (HOLD instead of SHIP while a performance claim lacks substantiation) (tone hype/anxious costs 2, claim WARN costs 1).
 """
 import argparse, json, re, sys
 from pathlib import Path
@@ -75,6 +75,8 @@ def score(hook):
     total = clarity + stop + local - (2 if tone in ("hype", "anxious") else 0) - (1 if warns else 0)
     total = max(0, total)
     verdict = "CUT" if fails or total < 5 else ("REVISE" if total < 7 else "SHIP")
+    if verdict == "SHIP" and any(lvl == "WARN" and r == "performance" for lvl, r, _ in claims):
+        verdict = "HOLD"  # performance claim: ship only once the substantiation file exists
     notes = []
     if local == 0:
         notes.append("add a local cue (Pictou County / neighbour / local team)")
