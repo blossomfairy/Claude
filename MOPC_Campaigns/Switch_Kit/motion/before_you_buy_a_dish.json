@@ -1,0 +1,24 @@
+{
+  "_status": "DRAFT 2026-11-30. No prices, speeds or Starlink facts. Safe pending client OK on the Switch Kit line.",
+  "_sources": {"phone": "1-833-727-2256, user-supplied (memory mopc-phone-number)", "style": "mopc-house-style"},
+  "output": "mopc_switch_before_you_buy",
+  "formats": ["9x16", "16x9", "1x1"],
+  "sec_per_word": 0.5, "min_hold": 2.0, "pad": true,
+  "scenes": [
+    {"bg": "navy", "items": [
+      {"kind": "pop", "text": "Thinking about", "y": 0.36, "size": 96},
+      {"kind": "rise", "text": "a satellite dish?", "y": 0.50, "size": 96, "at": 0.35}]},
+    {"bg": "purple", "items": [
+      {"kind": "pop", "text": "Check your address", "y": 0.40, "size": 100},
+      {"kind": "rise", "text": "first.", "y": 0.54, "size": 100, "at": 0.35}]},
+    {"bg": "navy", "items": [
+      {"kind": "rise", "text": "Fibre is reaching roads", "y": 0.38, "size": 72},
+      {"kind": "rise", "text": "across Pictou County", "y": 0.50, "size": 72, "at": 0.3},
+      {"kind": "pill", "text": "Built here. Installed by neighbours.", "y": 0.66, "size": 48, "at": 0.7}]},
+    {"bg": "purple", "items": [
+      {"kind": "pop", "text": "We do the switch", "y": 0.40, "size": 96},
+      {"kind": "rise", "text": "for you.", "y": 0.54, "size": 96, "at": 0.35},
+      {"kind": "rise", "text": "Call 1-833-727-2256", "y": 0.70, "size": 60, "at": 0.7}]}
+  ],
+  "end_card": {"cta": "Check your address."}
+}
