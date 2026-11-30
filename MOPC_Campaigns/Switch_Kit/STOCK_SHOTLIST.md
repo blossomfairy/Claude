@@ -21,7 +21,7 @@ User, 2026-11-30: "images already reel size, not YouTube".
 | 1 | 705964874 | 0.0–3.0 | Thinking about a satellite dish? | Woman looks out at snow-loaded branches with tea and a candle. A cozy winter home |
 | 2 | 687746285 | 5.6–8.6 | Fibre is reaching roads across Pictou County. | Tree-lined snowy country road from the driver's seat. Zoomed 1.12× to crop out the dashboard. In point is after the corrugated shed at 2.8 s |
 | 3 | 705693110 | 3.4–6.6 | Check your address first. Call 1-833-727-2256 | Senior woman in a red cardigan on the phone at home. The action matches the caption |
-| 4 | 2067654915 | 1.25–4.55 | We do the switch. You call the grandkids. | Couple in winter knit sweaters by wooden windows, laughing at a phone |
+| 4 | 2067654915 | 1.25–4.55 | We do the switch. You connect with your loved ones. | Couple in winter knit sweaters by wooden windows, laughing at a phone |
 | 5 | (motion render) | last 2.5 s | Logo + "Check your address." | End card |
 
 Considered and rejected:
@@ -41,7 +41,7 @@ Build: `build_stock_spot.py STOCK_DIR OUT_DIR`. Layout: in 9:16 the footage sits
 | 2 | 497291776 | 0.3–3.2 | Check your address first. | Senior woman alone at a window with heavy snow outside, mustard sweater. Cut before a second person enters at 3.3 s. |
 | 3 | 431439508 | 2.9–6.0 | Call our local team: 1-833-727-2256 | Older couple in a home kitchen: she's on the phone, he points at the laptop. The action matches the caption. |
 | 4 | 239313811 | 3.4–6.6 | Fibre is reaching roads across Pictou County. | Top-down snowy spruce forest with a two-lane road. Spruce/fir cover is typical of Pictou County. |
-| 5 | 332597106 | 2.6–5.6 | We do the switch. You call the grandkids. | Senior man waving at a tablet on a winter evening. The screen faces away, so it shows no fake interface. |
+| 5 | 332597106 | 2.6–5.6 | We do the switch. You connect with your loved ones. | Senior man waving at a tablet on a winter evening. The screen faces away, so it shows no fake interface. |
 | 6 | (motion render) | last 2.5 s | Logo + "Check your address." | The reel's own end card (`mopc-motion-reel`). |
 
 ## Licensed but rejected (not used, and why)
