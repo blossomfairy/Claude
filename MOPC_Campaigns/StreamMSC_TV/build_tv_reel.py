@@ -51,12 +51,28 @@ FHW_NO_FIBRE = [
     ("625906708", 2.0, 4.2, "No data caps.\nTV and home phone too.", 430,
      "dad and kids streaming on a tablet in a blanket fort; faces y>870, caption over the plaid blanket"),
 ]
+# "Stay sovereign" re-cut of the Switch Kit dish Reel (user 2026-12-01): same shots as PC v4, plus a
+# Starlink-style dish photo (Adobe Stock 1093727994, no logo visible) and new audio.
+GRADE = {"332597106": "eq=gamma=1.18:contrast=0.97,"}  # PC v4 shadow lift (mopc_qc expo)
+SOVEREIGN = [
+    ("1093727994", 0.0, 3.4, "Thinking about a foreign\nsatellite dish?", 470,
+     "flat satellite-internet dish on a rooftop, foggy; still photo with slow push-in; dish y>750"),
+    ("705964874", 0.0, 2.8, "Stay sovereign.", 400,
+     "woman at snowy window with tea; face y 600-800, caption over the snowy branches"),
+    ("239313811", 1.0, 3.0, "Fibre is reaching roads\nacross Pictou County.", 560,
+     "top-down snowy spruce road (PC v4)"),
+    ("488952206", 1.0, 3.2, "Check your address first.\nCall 1-833-727-2256", 1040,
+     "grey-haired woman laughing on the phone (PC v4 T13); face/phone y<850, caption on her sweater"),
+    ("332597106", 3.0, 3.6, "We do the switch.\nYou connect with your loved ones.", 1290,
+     "senior man at tablet; chin reaches y~1170 as he leans in, tablet y>1380: 2-line pill between", None, 50),
+]
 SETS = {  # name: (shots, music file, music in-point, end-card line, output name)
     "reel": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "winter_night_in"),
     "bumper": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "bumper_6s"),
     "movie": (MOVIE_NIGHT, "music_519147383.wav", 0.6, "Stream MSC TV", "christmas_movie_night"),
     "fhw": (FHW_NO_FIBRE, "music_1536842194.wav", 0.0,  # Adobe Stock 1536842194 "Happy Bells Christmas (loop1)", looped; user: "more cheerful and Christmas"
             "FirstHome Wireless", "firsthome_wireless_no_fibre"),
+    "sovereign": (SOVEREIGN, "music_692538272.wav", 15.0, "Built by us. For us.", "switch_stay_sovereign"),  # Adobe Stock 692538272 "Santa's Magic Sleigh"
     "local": (SHOP_LOCAL, "music_2244553682.wav", 0.0, "Built by us. For us.", "christmas_shop_local"),
 }
 CROPX = {"471901149": "iw*0.52"}
@@ -132,7 +148,7 @@ def shot(stock, s, fpath, tmp, i):
         pngs.append((os.path.join(tmp, f"cap{i}_{k}.png"), a0, a1))
         pill(txt, fpath, size, y, pngs[-1][0], xc=s[6] if len(s) > 6 and s[6] else W / 2)
     out = os.path.join(tmp, f"shot{i}.mp4")
-    fc = (f"[0:v]setparams=color_trc=bt709,trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
+    fc = (f"[0:v]setparams=color_trc=bt709,{GRADE.get(aid, '')}trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
           f"scale={int(W * ZOOM.get(aid, 1)) // 2 * 2}:{int(H * ZOOM.get(aid, 1)) // 2 * 2}:force_original_aspect_ratio=increase,"
           f"crop={W}:{H}:{CROPX.get(aid, '(iw-ow)/2')}:0,"
           f"zoompan=z='1+0.04*on/({dur}*30)':d=1:s={W}x{H}:fps=30[v0];")
@@ -142,7 +158,9 @@ def shot(stock, s, fpath, tmp, i):
         prev = f"[o{k}]"
     fc += f"{prev}format=yuv420p[v]"
     cap_in = sum([["-i", q] for q, _, _ in pngs], [])
-    run(["ffmpeg", "-y", "-i", os.path.join(stock, f"{aid}.mov"), *cap_in, "-filter_complex", fc,
+    src = os.path.join(stock, f"{aid}.mov")
+    src_in = ["-i", src] if os.path.exists(src) else ["-loop", "1", "-framerate", "30", "-i", os.path.join(stock, f"{aid}.jpg")]
+    run(["ffmpeg", "-y", *src_in, *cap_in, "-filter_complex", fc,
          "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", out])
     return out
 
@@ -181,7 +199,7 @@ def main():
     out = os.path.join(a.out, f"{prefix}_{name}_9x16.mp4")
     run(["ffmpeg", "-y", "-i", body, "-stream_loop", "-1", "-ss", str(music_in), "-i", os.path.join(a.stock, music), "-filter_complex",
          f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st={total-1.2}:d=1.2,"
-         "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=false[a]", "-map", "0:v", "-map", "[a]",
+         "loudnorm=I=-15.5:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=false[a]", "-map", "0:v", "-map", "[a]",
          "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
          "-t", f"{total:.3f}", out])
     print(out, f"{total:.1f}s")

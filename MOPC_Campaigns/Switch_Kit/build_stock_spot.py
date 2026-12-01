@@ -44,6 +44,13 @@ VSHOTS_WIRELESS = [
     ("830861455", 4.0, 3.2, "TV and home phone too. Starlink doesn't offer those.", "grandmother and kids on couch watching TV; zoom crops TV edge", 1.15),
     ("1764872782", 2.9, 3.4, "Order by Dec 31: a free month + free installation [TBC]", "family selfie by the Christmas tree", 1.0),
 ]
+# "Stay sovereign" (user 2026-12-01): original dish Reel, same shots and music; new hook, "Stay sovereign.",
+# and a Starlink-style dish (Adobe Stock 1093727994, cutout, no logo) composited into the snowy yard behind the
+# woman at the window. 705964874s.mov = 705964874.mov with that overlay (see SHOTLIST/Switch Kit notes).
+VSHOTS_SOVEREIGN = [
+    ("705964874s", 0.0, 3.0, "Thinking about a foreign satellite dish?", "woman at window; dish outside in the snow", 1.0),
+    ("705964874s", 3.0, 1.8, "Stay sovereign.", "same shot continues", 1.0),
+] + VSHOTS[1:]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
 
@@ -207,13 +214,14 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--formats", default="9x16,16x9")
     ap.add_argument("--vertical", action="store_true", help="native 9:16 stock set (VSHOTS), Reels only")
-    ap.add_argument("--set", default="dish", choices=["dish", "fair", "wireless"], help="which vertical reel")
+    ap.add_argument("--set", default="dish", choices=["dish", "fair", "wireless", "sovereign"], help="which vertical reel")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
     if a.vertical:
         shots, name = {"dish": (VSHOTS, "before_you_buy"), "fair": (VSHOTS_FAIR, "fair_enough"),
-                       "wireless": (VSHOTS_WIRELESS, "wireless_vs_starlink")}[a.set]
+                       "wireless": (VSHOTS_WIRELESS, "wireless_vs_starlink"),
+                       "sovereign": (VSHOTS_SOVEREIGN, "stay_sovereign")}[a.set]
         parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(shots)]
         end = os.path.join(tmp, "vend.mp4")
         run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
