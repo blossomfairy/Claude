@@ -224,9 +224,15 @@ def main():
                        "sovereign": (VSHOTS_SOVEREIGN, "stay_sovereign")}[a.set]
         parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(shots)]
         end = os.path.join(tmp, "vend.mp4")
-        run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
-             "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
-        finish(a.stock, tmp, parts + [end], sum(s[2] for s in shots) + END_SEC,
+        end_sec = END_SEC
+        if a.set == "sovereign":  # house-style end card (user 2026-12-01: "end card is wrong"): logo, tagline, green
+            end_sec = 3.0         # "Check your address" pill, mopcnetwork.ca, 1-833-727-2256 (build_tv_reel.end_card)
+            run(["ffmpeg", "-y", "-loop", "1", "-i", os.path.join(a.stock, "endcard_sovereign.png"), "-t", str(end_sec), "-vf",
+                 "fps=30,zoompan=z='1.04-0.04*on/90':d=1:s=1080x1920:fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
+        else:
+            run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
+                 "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
+        finish(a.stock, tmp, parts + [end], sum(s[2] for s in shots) + end_sec,
                os.path.join(a.out, f"mopc_switch_reel_{name}_9x16.mp4"))
         return
     for fmt in a.formats.split(","):
