@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Stream MSC TV Reels (9:16) from fresh licensed Adobe Stock (none reused from earlier MOPC ads).
+
+Usage: python3 build_tv_reel.py STOCK_DIR OUT_DIR --font Onest.ttf --logo mopc_logo.png [--set reel|bumper]
+STOCK_DIR holds <adobe_id>.mov and music_481020793.wav. Renders go to OUT_DIR, never into the repo.
+Copy uses only user-verified Stream MSC wording (memory mopc-tv-stream-msc, 2026-11-27).
+"""
+import argparse, os, subprocess, tempfile
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1080, 1920
+NAVY, GREEN, WHITE, BG = (40, 64, 120), (0x99, 0xC1, 0x5C), (255, 255, 255), (0xF0, 0xF1, 0xF4)
+GRAD_A, GRAD_B = (0x4B, 0x1F, 0x6C), (0x79, 0x4E, 0x9E)
+MUSIC, MUSIC_IN = "music_481020793.wav", 1.0  # Adobe Stock 481020793 "A Cup Of Warm Tea"; 1 s silent lead-in
+
+# (adobe_id, in_s, dur_s, caption, caption_centre_y, note). In points from 1 fps contact sheets.
+REEL = [
+    ("518203434", 9.5, 4.2, "Long winter nights\nin Pictou County.\nWhat's on Stream MSC TV?", 760,
+     "red wooden houses, snow, sunset; after the snow spray settles"),
+    ("835039122", 0.5, 4.0, "Live channels,\nstreaming apps\nand on-demand.", 560,
+     "thumb on remote; ends before the TV lights up with programme content at ~5 s"),
+    ("1231746635", 2.0, 4.2, "Featuring the TiVo experience,\nwith universal search\nand a voice remote.", 1150,
+     "family on sofa, blanket, evening lamp, man holds remote; screen not in shot; skips table at 0-1 s"),
+]
+BUMPER = [
+    ("1755752697", 2.0, 3.2, "Pictou County:\nStream MSC TV.\nLive channels and\nstreaming apps.", 560,
+     "hug in Christmas sweaters, fairy lights; no screen in shot"),
+]
+END_SEC, XF = 3.5, 0.4
+
+
+def font(path, size):
+    f = ImageFont.truetype(path, size)
+    try:
+        f.set_variation_by_axes([700])
+    except Exception:
+        pass
+    return f
+
+
+def pill(text, fpath, size, yc, out, fill_a=GRAD_A, fill_b=GRAD_B):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    f = font(fpath, size)
+    lines = text.split("\n")
+    lh = int(size * 1.25)
+    tw = max(f.getlength(l) for l in lines)
+    pw, ph = int(tw + size * 1.3), lh * len(lines) + int(size * 0.75)
+    x0, y0 = int(W / 2 - pw / 2), int(yc - ph / 2)
+    grad = Image.new("RGBA", (pw, ph))
+    gd = ImageDraw.Draw(grad)
+    for x in range(pw):
+        t = x / max(pw - 1, 1)
+        gd.line([(x, 0), (x, ph)], fill=tuple(int(fill_a[k] + (fill_b[k] - fill_a[k]) * t) for k in range(3)) + (240,))
+    mask = Image.new("L", (pw, ph), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, ph - 1], radius=int(size * 0.6), fill=255)
+    img.paste(grad, (x0, y0), mask)
+    d = ImageDraw.Draw(img)
+    for i, l in enumerate(lines):
+        d.text((W / 2 - f.getlength(l) / 2, y0 + size * 0.36 + i * lh), l, font=f, fill=WHITE)
+    img.save(out)
+
+
+def end_card(fpath, logo, out):
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    lg = Image.open(logo).convert("RGBA")
+    lw = 640
+    lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
+    img.paste(lg, ((W - lw) // 2, 560), lg)
+    f1, f2, f3 = font(fpath, 60), font(fpath, 64), font(fpath, 48)
+    y = 560 + lg.height + 90
+    for t in ["Stream MSC TV"]:
+        d.text((W / 2 - f1.getlength(t) / 2, y), t, font=f1, fill=NAVY)
+    y += 150
+    t = "Check your address"
+    pw, ph = int(f2.getlength(t) + 110), 130
+    d.rounded_rectangle([(W - pw) / 2, y, (W + pw) / 2, y + ph], radius=65, fill=GREEN)
+    d.text((W / 2 - f2.getlength(t) / 2, y + 30), t, font=f2, fill=WHITE)
+    y += ph + 70
+    for t in ["mopcnetwork.ca", "1-833-727-2256"]:
+        d.text((W / 2 - f3.getlength(t) / 2, y), t, font=f3, fill=NAVY)
+        y += 72
+    img.save(out)
+
+
+def run(cmd):
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+
+def shot(stock, s, fpath, tmp, i):
+    aid, t0, dur, cap, yc, _ = s
+    cap_png = os.path.join(tmp, f"cap{i}.png")
+    pill(cap, fpath, 54 if i else 58, yc, cap_png)
+    out = os.path.join(tmp, f"shot{i}.mp4")
+    fc = (f"[0:v]setparams=color_trc=bt709,trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
+          f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+          f"zoompan=z='1+0.04*on/({dur}*30)':d=1:s={W}x{H}:fps=30[v0];"
+          "[v0][1:v]overlay=0:0,format=yuv420p[v]")
+    run(["ffmpeg", "-y", "-i", os.path.join(stock, f"{aid}.mov"), "-i", cap_png, "-filter_complex", fc,
+         "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", out])
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stock"); ap.add_argument("out")
+    ap.add_argument("--font", required=True); ap.add_argument("--logo", required=True)
+    ap.add_argument("--set", default="reel", choices=["reel", "bumper"])
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    tmp = tempfile.mkdtemp()
+    shots = REEL if a.set == "reel" else BUMPER
+    parts = [shot(a.stock, s, a.font, tmp, i) for i, s in enumerate(shots)]
+    ec_png, ec = os.path.join(tmp, "end.png"), os.path.join(tmp, "end.mp4")
+    end_card(a.font, a.logo, ec_png)
+    end_d = END_SEC if a.set == "reel" else 3.2
+    run(["ffmpeg", "-y", "-loop", "1", "-i", ec_png, "-t", str(end_d), "-vf",
+         f"fps=30,zoompan=z='1.04-0.04*on/({end_d}*30)':d=1:s={W}x{H}:fps=30,format=yuv420p",
+         "-c:v", "libx264", "-crf", "18", ec])
+    # chain xfades: body shots, then fade to the end card
+    durs = [s[2] for s in shots] + [end_d]
+    inputs = sum([["-i", p] for p in parts + [ec]], [])
+    fc, prev, off = "", "[0:v]", 0.0
+    for k in range(1, len(durs)):
+        off += durs[k - 1] - XF
+        trans = "fadewhite" if k == len(durs) - 1 else "fade"
+        fc += f"{prev}[{k}:v]xfade=transition={trans}:duration={XF}:offset={off:.3f}[x{k}];"
+        prev = f"[x{k}]"
+    total = sum(durs) - XF * (len(durs) - 1)
+    body = os.path.join(tmp, "body.mp4")
+    run(["ffmpeg", "-y", *inputs, "-filter_complex", fc + f"{prev}format=yuv420p[v]", "-map", "[v]",
+         "-c:v", "libx264", "-crf", "18", body])
+    name = "winter_night_in" if a.set == "reel" else "bumper_6s"
+    out = os.path.join(a.out, f"mopc_streammsc_{name}_9x16.mp4")
+    run(["ffmpeg", "-y", "-i", body, "-ss", str(MUSIC_IN), "-i", os.path.join(a.stock, MUSIC), "-filter_complex",
+         f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st={total-1.2}:d=1.2,"
+         "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]", "-map", "0:v", "-map", "[a]",
+         "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+         "-t", f"{total:.3f}", out])
+    print(out, f"{total:.1f}s")
+
+
+if __name__ == "__main__":
+    main()
