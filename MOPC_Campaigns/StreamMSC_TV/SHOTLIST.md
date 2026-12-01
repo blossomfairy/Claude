@@ -62,3 +62,16 @@ Faces mapped per shot in render space with OpenCV Haar (frontal + profile, 4 fps
 | Christmas movie night | 471901149 | Caption moved to the empty upper-left over the shelves (x 215, y 400, 44 px), clear of her profile even when she leans forward |
 | Shop local | 539522346 | Caption on the sweater below her chin (y 908), clear of hands and gift |
 | Shop local | 1181382428 | Caption above the family's heads (y 380) |
+
+## "Stay sovereign" (Switch Kit dish Reel re-cut, 17.5 s), 2026-12-01
+User: hook "Thinking about a foreign satellite dish?", add "Stay sovereign.", new audio, add images or video of a Starlink dish, keep the same shots otherwise. Build: `--set sovereign`.
+| # | Source | In-out (s) | Caption | Notes |
+|---|---|---|---|---|
+| 1 | Adobe Stock 1093727994 (photo) | 3.4 s push-in | Thinking about a foreign / satellite dish? | Starlink-style flat dish on a foggy rooftop; no logo or wordmark visible |
+| 2 | 705964874 | 0.0-2.8 | Stay sovereign. | PC v4 shot; caption over the snowy branches, clear of her face |
+| 3 | 239313811 | 1.0-4.0 | Fibre is reaching roads / across Pictou County. | PC v4 shot |
+| 4 | 488952206 | 1.0-4.2 | Check your address first. / Call 1-833-727-2256 | PC v4 shot (T13); caption on her sweater |
+| 5 | 332597106 | 3.0-6.6 | We do the switch. / You connect with your loved ones. | PC v4 shot with its shadow lift; 2-line pill between chin and tablet |
+| 6 | end card | 3.5 s | Built by us. For us. + Check your address | |
+Music: Adobe Stock 692538272 "Santa's Magic Sleigh" (from 15 s). Loudness -14.2 LUFS, -1.1 dBTP; house check exit 0; claims lint 0 FAIL / 0 WARN.
+Note: Only free Starlink-dish stock found: 1093727994 (rooftop) and 564983277 (urban wall). No snowy rural Starlink footage exists in free stock; a real winter photo of a dish on a Pictou County roof would read better. Starlink is not named, so no dated claim is needed; "foreign" is true (SpaceX is a U.S. company).
