@@ -55,7 +55,7 @@ VSHOTS_SOVEREIGN = [
     # vertical around the dishes (dishes y ~1020-1410). Third-party footage: needs the creator's permission.
     ("dishy_blizzard", 0.0, 2.0, "Thinking about a foreign satellite dish?", "dishes getting buried in a blizzard", 1.0, 620),
     ("687746285", 5.6, 1.6, "Stay sovereign.", "road appears: snowy country road POV (original shot)", 1.12),
-    ("687746285", 7.2, 2.4, "Fibre is reaching roads across Pictou County.", "same road shot continues", 1.12),
+    ("687746285", 7.2, 2.4, "FirstHome Wireless is reaching homes across Pictou County.", "same road shot continues", 1.12),
 ] + VSHOTS[2:]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
