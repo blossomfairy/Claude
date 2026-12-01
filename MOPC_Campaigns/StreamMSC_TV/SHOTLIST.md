@@ -75,3 +75,10 @@ User: hook "Thinking about a foreign satellite dish?", add "Stay sovereign.", ne
 | 6 | end card | 3.5 s | Built by us. For us. + Check your address | |
 Music: Adobe Stock 692538272 "Santa's Magic Sleigh" (from 15 s). Loudness -14.2 LUFS, -1.1 dBTP; house check exit 0; claims lint 0 FAIL / 0 WARN.
 Note: Only free Starlink-dish stock found: 1093727994 (rooftop) and 564983277 (urban wall). No snowy rural Starlink footage exists in free stock; a real winter photo of a dish on a Pictou County roof would read better. Starlink is not named, so no dated claim is needed; "foreign" is true (SpaceX is a U.S. company).
+
+### "Stay sovereign" v2 (replaces the version above), 2026-12-01
+User: keep the original cloud draft's shots and music ("You changed the music and the other shots"); put the dish in the window behind the woman; chose the snowy yard over the roof (the red house's roof is hidden by foreground branches).
+Build: `MOPC_Campaigns/Switch_Kit/build_stock_spot.py STOCK OUT --vertical --set sovereign` (16.8 s).
+- 705964874s.mov = 705964874.mov with the dish cutout (Adobe Stock 1093727994, background removed in Adobe Photoshop API, mat and cables trimmed, softened and lightened for distance) standing in the snow at x 30-346, y 745-935, left of the woman.
+- 0-3 s hook "Thinking about a foreign satellite dish?", 3-4.8 s "Stay sovereign." (same shot continues), then the original shots 687746285, 705693110, 2067654915 and the original end card. Music: original 511566836 "Acoustic Guitar Happy".
+- -14.1 LUFS, -1.7 dBTP; house check exit 0; claims lint 0 FAIL / 0 WARN.
