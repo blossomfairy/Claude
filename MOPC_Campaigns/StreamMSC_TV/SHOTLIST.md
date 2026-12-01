@@ -82,3 +82,11 @@ Build: `MOPC_Campaigns/Switch_Kit/build_stock_spot.py STOCK OUT --vertical --set
 - 705964874s.mov = 705964874.mov with the dish cutout (Adobe Stock 1093727994, background removed in Adobe Photoshop API, mat and cables trimmed, softened and lightened for distance) standing in the snow at x 30-346, y 745-935, left of the woman.
 - 0-3 s hook "Thinking about a foreign satellite dish?", 3-4.8 s "Stay sovereign." (same shot continues), then the original shots 687746285, 705693110, 2067654915 and the original end card. Music: original 511566836 "Acoustic Guitar Happy".
 - -14.1 LUFS, -1.7 dBTP; house check exit 0; claims lint 0 FAIL / 0 WARN.
+
+### "Stay sovereign" v3, 2026-12-01
+User: "redo satellite image, see attached reference" (dish half-buried in snow; dish on a snowy roof with icicles), "end card is wrong", "make the satellite not look out of place".
+- Dish rebuilt: snow cap along the panel's top edges, icicles on its lower edges, mast standing in a small drift made from the scene's own snow, soft neutral cast shadow to the lower right; relit to the scene's cool snow colour, 18% haze toward the background, blurred to the background's focus, light grain. Overlay: `dish_overlay_v3.png` (scratchpad), composited into 705964874s.mov.
+- End card: house-style card (`build_tv_reel.end_card`: logo, "Built by us. For us.", green "Check your address", mopcnetwork.ca, 1-833-727-2256), 3.0 s, replaces the old motion-render tail.
+- 17.3 s; -14.0 LUFS, -1.7 dBTP; house check exit 0.
+- v3b (same day): user-supplied DISHYtech time-lapse ("How Well Does Starlink Work in Snow", 2:00-2:30) added after "Stay sovereign." as a 2 s insert: 30 s sped 15x, cropped 608x1080 around the dishes (channel logo cropped out), caption "Stay sovereign." Total 19.3 s, -14.0 LUFS, house check exit 0. **Third-party YouTube footage: get DISHYtech's written permission before posting, or replace with licensed footage.**
+- v3c (same day): user: "Stay sovereign" not on the satellite; only when the road appears; hook stays longer, also over the dish clip. Now: hook on the woman shot 0-4.8 s and on the blizzard clip 4.8-6.8 s (pill at y 620, above the dishes); "Stay sovereign." on the first 1.6 s of the road, then "Fibre is reaching roads across Pictou County." for 2.4 s. 20.3 s, -14.0 LUFS, house check exit 0.

@@ -48,9 +48,15 @@ VSHOTS_WIRELESS = [
 # and a Starlink-style dish (Adobe Stock 1093727994, cutout, no logo) composited into the snowy yard behind the
 # woman at the window. 705964874s.mov = 705964874.mov with that overlay (see SHOTLIST/Switch Kit notes).
 VSHOTS_SOVEREIGN = [
-    ("705964874s", 0.0, 3.0, "Thinking about a foreign satellite dish?", "woman at window; dish outside in the snow", 1.0),
-    ("705964874s", 3.0, 1.8, "Stay sovereign.", "same shot continues", 1.0),
-] + VSHOTS[1:]
+    # user 2026-12-01: hook stays longer, including over the dish clip (placed above the dishes, never on them);
+    # "Stay sovereign." only when the road appears.
+    ("705964874s", 0.0, 4.8, "Thinking about a foreign satellite dish?", "woman at window; dish outside in the snow", 1.0),
+    # user-supplied time-lapse (DISHYtech, Starlink dishes in a blizzard, 2:00-2:30) sped 15x to 2 s, cropped
+    # vertical around the dishes (dishes y ~1020-1410). Third-party footage: needs the creator's permission.
+    ("dishy_blizzard", 0.0, 2.0, "Thinking about a foreign satellite dish?", "dishes getting buried in a blizzard", 1.0, 620),
+    ("687746285", 5.6, 1.6, "Stay sovereign.", "road appears: snowy country road POV (original shot)", 1.12),
+    ("687746285", 7.2, 2.4, "Fibre is reaching roads across Pictou County.", "same road shot continues", 1.12),
+] + VSHOTS[2:]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
 
@@ -184,9 +190,9 @@ def build_shot(stock, s, fmt, tmp, idx):
 
 
 def build_vshot(stock, s, tmp, idx):
-    aid, t0, dur, cap, _, zoom = s
+    aid, t0, dur, cap, _, zoom = s[:6]
     cap_png = os.path.join(tmp, f"vcap{idx}.png")
-    pill_png(cap, 1080, 1920, 1400, 62 if idx == 0 else 58, cap_png)
+    pill_png(cap, 1080, 1920, s[6] if len(s) > 6 else 1400, 62 if idx == 0 else 58, cap_png)
     w, h = int(1080 * zoom) // 2 * 2, int(1920 * zoom) // 2 * 2
     fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
           f"scale={w}:{h}:force_original_aspect_ratio=increase,crop=1080:1920:(iw-1080)/2:0[v0];"
@@ -224,9 +230,15 @@ def main():
                        "sovereign": (VSHOTS_SOVEREIGN, "stay_sovereign")}[a.set]
         parts = [build_vshot(a.stock, s, tmp, i) for i, s in enumerate(shots)]
         end = os.path.join(tmp, "vend.mp4")
-        run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
-             "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
-        finish(a.stock, tmp, parts + [end], sum(s[2] for s in shots) + END_SEC,
+        end_sec = END_SEC
+        if a.set == "sovereign":  # house-style end card (user 2026-12-01: "end card is wrong"): logo, tagline, green
+            end_sec = 3.0         # "Check your address" pill, mopcnetwork.ca, 1-833-727-2256 (build_tv_reel.end_card)
+            run(["ffmpeg", "-y", "-loop", "1", "-i", os.path.join(a.stock, "endcard_sovereign.png"), "-t", str(end_sec), "-vf",
+                 "fps=30,zoompan=z='1.04-0.04*on/90':d=1:s=1080x1920:fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
+        else:
+            run(["ffmpeg", "-y", "-sseof", f"-{END_SEC}", "-i", os.path.join(a.stock, "mopc_switch_before_you_buy_9x16.mp4"),
+                 "-an", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", end])
+        finish(a.stock, tmp, parts + [end], sum(s[2] for s in shots) + end_sec,
                os.path.join(a.out, f"mopc_switch_reel_{name}_9x16.mp4"))
         return
     for fmt in a.formats.split(","):
