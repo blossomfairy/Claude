@@ -26,6 +26,28 @@ BUMPER = [
     ("1755752697", 2.0, 3.2, "Pictou County:\nStream MSC TV.\nLive channels and\nstreaming apps.", 560,
      "hug in Christmas sweaters, fairy lights; no screen in shot"),
 ]
+# Christmas sets (2026-12-01): new stock + licensed Christmas music, never used before.
+MOVIE_NIGHT = [
+    ("530388727", 6.0, 4.4, "Christmas movie night\nin Pictou County?", 700,
+     "red mug of cocoa with candy cane, tree bokeh"),
+    ("471901149", 2.0, 5.2, "Stream MSC TV:\nlive channels, streaming apps\nand on-demand.", 560,
+     "woman in Santa hat with cocoa on couch, tree lights; 16:9 cropped to her side, no screen in shot"),
+]
+SHOP_LOCAL = [
+    ("539522346", 4.0, 3.8, "Shopping local\nthis Christmas?", 840,
+     "woman in Santa hat and sweater wrapping a red gift"),
+    ("865716964", 2.0, 3.6, "Your internet\ncan be local too.", 760,
+     "frosted trees along a river from above; reads as rural Maritime"),
+    ("1181382428", 4.0, 4.0, "Owned by the\nMunicipality of Pictou County.\nLocal team. Local phone line.", 560,
+     "family hugging at home, Christmas decorations"),
+]
+SETS = {  # name: (shots, music file, music in-point, end-card line, output name)
+    "reel": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "winter_night_in"),
+    "bumper": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "bumper_6s"),
+    "movie": (MOVIE_NIGHT, "music_519147383.wav", 0.6, "Stream MSC TV", "christmas_movie_night"),
+    "local": (SHOP_LOCAL, "music_2244553682.wav", 0.0, "Built by us. For us.", "christmas_shop_local"),
+}
+CROPX = {"471901149": "iw*0.52"}
 END_SEC, XF = 3.5, 0.4
 
 
@@ -60,7 +82,7 @@ def pill(text, fpath, size, yc, out, fill_a=GRAD_A, fill_b=GRAD_B):
     img.save(out)
 
 
-def end_card(fpath, logo, out):
+def end_card(fpath, logo, out, tag="Stream MSC TV"):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     lg = Image.open(logo).convert("RGBA")
@@ -69,7 +91,7 @@ def end_card(fpath, logo, out):
     img.paste(lg, ((W - lw) // 2, 560), lg)
     f1, f2, f3 = font(fpath, 60), font(fpath, 64), font(fpath, 48)
     y = 560 + lg.height + 90
-    for t in ["Stream MSC TV"]:
+    for t in [tag]:
         d.text((W / 2 - f1.getlength(t) / 2, y), t, font=f1, fill=NAVY)
     y += 150
     t = "Check your address"
@@ -93,7 +115,7 @@ def shot(stock, s, fpath, tmp, i):
     pill(cap, fpath, 54 if i else 58, yc, cap_png)
     out = os.path.join(tmp, f"shot{i}.mp4")
     fc = (f"[0:v]setparams=color_trc=bt709,trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
-          f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+          f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{CROPX.get(aid, '(iw-ow)/2')}:0,"
           f"zoompan=z='1+0.04*on/({dur}*30)':d=1:s={W}x{H}:fps=30[v0];"
           "[v0][1:v]overlay=0:0,format=yuv420p[v]")
     run(["ffmpeg", "-y", "-i", os.path.join(stock, f"{aid}.mov"), "-i", cap_png, "-filter_complex", fc,
@@ -105,15 +127,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stock"); ap.add_argument("out")
     ap.add_argument("--font", required=True); ap.add_argument("--logo", required=True)
-    ap.add_argument("--set", default="reel", choices=["reel", "bumper"])
+    ap.add_argument("--set", default="reel", choices=list(SETS))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
-    shots = REEL if a.set == "reel" else BUMPER
+    shots, music, music_in, tag, name = SETS[a.set]
+    shots = shots or (REEL if a.set == "reel" else BUMPER)
     parts = [shot(a.stock, s, a.font, tmp, i) for i, s in enumerate(shots)]
     ec_png, ec = os.path.join(tmp, "end.png"), os.path.join(tmp, "end.mp4")
-    end_card(a.font, a.logo, ec_png)
-    end_d = END_SEC if a.set == "reel" else 3.2
+    end_card(a.font, a.logo, ec_png, tag)
+    end_d = 3.2 if a.set == "bumper" else END_SEC
     run(["ffmpeg", "-y", "-loop", "1", "-i", ec_png, "-t", str(end_d), "-vf",
          f"fps=30,zoompan=z='1.04-0.04*on/({end_d}*30)':d=1:s={W}x{H}:fps=30,format=yuv420p",
          "-c:v", "libx264", "-crf", "18", ec])
@@ -130,11 +153,11 @@ def main():
     body = os.path.join(tmp, "body.mp4")
     run(["ffmpeg", "-y", *inputs, "-filter_complex", fc + f"{prev}format=yuv420p[v]", "-map", "[v]",
          "-c:v", "libx264", "-crf", "18", body])
-    name = "winter_night_in" if a.set == "reel" else "bumper_6s"
-    out = os.path.join(a.out, f"mopc_streammsc_{name}_9x16.mp4")
-    run(["ffmpeg", "-y", "-i", body, "-ss", str(MUSIC_IN), "-i", os.path.join(a.stock, MUSIC), "-filter_complex",
+    prefix = "mopc_streammsc" if a.set in ("reel", "bumper", "movie") else "mopc"
+    out = os.path.join(a.out, f"{prefix}_{name}_9x16.mp4")
+    run(["ffmpeg", "-y", "-i", body, "-ss", str(music_in), "-i", os.path.join(a.stock, music), "-filter_complex",
          f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st={total-1.2}:d=1.2,"
-         "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]", "-map", "0:v", "-map", "[a]",
+         "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=false[a]", "-map", "0:v", "-map", "[a]",
          "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
          "-t", f"{total:.3f}", out])
     print(out, f"{total:.1f}s")

@@ -30,3 +30,25 @@ Music: Adobe Stock 481020793 "A Cup Of Warm Tea" (new; starts at 1.0 s to skip s
 - 1086632943: TV screen shows streaming content (programme frame).
 - 524986691: couple looks bored. 871731289: sunny Mediterranean. 583232123: illustrated/AI-looking cabin. 840059020: woman looks unimpressed. 754799010: young urban couple, no winter cue.
 - 468986392, 830861455, 705964874, 705693110: already used in earlier MOPC pieces.
+
+## Christmas Reels (2026-12-01): Christmas music, all-new stock
+User: "more reels but use christmas music". None of these IDs or tracks were used before.
+Build: `--set movie` / `--set local` (stock dir holds the clips + both music files).
+
+### "Christmas movie night" (Stream MSC, 12.3 s). Music: Adobe Stock 519147383 "Joy To The World And Jingle Bells" (from 0.6 s)
+| # | Adobe ID | In-out (s) | Caption | Why it fits |
+|---|---|---|---|---|
+| 1 | 530388727 | 6.0-10.4 | Christmas movie night / in Pictou County? | Red mug of cocoa with candy cane, tree bokeh |
+| 2 | 471901149 | 2.0-7.2 | Stream MSC TV: / live channels, streaming apps / and on-demand. | Woman in Santa hat with cocoa, tree lights; 16:9 cropped at x=iw*0.52 to her profile; no screen in shot |
+| 3 | end card | 3.5 s | Stream MSC TV + Check your address | |
+
+### "Shop local" (internet, 13.7 s). Music: Adobe Stock 2244553682 "It's Christmas With You - Instrumental"
+| # | Adobe ID | In-out (s) | Caption | Why it fits |
+|---|---|---|---|---|
+| 1 | 539522346 | 4.0-7.8 | Shopping local / this Christmas? | Woman in Santa hat and sweater wrapping a red gift |
+| 2 | 865716964 | 2.0-5.6 | Your internet / can be local too. | Frosted trees along a river from above; rural Maritime look |
+| 3 | 1181382428 | 4.0-8.0 | Owned by the / Municipality of Pictou County. / Local team. Local phone line. | Family hugging at home, Christmas decorations |
+| 4 | end card | 3.5 s | Built by us. For us. + Check your address | |
+
+Checks: claims lint 0 FAIL / 0 WARN (only "safe now" claims from the Starlink facts register: municipally owned, local team, local phone line). House check exit 0 both. Loudness -14.0 / -15.2 LUFS, TP -1.0 / -1.4 dBTP (alimiter added after loudnorm). mopc_qc "bars" flag on movie night comes from the shallow-focus cocoa shot (native 2160x4096, no padding): heuristic false positive; footage including shot 2 reads 12.6x PASS.
+Rejected at preview: market/street clips (Paris, London, Italy, Harbin: not Pictou), 1785972914 (glam feathers), 609524648 (summer clothes, orange wall), 815284042 (city apartment), 1086632943 (TV screen visible).
