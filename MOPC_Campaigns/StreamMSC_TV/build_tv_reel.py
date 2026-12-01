@@ -41,13 +41,25 @@ SHOP_LOCAL = [
     ("1181382428", 4.0, 4.0, "Owned by the\nMunicipality of Pictou County.\nLocal team. Local phone line.", 380,
      "family hugging; faces y>512, caption above heads"),
 ]
+# FirstHome Wireless (2026-12-01): "a good option when fibre isn't at your address". Facts from the
+# Municipality's release of 2026-11-26 (munpict.ca): community-owned towers, unlimited data, TV + home phone add-ons.
+FHW_NO_FIBRE = [
+    ("557785120", 9.0, 4.0, "Fibre not on\nyour road yet?", 700,
+     "snow-covered trees along a rural road from the driver's seat; 9-13 s avoids a foreign road sign at ~6 s"),
+    ("835345790", 3.0, 4.2, "FirstHome Wireless, from our\ncommunity-owned towers.", 1090,
+     "older couple on the sofa; faces y<951 incl. hair margin, caption on their laps", None, 48),
+    ("625906708", 2.0, 4.2, "No data caps.\nTV and home phone too.", 430,
+     "dad and kids streaming on a tablet in a blanket fort; faces y>870, caption over the plaid blanket"),
+]
 SETS = {  # name: (shots, music file, music in-point, end-card line, output name)
     "reel": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "winter_night_in"),
     "bumper": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "bumper_6s"),
     "movie": (MOVIE_NIGHT, "music_519147383.wav", 0.6, "Stream MSC TV", "christmas_movie_night"),
+    "fhw": (FHW_NO_FIBRE, "music_736750294.wav", 45.0, "FirstHome Wireless", "firsthome_wireless_no_fibre"),
     "local": (SHOP_LOCAL, "music_2244553682.wav", 0.0, "Built by us. For us.", "christmas_shop_local"),
 }
 CROPX = {"471901149": "iw*0.52"}
+ZOOM = {"557785120": 1.22}  # top-aligned crop: cuts the car dashboard out of the frame
 END_SEC, XF = 3.5, 0.4
 
 
@@ -120,7 +132,8 @@ def shot(stock, s, fpath, tmp, i):
         pill(txt, fpath, size, y, pngs[-1][0], xc=s[6] if len(s) > 6 and s[6] else W / 2)
     out = os.path.join(tmp, f"shot{i}.mp4")
     fc = (f"[0:v]setparams=color_trc=bt709,trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
-          f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{CROPX.get(aid, '(iw-ow)/2')}:0,"
+          f"scale={int(W * ZOOM.get(aid, 1)) // 2 * 2}:{int(H * ZOOM.get(aid, 1)) // 2 * 2}:force_original_aspect_ratio=increase,"
+          f"crop={W}:{H}:{CROPX.get(aid, '(iw-ow)/2')}:0,"
           f"zoompan=z='1+0.04*on/({dur}*30)':d=1:s={W}x{H}:fps=30[v0];")
     prev = "[v0]"
     for k, (_, a0, a1) in enumerate(pngs):
