@@ -5,8 +5,9 @@ Standard library only: nothing to pip install, so it starts in any fresh cloud b
 Talks MCP over stdio (newline-delimited JSON-RPC) and calls the OFFICIAL API:
   POST https://api.typesafe.ai/v1/systemone   (evaluations, metered)
   GET  https://api.typesafe.ai/v1/models      (free)
-Auth: env TYPESAFE_API_KEY (set it as a SECRET in the claude.ai/code environment;
-never commit it - this repo is public). Optional env: TYPESAFE_BASE_URL, JEV_MODEL.
+Auth (cloud): a Bearer "Network secret" for api.typesafe.ai in the claude.ai/code
+environment - the proxy adds the key, the session never sees it. Auth (local): env
+TYPESAFE_API_KEY. Never commit a key - this repo is public. Optional env: TYPESAFE_BASE_URL, JEV_MODEL.
 Price used for the cost estimate: $0.042 per 1M input tokens, output free
 (checked on console.typesafe.ai 2026-10-31).
 """
@@ -23,19 +24,17 @@ PROTOCOL = "2025-06-18"
 
 
 def _key():
-    k = os.environ.get("TYPESAFE_API_KEY", "").strip()
-    if not k:
-        raise RuntimeError(
-            "TYPESAFE_API_KEY is not set. Add it as a secret env var in the claude.ai/code "
-            "environment settings (and allow network access to api.typesafe.ai)."
-        )
-    return k
+    # Empty is fine in claude.ai cloud sessions that use a Network secret: the egress
+    # proxy adds "Authorization: Bearer <key>" for api.typesafe.ai, so the key never
+    # enters the session. Locally, set TYPESAFE_API_KEY instead.
+    return os.environ.get("TYPESAFE_API_KEY", "").strip()
 
 
 def _http(method, path, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(BASE + path, data=data, method=method)
-    req.add_header("Authorization", "Bearer " + _key())
+    if _key():
+        req.add_header("Authorization", "Bearer " + _key())
     req.add_header("Content-Type", "application/json")
     req.add_header("User-Agent", "jev-mcp-stdlib/1.0")
     try:
@@ -43,7 +42,11 @@ def _http(method, path, body=None):
             return json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:800]
-        raise RuntimeError(f"HTTP {e.code} from {path}: {detail}")
+        hint = ""
+        if e.code in (401, 403):
+            hint = (" | No valid key reached TypeSafe: add a Bearer Network secret for api.typesafe.ai "
+                    "in the claude.ai/code environment, or set TYPESAFE_API_KEY.")
+        raise RuntimeError(f"HTTP {e.code} from {path}: {detail}{hint}")
     except urllib.error.URLError as e:
         raise RuntimeError(
             f"Cannot reach {BASE}: {e.reason}. In a cloud session, allow api.typesafe.ai "
