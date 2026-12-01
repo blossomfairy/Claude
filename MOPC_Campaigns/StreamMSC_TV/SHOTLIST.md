@@ -52,3 +52,13 @@ Build: `--set movie` / `--set local` (stock dir holds the clips + both music fil
 
 Checks: claims lint 0 FAIL / 0 WARN (only "safe now" claims from the Starlink facts register: municipally owned, local team, local phone line). House check exit 0 both. Loudness -14.0 / -15.2 LUFS, TP -1.0 / -1.4 dBTP (alimiter added after loudnorm). mopc_qc "bars" flag on movie night comes from the shallow-focus cocoa shot (native 2160x4096, no padding): heuristic false positive; footage including shot 2 reads 12.6x PASS.
 Rejected at preview: market/street clips (Paris, London, Italy, Harbin: not Pictou), 1785972914 (glam feathers), 609524648 (summer clothes, orange wall), 815284042 (city apartment), 1086632943 (TV screen visible).
+
+## Caption placement pass (2026-12-01, user: "remove the text from human faces or areas it shouldn't cover")
+Faces mapped per shot in render space with OpenCV Haar (frontal + profile, 4 fps, box expanded for hair/hat/chin); captions placed in the clear band and checked on frames.
+| Reel | Shot | Change |
+|---|---|---|
+| Winter night in | 1231746635 family | Caption removed (no clear band between adults' faces and the sleeping child); its TiVo line moved onto the remote shot (835039122, now 0.2-4.6 s, two timed captions, still ends before the TV lights up) |
+| Bumper | 1755752697 | Caption moved below the faces (y 1075) |
+| Christmas movie night | 471901149 | Caption moved to the empty upper-left over the shelves (x 215, y 400, 44 px), clear of her profile even when she leans forward |
+| Shop local | 539522346 | Caption on the sweater below her chin (y 908), clear of hands and gift |
+| Shop local | 1181382428 | Caption above the family's heads (y 380) |

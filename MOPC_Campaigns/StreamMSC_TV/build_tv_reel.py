@@ -17,29 +17,29 @@ MUSIC, MUSIC_IN = "music_481020793.wav", 1.0  # Adobe Stock 481020793 "A Cup Of 
 REEL = [
     ("518203434", 9.5, 4.2, "Long winter nights\nin Pictou County.\nWhat's on Stream MSC TV?", 760,
      "red wooden houses, snow, sunset; after the snow spray settles"),
-    ("835039122", 0.5, 4.0, "Live channels,\nstreaming apps\nand on-demand.", 560,
+    ("835039122", 0.2, 4.4, [("Live channels,\nstreaming apps\nand on-demand.", 560, 0, 2.2), ("Featuring the TiVo experience:\nuniversal search\nand a voice remote.", 560, 2.2, 4.4)], 560,
      "thumb on remote; ends before the TV lights up with programme content at ~5 s"),
-    ("1231746635", 2.0, 4.2, "Featuring the TiVo experience,\nwith universal search\nand a voice remote.", 1150,
-     "family on sofa, blanket, evening lamp, man holds remote; screen not in shot; skips table at 0-1 s"),
+    ("1231746635", 2.0, 3.8, "", 0,
+     "family on sofa; no caption: adults' faces y<871 and the sleeping child y>1070 leave no clear band"),
 ]
 BUMPER = [
-    ("1755752697", 2.0, 3.2, "Pictou County:\nStream MSC TV.\nLive channels and\nstreaming apps.", 560,
-     "hug in Christmas sweaters, fairy lights; no screen in shot"),
+    ("1755752697", 2.0, 3.2, "Pictou County: Stream MSC TV.\nLive channels and\nstreaming apps.", 1075,
+     "hug in Christmas sweaters; faces y 490-898, caption below them"),
 ]
 # Christmas sets (2026-12-01): new stock + licensed Christmas music, never used before.
 MOVIE_NIGHT = [
     ("530388727", 6.0, 4.4, "Christmas movie night\nin Pictou County?", 700,
      "red mug of cocoa with candy cane, tree bokeh"),
-    ("471901149", 2.0, 5.2, "Stream MSC TV:\nlive channels, streaming apps\nand on-demand.", 560,
-     "woman in Santa hat with cocoa on couch, tree lights; 16:9 cropped to her side, no screen in shot"),
+    ("471901149", 2.0, 5.2, "Stream MSC TV:\nlive channels,\nstreaming apps\nand on-demand.", 400,
+     "woman in profile, face x>540 at its most forward: caption in the empty upper-left over the shelves", 215, 44),
 ]
 SHOP_LOCAL = [
-    ("539522346", 4.0, 3.8, "Shopping local\nthis Christmas?", 840,
+    ("539522346", 4.0, 3.8, "Shopping local\nthis Christmas?", 908,
      "woman in Santa hat and sweater wrapping a red gift"),
     ("865716964", 2.0, 3.6, "Your internet\ncan be local too.", 760,
      "frosted trees along a river from above; reads as rural Maritime"),
-    ("1181382428", 4.0, 4.0, "Owned by the\nMunicipality of Pictou County.\nLocal team. Local phone line.", 560,
-     "family hugging at home, Christmas decorations"),
+    ("1181382428", 4.0, 4.0, "Owned by the\nMunicipality of Pictou County.\nLocal team. Local phone line.", 380,
+     "family hugging; faces y>512, caption above heads"),
 ]
 SETS = {  # name: (shots, music file, music in-point, end-card line, output name)
     "reel": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "winter_night_in"),
@@ -60,14 +60,14 @@ def font(path, size):
     return f
 
 
-def pill(text, fpath, size, yc, out, fill_a=GRAD_A, fill_b=GRAD_B):
+def pill(text, fpath, size, yc, out, fill_a=GRAD_A, fill_b=GRAD_B, xc=W / 2):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     f = font(fpath, size)
     lines = text.split("\n")
     lh = int(size * 1.25)
     tw = max(f.getlength(l) for l in lines)
     pw, ph = int(tw + size * 1.3), lh * len(lines) + int(size * 0.75)
-    x0, y0 = int(W / 2 - pw / 2), int(yc - ph / 2)
+    x0, y0 = int(xc - pw / 2), int(yc - ph / 2)
     grad = Image.new("RGBA", (pw, ph))
     gd = ImageDraw.Draw(grad)
     for x in range(pw):
@@ -78,7 +78,7 @@ def pill(text, fpath, size, yc, out, fill_a=GRAD_A, fill_b=GRAD_B):
     img.paste(grad, (x0, y0), mask)
     d = ImageDraw.Draw(img)
     for i, l in enumerate(lines):
-        d.text((W / 2 - f.getlength(l) / 2, y0 + size * 0.36 + i * lh), l, font=f, fill=WHITE)
+        d.text((xc - f.getlength(l) / 2, y0 + size * 0.36 + i * lh), l, font=f, fill=WHITE)
     img.save(out)
 
 
@@ -110,15 +110,25 @@ def run(cmd):
 
 
 def shot(stock, s, fpath, tmp, i):
-    aid, t0, dur, cap, yc, _ = s
-    cap_png = os.path.join(tmp, f"cap{i}.png")
-    pill(cap, fpath, 54 if i else 58, yc, cap_png)
+    aid, t0, dur, cap, yc, _ = s[:6]
+    size = s[7] if len(s) > 7 else (54 if i else 58)
+    # cap is a string, or a list of (text, y_centre, t_start, t_end) shown in turn on one shot; "" = no caption
+    caps = cap if isinstance(cap, list) else ([(cap, yc, 0, dur)] if cap else [])
+    pngs = []
+    for k, (txt, y, a0, a1) in enumerate(caps):
+        pngs.append((os.path.join(tmp, f"cap{i}_{k}.png"), a0, a1))
+        pill(txt, fpath, size, y, pngs[-1][0], xc=s[6] if len(s) > 6 and s[6] else W / 2)
     out = os.path.join(tmp, f"shot{i}.mp4")
     fc = (f"[0:v]setparams=color_trc=bt709,trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
           f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{CROPX.get(aid, '(iw-ow)/2')}:0,"
-          f"zoompan=z='1+0.04*on/({dur}*30)':d=1:s={W}x{H}:fps=30[v0];"
-          "[v0][1:v]overlay=0:0,format=yuv420p[v]")
-    run(["ffmpeg", "-y", "-i", os.path.join(stock, f"{aid}.mov"), "-i", cap_png, "-filter_complex", fc,
+          f"zoompan=z='1+0.04*on/({dur}*30)':d=1:s={W}x{H}:fps=30[v0];")
+    prev = "[v0]"
+    for k, (_, a0, a1) in enumerate(pngs):
+        fc += f"{prev}[{k + 1}:v]overlay=0:0:enable='between(t,{a0},{a1})'[o{k}];"
+        prev = f"[o{k}]"
+    fc += f"{prev}format=yuv420p[v]"
+    cap_in = sum([["-i", q] for q, _, _ in pngs], [])
+    run(["ffmpeg", "-y", "-i", os.path.join(stock, f"{aid}.mov"), *cap_in, "-filter_complex", fc,
          "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", out])
     return out
 
