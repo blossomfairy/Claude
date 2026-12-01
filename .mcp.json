@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "jev-cloud": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [".claude/mcp/jev/server.py"],
+      "env": {
+        "TYPESAFE_API_KEY": "${TYPESAFE_API_KEY:-}"
+      }
+    }
+  }
+}
