@@ -9,7 +9,7 @@ Hosted Jev cannot be retrained. "Teaching" it means two things:
 1. **Adapters** (below): code converts the input so Jev only makes a snap judgement on text.
 2. **Fine-tuning a local stand-in** on our own labels (last section). That is the only real training route.
 
-Script: `scripts/jev_adapters.py` (stdlib + ffmpeg). Paid send needs `AI_GATEWAY_API_KEY` in the environment, never in chat.
+Script: `scripts/jev_adapters.py` (stdlib + ffmpeg). Paid send needs `TYPESAFE_API_KEY` (direct, api.typesafe.ai, model `jev-latest`; verified 2026-12-01) or `AI_GATEWAY_API_KEY` (Vercel gateway), in the environment, never in chat.
 
 | Jev can't | Adapter | Function |
 |---|---|---|
