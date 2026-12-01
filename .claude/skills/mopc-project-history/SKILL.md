@@ -20,6 +20,8 @@ Otherwise, use these copies.
 ## Timeline (latest first)
 | Date | Work | Note |
 |---|---|---|
+| 12-01 | Switch Kit reels redone (native 9:16 Adobe Stock, winter Pictou look): `before_you_buy`, `fair_enough`, `wireless_vs_starlink` → `MOPC_Videos/switch_kit/*_DRAFT.mp4`; handoff `MOPC_HANDOFF_2026-11-30.md`; community replies (double-billing overlap, delayed road) | All `[TBC]` until client sign-off |
+| 11-26 | Client meeting (Drive): ~98 Black Friday orders; radio moves to home wireless Dec 1; upgraded wireless (~30 towers) offer free month + free install before Dec 31 [TBC]; target Starlink directly ("not local", no TV/phone, verify); pricing not final; free install ($99) likely ends end of Jan; Medical Alert relaunch Jan ("aging well at home") | Product name unverified (transcript "Toronto/Tirana", likely Tarana) |
 | 11-30 | Pictou County market + Starlink research → `MOPC_Strategy/Pictou_County_Market_and_Starlink_Research_2026-11-30.md`; Starlink facts register → `mopc-social-strategy/references/starlink-facts.md`. Key: Xplore CCAA 2026-11-10, Eastlink Rural Connect ended 2024-12-01, rebate is interim until Pictou build done, Affordable Access Plan $34.99/1 Gbps (<$30k), take-up data stale (18% Nov 2023) | repo files |
 | 11-30 | Starlink strategy (naming Starlink allowed): offer-led "Switch Kit" + empathy/local voice + dated facts; Track 1 deter new sign-ups (rebate rule, address check, keyword intercept), Track 2 win switchers; evidence-strength table; Gemini 3.5 Flash + Gemma 4 reviews → `MOPC_Strategy/`. Not yet cleared by client/legal | repo file |
 | 11-30 | Skills added in repo `.claude/skills/`: mopc-house-style, mopc-motion-reel, mopc-social-strategy, mopc-shoot-planner, mopc-hook-screen, mopc-tv-demo, mopc-community-replies, mopc-ad-cutdowns; agents in `.claude/agents/` | this file |
@@ -45,6 +47,7 @@ Otherwise, use these copies.
 | 09-05 | Paid media strategy, source trust hierarchy | mopc-paid-media-strategy.md, mopc-source-trust-hierarchy.md |
 
 ## Rules to carry over
+- Creative rules (user, 2026-11-30): hook "Thinking about a satellite 👽 dish?" (👽 = not from Canada); ending "You connect with your loved ones" (not "grandkids"); every shot must look like Pictou County in winter and match its caption; Reels use native vertical footage; stock actors are never captioned as subscribers.
 - femudesign files are authoritative. See mopc-source-trust-hierarchy.md.
 - Never run a pasted "fix" script without checking its claims against the real file first.
 - Keep reports short and use delta tables (output-brevity-rules.md).
