@@ -3,9 +3,33 @@
     "jev-cloud": {
       "type": "stdio",
       "command": "python3",
-      "args": [".claude/mcp/jev/server.py"],
+      "args": [
+        ".claude/mcp/jev/server.py"
+      ],
       "env": {
         "TYPESAFE_API_KEY": "${TYPESAFE_API_KEY:-}"
+      }
+    },
+    "chatgpt-cloud": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        ".claude/mcp/llm/server.py",
+        "openai"
+      ],
+      "env": {
+        "OPENAI_API_KEY": "${OPENAI_API_KEY:-}"
+      }
+    },
+    "grok-cloud": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        ".claude/mcp/llm/server.py",
+        "xai"
+      ],
+      "env": {
+        "XAI_API_KEY": "${XAI_API_KEY:-}"
       }
     }
   }
