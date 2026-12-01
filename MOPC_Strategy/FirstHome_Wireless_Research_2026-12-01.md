@@ -35,5 +35,5 @@ No fibre gear, drop cables or clamps in wireless ads; no "new"; no prices; no to
 | 2 | 835345790 (3-7.2 s) | FirstHome Wireless, from our community-owned towers. | Older couple on the sofa; caption on their laps, below faces |
 | 3 | 625906708 (2-6.2 s) | No data caps. TV and home phone too. | Dad and kids streaming on a tablet in a blanket fort; caption over the blanket |
 | 4 | end card | FirstHome Wireless, Check your address, mopcnetwork.ca, 1-833-727-2256 | |
-Music: Adobe Stock 736750294 "Christmas Wonders" (from 45 s, the full section). All stock new.
-Checks: claims lint 0 FAIL ("No data caps" WARN, substantiated by the 2026-11-26 release; "Unlimited" FAILs the guarantee rule so it was not used); house check exit 0; -15.6 LUFS, -3.4 dBTP; captions face-mapped.
+Music: Adobe Stock 1536842194 "Happy Bells Christmas (loop1)", looped (user: "more cheerful and Christmas"; replaced 736750294 "Christmas Wonders"). All stock new.
+Checks: claims lint 0 FAIL ("No data caps" WARN, substantiated by the 2026-11-26 release; "Unlimited" FAILs the guarantee rule so it was not used); house check exit 0; -15.0 LUFS, -1.0 dBTP; captions face-mapped.

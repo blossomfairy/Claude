@@ -55,7 +55,8 @@ SETS = {  # name: (shots, music file, music in-point, end-card line, output name
     "reel": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "winter_night_in"),
     "bumper": (None, MUSIC, MUSIC_IN, "Stream MSC TV", "bumper_6s"),
     "movie": (MOVIE_NIGHT, "music_519147383.wav", 0.6, "Stream MSC TV", "christmas_movie_night"),
-    "fhw": (FHW_NO_FIBRE, "music_736750294.wav", 45.0, "FirstHome Wireless", "firsthome_wireless_no_fibre"),
+    "fhw": (FHW_NO_FIBRE, "music_1536842194.wav", 0.0,  # Adobe Stock 1536842194 "Happy Bells Christmas (loop1)", looped; user: "more cheerful and Christmas"
+            "FirstHome Wireless", "firsthome_wireless_no_fibre"),
     "local": (SHOP_LOCAL, "music_2244553682.wav", 0.0, "Built by us. For us.", "christmas_shop_local"),
 }
 CROPX = {"471901149": "iw*0.52"}
@@ -178,7 +179,7 @@ def main():
          "-c:v", "libx264", "-crf", "18", body])
     prefix = "mopc_streammsc" if a.set in ("reel", "bumper", "movie") else "mopc"
     out = os.path.join(a.out, f"{prefix}_{name}_9x16.mp4")
-    run(["ffmpeg", "-y", "-i", body, "-ss", str(music_in), "-i", os.path.join(a.stock, music), "-filter_complex",
+    run(["ffmpeg", "-y", "-i", body, "-stream_loop", "-1", "-ss", str(music_in), "-i", os.path.join(a.stock, music), "-filter_complex",
          f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st={total-1.2}:d=1.2,"
          "loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=false[a]", "-map", "0:v", "-map", "[a]",
          "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
