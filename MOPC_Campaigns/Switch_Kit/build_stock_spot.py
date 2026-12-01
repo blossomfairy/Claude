@@ -50,6 +50,10 @@ VSHOTS_WIRELESS = [
 VSHOTS_SOVEREIGN = [
     ("705964874s", 0.0, 3.0, "Thinking about a foreign satellite dish?", "woman at window; dish outside in the snow", 1.0),
     ("705964874s", 3.0, 1.8, "Stay sovereign.", "same shot continues", 1.0),
+    # user 2026-12-01: "see the video and attach it where is best for a second or 2": user-supplied time-lapse
+    # (DISHYtech, Starlink dishes in a blizzard, 2:00-2:30) sped 15x to 2 s, cropped vertical around the dishes.
+    # Third-party footage: needs the creator's permission before posting.
+    ("dishy_blizzard", 0.0, 2.0, "Stay sovereign.", "dishes in a field getting buried in a blizzard", 1.0),
 ] + VSHOTS[1:]
 END_SEC = 2.5
 SIZES = {"9x16": (1080, 1920), "16x9": (1920, 1080)}
