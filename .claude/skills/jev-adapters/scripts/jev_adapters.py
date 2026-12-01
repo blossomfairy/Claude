@@ -108,17 +108,23 @@ def order_consistent(fwd, rev):
 
 
 # ---- wire format + optional paid send --------------------------------------
+DIRECT_URL, DIRECT_MODEL = "https://api.typesafe.ai/v1/systemone", "jev-latest"
+
+
 def payload(spec, reverse=False):
     qs = spec["questions"]
-    return {"model": spec.get("model", MODEL), "state": spec["state"],
+    default = DIRECT_MODEL if os.environ.get("TYPESAFE_API_KEY") else MODEL
+    return {"model": spec.get("model", default), "state": spec["state"],
             "questions": reversed_questions(qs) if reverse else qs}
 
 
 def send(body):
-    key = os.environ.get("AI_GATEWAY_API_KEY")
+    # Direct TypeSafe key (apikey_...) wins; else the Vercel AI Gateway key.
+    key = os.environ.get("TYPESAFE_API_KEY") or os.environ.get("AI_GATEWAY_API_KEY")
     if not key:
-        sys.exit("AI_GATEWAY_API_KEY not set: add it in the environment settings, never in chat.")
-    req = urllib.request.Request(os.environ.get("TYPESAFE_URL", GATEWAY), json.dumps(body).encode(),
+        sys.exit("Set TYPESAFE_API_KEY (api.typesafe.ai) or AI_GATEWAY_API_KEY in the environment, never in chat.")
+    url = DIRECT_URL if os.environ.get("TYPESAFE_API_KEY") else GATEWAY
+    req = urllib.request.Request(os.environ.get("TYPESAFE_URL", url), json.dumps(body).encode(),
                                  {"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)

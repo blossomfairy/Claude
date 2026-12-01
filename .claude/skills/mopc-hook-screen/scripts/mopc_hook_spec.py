@@ -22,7 +22,7 @@ LOCAL = [r"\blocal\b", r"\bneighbou?rs?\b", r"\bcounty\b", r"\brural\b", r"aroun
 AUDIO_ONLY = [r"\blisten\b", r"\bhear\b", r"sound on", r"turn (?:it|the sound) up", r"\U0001F50A", r"\bvoice ?over\b"]
 JARGON = [r"\bgbps\b", r"\bmbps\b", r"\blatency\b", r"\bont\b", r"\bbandwidth\b", r"symmetrical", r"\bftth\b",
           r"\bmesh\b", r"\bping\b", r"\bupload\b", r"\bdownload\b", r"\bfixed wireless\b", r"\bstreaming apps?\b"]
-MOMENTS = [r"video call", r"grandkids?", r"grandchildren", r"famil", r"buffer", r"freez", r"drop", r"supper", r"christmas",
+MOMENTS = [r"video call", r"grandkids?", r"grandchildren", r"loved ones?", r"satellite", r"\bdish\b", r"famil", r"buffer", r"freez", r"drop", r"supper", r"christmas",
            r"holiday", r"new year", r"heritage day", r"snow", r"storm", r"winter", r"school night", r"hockey", r"movie",
            r"\bshow\b", r"\btv\b", r"remote", r"work(?:ing)? from home", r"porch", r"kitchen", r"wi-?fi", r"evening",
            r"o'?clock", r"\bcalls?\b", r"homework", r"church", r"neighbou?r"]

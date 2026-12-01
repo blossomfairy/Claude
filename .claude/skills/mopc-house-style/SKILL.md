@@ -20,6 +20,8 @@ Exit 0 = all PASS. It checks container/loudness/end card itself, then runs
 Then eyeball the manual list it prints. The colour gate is `mopc-color-grade`, not this skill.
 
 ## Picture
+- **Believability (user, 2026-11-30):** every shot must read as rural Pictou County in winter (landscape, houses, season, clothing, signage) and match its caption. Reels use native 9:16 footage, not 16:9 reframed. Stock actors illustrate scenes only, never captioned or quoted as subscribers.
+
 | Element | House value | Source |
 |---|---|---|
 | Frame | 1080x1920 9:16, yuv420p, H.264 | reel-production-spec; Jeff v19 deliverable |

@@ -25,7 +25,7 @@ Exit 1 if any hook FAILs the claims lint (`mopc-social-strategy/scripts/mopc_cla
 | Axis | Range | Up | Down |
 |---|---|---|---|
 | clarity_muted | 0-4 | short (12 words or fewer), plain words | jargon (Gbps, Mbps, ONT, latency, bandwidth, mesh), "listen/hear/sound on", long words |
-| stop_scroll | 0-4 | question, "you/your", concrete moment (video call, grandkids, supper, snow, TV night), 3-10 words | ad-speak ("introducing", "solutions", "premium", "seamless") |
+| stop_scroll | 0-4 | question, "you/your", concrete moment (video call, loved ones, grandkids, supper, snow, TV night), 3-10 words | ad-speak ("introducing", "solutions", "premium", "seamless") |
 | local_cue | 0-2 | 2 = named place (Pictou County, River John, Nova Scotia); 1 = local/neighbour/rural/our team | none |
 | tone | label | warm | hype (exclamation, "blazing", "act now") or anxious (falls, emergency, alone, "what if") cost 2; generic flagged |
 | claims | PASS/WARN/FAIL | | WARN costs 1; FAIL = CUT regardless of score |
@@ -47,7 +47,7 @@ Out-of-area towns (New Glasgow, Stellarton, Westville, Trenton, town of Pictou) 
 | Pictou County, does your video call freeze at supper? | 10 | SHIP |
 | Snow day in Pictou County. Is everyone online? | 9 | SHIP |
 | Is your home internet ready for the holidays? | 8 | SHIP (add a local cue) |
-| Christmas calls with the grandkids, from our local team in River John | 7 | SHIP |
+| Christmas calls with your loved ones, from our local team in River John | 7 | SHIP |
 | Internet that never drops, guaranteed | 6 | CUT (guarantee FAIL) |
 | What if Mom falls and nobody knows? | 4 | CUT (anxious) |
 | Introducing premium high-speed internet solutions | 4 | CUT (generic) |
