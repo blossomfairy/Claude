@@ -45,7 +45,7 @@ These need client sign-off: pricing, channel lineup, bundles, and whether TV is 
 | Concept | Hook (0–3 s) | Length |
 |---|---|---|
 | "Say it. Find it." | Thumb on the voice remote, then "find It's a Wonderful Life" | 15 s 9:16 + 3-card carousel |
-| Holiday movie night with a grandparent | A senior asks the remote, the result pops up, they smile | 20–30 s |
+| Holiday movie night with loved ones | A senior asks the remote, the result pops up, they smile | 20–30 s |
 | Missed the puck drop? | "Boxing Day, missed the first period?" then Restart (**verify Restart first**) | 15 s + 6 s bumper (World Juniors Dec 26 – Jan 5) |
 | Game + rom-com | "One stream for the game, one for the movie" (**verify 2 streams**) | 15 s (Super Bowl / Valentine's, Feb 14 2027) |
 | One search, everything | Live → app → on-demand in one search | 3-card carousel |
