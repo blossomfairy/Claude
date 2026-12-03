@@ -42,6 +42,13 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | 18 | Production runs functions from unpushed commit 71db98a | Confirmed unpushed | Risk (no remote copy) |
 | 19 | App Store Connect status of 1.0.1 (35) | Unknown | — |
 
+## Decisions (Amy)
+| Date | Decision |
+|---|---|
+| 2026-12-03 | Review path: a real "Matcha Review Store" retailer that only the review account can see or route to, from any location; documented in the review notes (2.5.19). `allow_test_fallback` goes to false; Test Vendor is deactivated, not renamed. |
+| 2026-12-03 | Best Buy US API price (`lookup-product` Step B) is removed, with its secrets and any policy mention. BarcodeLookup's Canadian Best Buy store price (line 297) stays. |
+| 2026-12-03 | Approved: push `matcha` 71db98a and `matcha-website` 22222d2 (the website push may redeploy the live site). |
+
 ## Apple changes since the review baseline (June 8, 2026)
 Checked 2026-12-03 on developer.apple.com. Guidelines now read "Last Updated: October 16, 2026". `apple-checklist.md` in `matcha-antigravity-review` is behind; read the live clause text before any verdict.
 
