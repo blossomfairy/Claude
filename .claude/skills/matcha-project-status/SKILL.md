@@ -23,7 +23,7 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | # | Item | Status | Blocks submit? |
 |---|---|---|---|
 | 1 | "price match" in EN purpose strings | Fixed in `app.json` (camera, location) | No |
-| 2 | Always-location keys | Still in prebuild Info.plist. Fix proposed and proven in a scratch prebuild (expo-location 19.0.8 plugin options set to `false`); not applied yet | Yes, until applied |
+| 2 | Always-location keys | Still in prebuild Info.plist. Fixed in `matcha` commit 970938 (expo-location plugin options set to `false`; a fresh prebuild shows no NSLocationAlways* keys). Not pushed; needs a new EAS build | Yes, until built |
 | 3 | FR `InfoPlist.strings` and `PrivacyInfo.xcprivacy` | FR strings OK (camera + when-in-use only). No app-level privacy manifest: only library manifests, and `app.json` has no `ios.privacyManifests` | Check the built `.ipa` |
 | 4 | iPad pass; iPad allows landscape (`UISupportedInterfaceOrientations~ipad`) | Commit 15a9f1e claims iPad fixes; not tested on device | Yes (2.4.1) |
 | 5 | Best Buy US price × `USD_CAD_RATE` (default 1.35) labelled "Best Buy Canada" (`lookup-product` 318-348) | Code present; production `BESTBUY_ENABLED` unknown | Yes (hard stop) if enabled |
@@ -43,7 +43,7 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | 19 | App Store Connect status of 1.0.1 (35) | Unknown | — |
 | 20 | API keys in request URLs (BarcodeLookup, Best Buy) and `console.error(..., e)`: Deno fetch errors can include the full URL, so keys may reach function logs | Code confirmed; logs not checked | Risk |
 | 21 | Signed-in Step C uses UPCitemdb offers / `lowest_recorded_price` as `basePrice` with no currency or region (UPCitemdb is mostly US) | Code confirmed; UI label not checked | Yes if shown as a Canadian price |
-| 22 | `notify-retailer` fix: proposed text matches spec, `deno check` passes; not applied | Proposed | — |
+| 22 | `notify-retailer` fix applied locally, `deno check` passes; deploy blocked (no `supabase login`); not committed. FR name still uses `product_name` (no FR column known) | Applied, not deployed | Yes, until deployed |
 
 ## Decisions (Amy)
 | Date | Decision |
