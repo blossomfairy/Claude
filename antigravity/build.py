@@ -75,6 +75,8 @@ def main():
                f"{body}\n")
         (OUT / "workflows" / f"{wf_name}.md").write_text(out, encoding="utf-8")
     shutil.copy(AG / "src" / "matcha-review.workflow.md", OUT / "workflows" / "matcha-review.md")
+    shutil.copy(AG / "src" / "jev-copy-check.workflow.md", OUT / "workflows" / "jev-copy-check.md")
+    shutil.copytree(AG / "src" / "jev", OUT / "skills" / "jev")
 
     # Rules
     shutil.copy(AG / "src" / "matcha-gate.rule.md", OUT / "rules" / "matcha-gate.md")
