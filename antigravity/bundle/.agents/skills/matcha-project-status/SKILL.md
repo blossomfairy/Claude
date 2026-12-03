@@ -43,6 +43,9 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | 19 | App Store Connect status of 1.0.1 (35) | Unknown | — |
 | 20 | API keys in request URLs (BarcodeLookup, Best Buy) and `console.error(..., e)`: Deno fetch errors can include the full URL, so keys may reach function logs | Code confirmed; logs not checked | Risk |
 | 21 | Signed-in Step C uses UPCitemdb offers / `lowest_recorded_price` as `basePrice` with no currency or region (UPCitemdb is mostly US) | Code confirmed; UI label not checked | Yes if shown as a Canadian price |
+| 23 | Local commits, not pushed: matcha fa71cfa (scanner: 13 errors / 9 warnings left, unlisted), 0662c74 (app copy); vendor de65ea3; website b39ae0b. Diffs not yet pasted | Claimed | Verify before push |
+| 24 | Account deletion: pending requests are deleted; completed ones are kept with user_id and shopper reply removed (`purge_user_personal_data`). Delete-modal copy must not say all requests are deleted | Code confirmed | Yes (honesty) |
+| 25 | Part D v3 proposed: guests are rate-limited by keyed IP hash + install ID. Must deploy in this order: secret, then SQL, then function. IP processing must be in the privacy policy before it goes live | Proposed | — |
 | 22 | `notify-retailer` fix applied locally, `deno check` passes; deploy blocked (no `supabase login`); not committed. FR name still uses `product_name` (no FR column known) | Applied, not deployed | Yes, until deployed |
 
 ## Decisions (Amy)
