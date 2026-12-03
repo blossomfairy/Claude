@@ -23,11 +23,11 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | # | Item | Status | Blocks submit? |
 |---|---|---|---|
 | 1 | "price match" in EN purpose strings | Fixed in `app.json` (camera, location) | No |
-| 2 | Always-location keys | **Still in prebuild Info.plist** with generic `Allow $(PRODUCT_NAME)` text despite commit b6d262a | Yes |
-| 3 | FR `InfoPlist.strings` and `PrivacyInfo.xcprivacy` | Not found by the prebuild glob; unverified | Yes, until shown |
+| 2 | Always-location keys | Still in prebuild Info.plist. Fix proposed and proven in a scratch prebuild (expo-location 19.0.8 plugin options set to `false`); not applied yet | Yes, until applied |
+| 3 | FR `InfoPlist.strings` and `PrivacyInfo.xcprivacy` | FR strings OK (camera + when-in-use only). No app-level privacy manifest: only library manifests, and `app.json` has no `ios.privacyManifests` | Check the built `.ipa` |
 | 4 | iPad pass; iPad allows landscape (`UISupportedInterfaceOrientations~ipad`) | Commit 15a9f1e claims iPad fixes; not tested on device | Yes (2.4.1) |
 | 5 | Best Buy US price × `USD_CAD_RATE` (default 1.35) labelled "Best Buy Canada" (`lookup-product` 318-348) | Code present; production `BESTBUY_ENABLED` unknown | Yes (hard stop) if enabled |
-| 6 | Guest cap: install ID rotates freely, no per-IP limit; count-then-insert race; install ID in AsyncStorage (`lib/deviceId.ts:32`) | Confirmed in code | Risk |
+| 6 | Guests reach **paid BarcodeLookup** when OFF and UPCitemdb miss (`lookup-product:258`), and guest scans are only counted when a product is found (433-444). Rotating install IDs plus unknown barcodes can burn the 5,000-call quota and trip the breaker for everyone. Guests also use the shared UPCitemdb trial quota. Install ID in AsyncStorage | Confirmed in code | Yes |
 | 7 | Reviewer outside Saskatoon: with fallback off, request fails ("not registered") | Confirmed (`MatchRequestScreen.tsx:151-152`) | Yes (2.1) |
 | 8 | `shopper_reply` / `retailer_reason` free text | Package 3 planned | Decision |
 | 9 | Build number | 35 in `app.json` | No |
@@ -37,10 +37,13 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | 13 | `match_requests.status` CHECK constraint | Unverified (DB query failed) | Risk |
 | 14 | Migration history divergence | Unverified (DB query failed) | Blocks migrations |
 | 15 | SECURITY DEFINER on `increment_api_usage`, `sweep_expired_match_requests` and others: EXECUTE grants to anon/public not shown. If anon can call `increment_api_usage`, it can trip the paid-lookup breaker for everyone | Unverified | Yes, until grants shown |
-| 16 | Error string `matchRequest.errorNotRegistered` says "match requests"; scan-copy did not flag it | Confirmed | Yes (copy rule) |
-| 17 | `scan-code.mjs` 32 errors; full list not shown. `SET search_path TO ''` flagged as a scanner false positive | Partly shown | Yes, until triaged |
+| 16 | "match" wording: 48 user-facing strings (app 19, vendor 6, website 23), incl. "loved from coast to coast" and "Save easily" on the website | Confirmed | Yes (copy rule, 2.3.1) |
+| 17 | `scan-code.mjs` 32 errors: 2 real (Test Vendor fallback), 30 called false positives (old migrations; pg_dump `SET "search_path" TO ''`). "Backup tables dropped" and "RLS on all tables" not yet proven in production | Triaged | Scanner fix + 1 production query |
 | 18 | Production runs functions from unpushed commit 71db98a | Confirmed unpushed | Risk (no remote copy) |
 | 19 | App Store Connect status of 1.0.1 (35) | Unknown | — |
+| 20 | API keys in request URLs (BarcodeLookup, Best Buy) and `console.error(..., e)`: Deno fetch errors can include the full URL, so keys may reach function logs | Code confirmed; logs not checked | Risk |
+| 21 | Signed-in Step C uses UPCitemdb offers / `lowest_recorded_price` as `basePrice` with no currency or region (UPCitemdb is mostly US) | Code confirmed; UI label not checked | Yes if shown as a Canadian price |
+| 22 | `notify-retailer` fix: proposed text matches spec, `deno check` passes; not applied | Proposed | — |
 
 ## Decisions (Amy)
 | Date | Decision |
