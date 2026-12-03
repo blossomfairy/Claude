@@ -46,6 +46,7 @@ A dated log, not live truth. Cloud sessions cannot open the `matcha`, `matcha-ve
 | 23 | Local commits, not pushed: matcha fa71cfa (scanner: 13 errors / 9 warnings left, unlisted), 0662c74 (app copy); vendor de65ea3; website b39ae0b. Diffs not yet pasted | Claimed | Verify before push |
 | 24 | Account deletion: pending requests are deleted; completed ones are kept with user_id and shopper reply removed (`purge_user_personal_data`). Delete-modal copy must not say all requests are deleted | Code confirmed | Yes (honesty) |
 | 25 | Part D v3 proposed: guests are rate-limited by keyed IP hash + install ID. Must deploy in this order: secret, then SQL, then function. IP processing must be in the privacy policy before it goes live | Proposed | — |
+| 26 | Jev copy check (60 noul calls, jev-1.13.0 instead of the pinned 1.14.0): terms.html:507 footer still says "price match" / "loved from coast to coast"; vendor `wantsMatched` FR still "Prix concurrentiel"; hero claims "helps you claim the lowest price" and FR uses "Scannez/scanne"; `reassureText` says four retailers were compared every time; privacy promises verified parental consent for under-14s with no flow found | Jev + review | Yes (copy, honesty) |
 | 22 | `notify-retailer` fix applied locally, `deno check` passes; deploy blocked (no `supabase login`); not committed. FR name still uses `product_name` (no FR column known) | Applied, not deployed | Yes, until deployed |
 
 ## Decisions (Amy)
