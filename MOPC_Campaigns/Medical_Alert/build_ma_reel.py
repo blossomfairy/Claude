@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from build_tv_reel import font, pill, W, H, NAVY, GREEN, WHITE, BG  # noqa: E402
 
 # <id>_p<t> = that Adobe Stock clip from <t> s with the TELUS pendant composited on the neck (add_pendant.py).
+# <id>_ai = that clip with the pendant added by an AI video edit (Higgsfield Seedance 2.5 video_edit).
 # shot: (adobe_id, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
 SETS = {
     "family": ("m_thinking.wav", 2.0, [
@@ -27,7 +28,7 @@ SETS = {
     "local": ("m_rio.wav", 0.0, [
         ("2060569823", 1.0, 3.8, "Who helps you set it up?\nOur local team.", 980, 400, 46),
         ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 250),
-        ("770771672_p6", 0, 3.8, "Wear it around your neck.", 300),
+        ("770771672_ai", 0, 3.7, "Wear it around your neck.", 330),
     ]),
 }
 END_SEC = 3.6
@@ -83,6 +84,8 @@ def build(name, stock, out_dir, fpath, logo, tmp):
         pill(cap, fpath, opt[1] if len(opt) > 1 else 54, yc, png, xc=opt[0] if opt else W / 2)
         if "_p" in aid:  # composited pendant: on-screen disclosure (legal red-team 2026-12-04)
             disclose(png, fpath)
+        elif "_ai" in aid:  # pendant added by AI video edit (Seedance): label as AI
+            disclose(png, fpath, "Models shown. Made with AI.")
         out = os.path.join(tmp, f"{name}_s{i}.mp4")
         fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
               f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"

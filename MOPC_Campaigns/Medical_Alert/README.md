@@ -9,7 +9,7 @@ Pendant: the real TELUS Medical Alert pendant is composited onto the stock actor
 | 1938553758_p2 | 2.0 | 3.6 | 690 | 1150 | 96 | 575,1000,805,995 | |
 | 1938553758_p14 | 14.0 | 4.2 | 700 | 1150 | 96 | 590,1000,815,995 | |
 | 507539668_p5 | 5.0 | 3.6 | 605 | 1305 | 108 | 348,1105,775,1105 | 1.6 |
-| 770771672_p6 | 6.0 | 3.8 | 482 | 1225 | 88 | 372,1010,596,1010 | |
+| 770771672_ai | 6.0 | 3.8 | 482 | 1225 | 88 | 372,1010,596,1010 | |
 Actors are models, not subscribers or real users. Replace with filmed footage of the real pendant once TELUS/MOPC can supply it.
 
 ## Research
@@ -47,3 +47,6 @@ Actors are models, not subscribers or real users. Replace with filmed footage of
 2. Eligibility wording: existing subscribers only, or the public waitlist?
 3. January offer: does the $55 rate or a deadline carry into January? (none shown now)
 4. Stock is generic: no Pictou winter exteriors in these indoor scenes; swap in local footage once demos or lunch-and-learns are filmed.
+
+## AI pendant edit (Local shot 3)
+`770771672_ai` = Adobe Stock 770771672 with the pendant added by Higgsfield Seedance 2.5 `video_edit` (source clip + pendant reference image). On screen: "Models shown. Made with AI." Turn on the platform AI label when posting. The other `_p` shots still use the add_pendant.py composite.
