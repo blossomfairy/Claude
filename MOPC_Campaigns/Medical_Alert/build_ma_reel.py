@@ -11,24 +11,23 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "StreamMSC_TV"))
 from build_tv_reel import font, pill, W, H, NAVY, GREEN, WHITE, BG  # noqa: E402
 
-# IMG:<file> = official pendant photo from mopcnetwork.ca/telus-medical-alert/ (TELUS partner asset), shown worn
-# around the neck on a card; everything else is Adobe Stock video.
-# shot: (adobe_id | IMG:file, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
+# <id>_p<t> = that Adobe Stock clip from <t> s with the TELUS pendant composited on the neck (add_pendant.py).
+# shot: (adobe_id, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
 SETS = {
     "family": ("m_thinking.wav", 2.0, [
-        ("512562586", 0.5, 3.6, "Mom lives alone,\ndown a country road?", 1250, 720),
-        ("1938553758", 2.0, 3.6, "More independence,\nless worry.", 260),
-        ("IMG:dev_couple.png", 0, 4.2, "24/7 access to help\nfrom a trained TELUS operator.", 300),
+        ("512562586", 0.5, 3.6, "Mom lives on her own?\nYou still worry.", 1250, 720),
+        ("1938553758_p2", 0, 3.6, "More independence,\nless worry.", 260),
+        ("1938553758_p14", 0, 4.2, "24/7 access to help\nfrom a trained TELUS operator.", 260),
     ]),
     "independence": ("m_promise.wav", 0.0, [
         ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 250),
         ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 250),
-        ("IMG:dev_trail.png", 0, 3.8, "24/7 access to help,\none press away.", 300),
+        ("507539668_p5", 0, 3.6, "24/7 access to help,\none press away.", 250),
     ]),
     "local": ("m_rio.wav", 0.0, [
         ("2060569823", 1.0, 3.8, "Who helps you set it up?\nOur local team.", 980, 400, 46),
         ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 250),
-        ("IMG:dev_neck.png", 0, 3.8, "Wear it around your neck.", 300),
+        ("770771672_p6", 0, 3.8, "Wear it around your neck.", 300),
     ]),
 }
 END_SEC = 3.6
@@ -59,15 +58,16 @@ def end_card(fpath, logo, out):
     img.save(out)
 
 
-def device_card(src, out, width=1000, yc=1000):
-    img = Image.new("RGB", (W, H), BG)
-    im = Image.open(src).convert("RGBA")
-    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
-    mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.width - 1, im.height - 1], radius=36, fill=255)
-    mask.paste(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), mask))
-    img.paste(im, ((W - width) // 2, yc - im.height // 2), mask)
-    img.save(out)
+def disclose(png, fpath, text="Models shown. Dramatization."):
+    im = Image.open(png).convert("RGBA")
+    x0, y0, x1, y1 = im.getchannel("A").getbbox()
+    f = font(fpath, 30)
+    tw = f.getlength(text)
+    d = ImageDraw.Draw(im)
+    cx, y = (x0 + x1) / 2, y1 + 18
+    d.rounded_rectangle([cx - tw / 2 - 16, y, cx + tw / 2 + 16, y + 46], radius=23, fill=(0, 0, 0, 120))
+    d.text((cx - tw / 2, y + 7), text, font=f, fill=WHITE)
+    im.save(png)
 
 
 def run(cmd):
@@ -80,18 +80,15 @@ def build(name, stock, out_dir, fpath, logo, tmp):
     for i, (aid, t0, dur, cap, yc, *opt) in enumerate(shots):
         png = os.path.join(tmp, f"{name}_cap{i}.png")
         pill(cap, fpath, opt[1] if len(opt) > 1 else 54, yc, png, xc=opt[0] if opt else W / 2)
+        if "_p" in aid:  # composited pendant: on-screen disclosure (legal red-team 2026-12-04)
+            disclose(png, fpath)
         out = os.path.join(tmp, f"{name}_s{i}.mp4")
         fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
               f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
               f"zoompan=z='1+0.03*on/({dur}*30)':d=1:s={W}x{H}:fps=30,"
               f"fade=t=in:st=0:d=0.25[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
               f"[v0][c]overlay=0:0,format=yuv420p[v]")
-        if aid.startswith("IMG:"):
-            src = os.path.join(tmp, f"{name}_card{i}.png")
-            device_card(os.path.join(stock, aid[4:]), src)
-            vin = ["-loop", "1", "-t", str(t0 + dur), "-i", src]
-        else:
-            vin = ["-i", os.path.join(stock, aid + ".mov")]
+        vin = ["-i", os.path.join(stock, aid + ".mov")]
         run(["ffmpeg", "-y", *vin, "-loop", "1", "-t", str(dur), "-i", png,
              "-filter_complex", fc, "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", out])
         parts.append(out)
