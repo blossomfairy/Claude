@@ -11,27 +11,30 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "StreamMSC_TV"))
 from build_tv_reel import font, pill, W, H, NAVY, GREEN, WHITE, BG  # noqa: E402
 
-# IMG:<file> = official pendant photo from mopcnetwork.ca/telus-medical-alert/ (TELUS partner asset), shown worn
-# around the neck on a card; everything else is Adobe Stock video.
-# shot: (adobe_id | IMG:file, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
+# <id>_p<t> = that Adobe Stock clip from <t> s with the TELUS pendant composited on the neck (add_pendant.py).
+# <id>_ai = that clip with the pendant added by an AI video edit (Higgsfield Seedance 2.5 video_edit).
+# <id>_aig = the _ai clip with the pendant regraded to charcoal.
+# shot: (adobe_id, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size[, zoom]]])
+# zoom > 1 = top-anchored punch-in (moves heads down, away from the top safe band).
 SETS = {
     "family": ("m_thinking.wav", 2.0, [
-        ("512562586", 0.5, 3.6, "Mom lives alone,\ndown a country road?", 1250, 720),
-        ("1938553758", 2.0, 3.6, "More independence,\nless worry.", 260),
-        ("IMG:dev_couple.png", 0, 4.2, "24/7 access to help\nfrom a trained TELUS operator.", 300),
+        ("512562586", 0.5, 3.6, "Mom lives on her own?\nYou still worry.", 1250, 720),
+        ("1938553758_ai2", 0, 3.6, "More independence, less worry.", 302, None, 46),
+        ("1938553758_ai14", 0, 4.0, "24/7 access to help\nfrom a trained TELUS operator.", 328, None, 44, 1.12),
     ]),
     "independence": ("m_promise.wav", 0.0, [
-        ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 250),
-        ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 250),
-        ("IMG:dev_trail.png", 0, 3.8, "24/7 access to help,\none press away.", 300),
+        ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 330, None, 46),
+        ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 1350, None, 50),
+        ("507539668_ai5", 0, 3.6, "24/7 access to help, one press away.", 300, None, 42),
     ]),
     "local": ("m_rio.wav", 0.0, [
         ("2060569823", 1.0, 3.8, "Who helps you set it up?\nOur local team.", 980, 400, 46),
-        ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 250),
-        ("IMG:dev_neck.png", 0, 3.8, "Wear it around your neck.", 300),
+        ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 345),
+        ("770771672_aig", 0, 3.7, "Wear it around your neck.", 310),
     ]),
 }
 END_SEC = 3.6
+XF = 0.3  # alpha dissolve into the end card (house style: no white flash, hard cuts between shots)
 
 
 def end_card(fpath, logo, out):
@@ -59,17 +62,6 @@ def end_card(fpath, logo, out):
     img.save(out)
 
 
-def device_card(src, out, width=1000, yc=1000):
-    img = Image.new("RGB", (W, H), BG)
-    im = Image.open(src).convert("RGBA")
-    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
-    mask = Image.new("L", im.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.width - 1, im.height - 1], radius=36, fill=255)
-    mask.paste(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), mask))
-    img.paste(im, ((W - width) // 2, yc - im.height // 2), mask)
-    img.save(out)
-
-
 def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
@@ -79,19 +71,18 @@ def build(name, stock, out_dir, fpath, logo, tmp):
     parts = []
     for i, (aid, t0, dur, cap, yc, *opt) in enumerate(shots):
         png = os.path.join(tmp, f"{name}_cap{i}.png")
-        pill(cap, fpath, opt[1] if len(opt) > 1 else 54, yc, png, xc=opt[0] if opt else W / 2)
+        xc = opt[0] if len(opt) > 0 and opt[0] else W / 2
+        size = opt[1] if len(opt) > 1 else 54
+        zoom = opt[2] if len(opt) > 2 else 1.0
+        pill(cap, fpath, size, yc, png, xc=xc)
         out = os.path.join(tmp, f"{name}_s{i}.mp4")
         fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
               f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+              f"scale={round(W * zoom / 2) * 2}:{round(H * zoom / 2) * 2},crop={W}:{H}:(iw-{W})/2:0,"
               f"zoompan=z='1+0.03*on/({dur}*30)':d=1:s={W}x{H}:fps=30,"
-              f"fade=t=in:st=0:d=0.25[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
+              f"null[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
               f"[v0][c]overlay=0:0,format=yuv420p[v]")
-        if aid.startswith("IMG:"):
-            src = os.path.join(tmp, f"{name}_card{i}.png")
-            device_card(os.path.join(stock, aid[4:]), src)
-            vin = ["-loop", "1", "-t", str(t0 + dur), "-i", src]
-        else:
-            vin = ["-i", os.path.join(stock, aid + ".mov")]
+        vin = ["-i", os.path.join(stock, aid + ".mov")]
         run(["ffmpeg", "-y", *vin, "-loop", "1", "-t", str(dur), "-i", png,
              "-filter_complex", fc, "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", out])
         parts.append(out)
@@ -99,19 +90,20 @@ def build(name, stock, out_dir, fpath, logo, tmp):
     end_card(fpath, logo, ec_png)
     ec = os.path.join(tmp, f"{name}_end.mp4")
     run(["ffmpeg", "-y", "-loop", "1", "-i", ec_png, "-t", str(END_SEC), "-vf",
-         "fps=30,format=yuv420p,fade=t=in:st=0:d=0.3:color=white", "-c:v", "libx264", "-crf", "18", ec])
-    parts.append(ec)
+         "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", ec])
     lst = os.path.join(tmp, f"{name}.txt")
     with open(lst, "w") as f:
         f.writelines(f"file '{p}'\n" for p in parts)
     body = os.path.join(tmp, f"{name}_body.mp4")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", body])
-    total = sum(s[2] for s in shots) + END_SEC
+    shot_len = sum(s[2] for s in shots)
+    total = shot_len + END_SEC - XF
     out = os.path.join(out_dir, f"mopc_medical_alert_{name}_9x16_DRAFT.mp4")
-    run(["ffmpeg", "-y", "-i", body, "-ss", str(mstart), "-i", os.path.join(stock, music), "-filter_complex",
-         f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2}:d=1.2,"
+    run(["ffmpeg", "-y", "-i", body, "-i", ec, "-ss", str(mstart), "-i", os.path.join(stock, music), "-filter_complex",
+         f"[0:v][1:v]xfade=transition=fade:duration={XF}:offset={shot_len - XF},format=yuv420p[v];"
+         f"[2:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2}:d=1.2,"
          "loudnorm=I=-15.5:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=false[a]",
-         "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", "-t", str(total), out])
     print(out, f"{total:.1f}s")
 
