@@ -11,22 +11,24 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "StreamMSC_TV"))
 from build_tv_reel import font, pill, W, H, NAVY, GREEN, WHITE, BG  # noqa: E402
 
-# shot: (adobe_id, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
+# IMG:<file> = official pendant photo from mopcnetwork.ca/telus-medical-alert/ (TELUS partner asset), shown worn
+# around the neck on a card; everything else is Adobe Stock video.
+# shot: (adobe_id | IMG:file, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
 SETS = {
     "family": ("m_thinking.wav", 2.0, [
         ("512562586", 0.5, 3.6, "Mom lives alone,\ndown a country road?", 1250, 720),
         ("1938553758", 2.0, 3.6, "More independence,\nless worry.", 260),
-        ("1938553758", 14.0, 4.2, "24/7 access to help\nfrom a trained TELUS operator.", 260),
+        ("IMG:dev_couple.png", 0, 4.2, "24/7 access to help\nfrom a trained TELUS operator.", 300),
     ]),
     "independence": ("m_promise.wav", 0.0, [
         ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 250),
         ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 250),
-        ("507539668", 5.0, 3.6, "24/7 access to help,\none press away.", 250),
+        ("IMG:dev_trail.png", 0, 3.8, "24/7 access to help,\none press away.", 300),
     ]),
     "local": ("m_rio.wav", 0.0, [
         ("2060569823", 1.0, 3.8, "Who helps you set it up?\nOur local team.", 980, 400, 46),
         ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 250),
-        ("770771672", 6.0, 3.8, "Wear it around your neck\nor on your hip.", 300),
+        ("IMG:dev_neck.png", 0, 3.8, "Wear it around your neck.", 300),
     ]),
 }
 END_SEC = 3.6
@@ -57,6 +59,17 @@ def end_card(fpath, logo, out):
     img.save(out)
 
 
+def device_card(src, out, width=1000, yc=1000):
+    img = Image.new("RGB", (W, H), BG)
+    im = Image.open(src).convert("RGBA")
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.width - 1, im.height - 1], radius=36, fill=255)
+    mask.paste(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), mask))
+    img.paste(im, ((W - width) // 2, yc - im.height // 2), mask)
+    img.save(out)
+
+
 def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
@@ -73,7 +86,13 @@ def build(name, stock, out_dir, fpath, logo, tmp):
               f"zoompan=z='1+0.03*on/({dur}*30)':d=1:s={W}x{H}:fps=30,"
               f"fade=t=in:st=0:d=0.25[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
               f"[v0][c]overlay=0:0,format=yuv420p[v]")
-        run(["ffmpeg", "-y", "-i", os.path.join(stock, aid + ".mov"), "-loop", "1", "-t", str(dur), "-i", png,
+        if aid.startswith("IMG:"):
+            src = os.path.join(tmp, f"{name}_card{i}.png")
+            device_card(os.path.join(stock, aid[4:]), src)
+            vin = ["-loop", "1", "-t", str(t0 + dur), "-i", src]
+        else:
+            vin = ["-i", os.path.join(stock, aid + ".mov")]
+        run(["ffmpeg", "-y", *vin, "-loop", "1", "-t", str(dur), "-i", png,
              "-filter_complex", fc, "-map", "[v]", "-an", "-t", str(dur), "-c:v", "libx264", "-crf", "18", out])
         parts.append(out)
     ec_png = os.path.join(tmp, "endcard.png")
