@@ -31,6 +31,7 @@ SETS = {
     ]),
 }
 END_SEC = 3.6
+XF = 0.3  # alpha dissolve into the end card (house style: no white flash, hard cuts between shots)
 
 
 def end_card(fpath, logo, out):
@@ -86,7 +87,7 @@ def build(name, stock, out_dir, fpath, logo, tmp):
         fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
               f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
               f"zoompan=z='1+0.03*on/({dur}*30)':d=1:s={W}x{H}:fps=30,"
-              f"fade=t=in:st=0:d=0.25[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
+              f"null[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
               f"[v0][c]overlay=0:0,format=yuv420p[v]")
         vin = ["-i", os.path.join(stock, aid + ".mov")]
         run(["ffmpeg", "-y", *vin, "-loop", "1", "-t", str(dur), "-i", png,
@@ -96,19 +97,20 @@ def build(name, stock, out_dir, fpath, logo, tmp):
     end_card(fpath, logo, ec_png)
     ec = os.path.join(tmp, f"{name}_end.mp4")
     run(["ffmpeg", "-y", "-loop", "1", "-i", ec_png, "-t", str(END_SEC), "-vf",
-         "fps=30,format=yuv420p,fade=t=in:st=0:d=0.3:color=white", "-c:v", "libx264", "-crf", "18", ec])
-    parts.append(ec)
+         "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18", ec])
     lst = os.path.join(tmp, f"{name}.txt")
     with open(lst, "w") as f:
         f.writelines(f"file '{p}'\n" for p in parts)
     body = os.path.join(tmp, f"{name}_body.mp4")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", body])
-    total = sum(s[2] for s in shots) + END_SEC
+    shot_len = sum(s[2] for s in shots)
+    total = shot_len + END_SEC - XF
     out = os.path.join(out_dir, f"mopc_medical_alert_{name}_9x16_DRAFT.mp4")
-    run(["ffmpeg", "-y", "-i", body, "-ss", str(mstart), "-i", os.path.join(stock, music), "-filter_complex",
-         f"[1:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2}:d=1.2,"
+    run(["ffmpeg", "-y", "-i", body, "-i", ec, "-ss", str(mstart), "-i", os.path.join(stock, music), "-filter_complex",
+         f"[0:v][1:v]xfade=transition=fade:duration={XF}:offset={shot_len - XF},format=yuv420p[v];"
+         f"[2:a]atrim=0:{total},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st={total - 1.2}:d=1.2,"
          "loudnorm=I=-15.5:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.84:level=false[a]",
-         "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", "-t", str(total), out])
     print(out, f"{total:.1f}s")
 
