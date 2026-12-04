@@ -13,22 +13,24 @@ from build_tv_reel import font, pill, W, H, NAVY, GREEN, WHITE, BG  # noqa: E402
 
 # <id>_p<t> = that Adobe Stock clip from <t> s with the TELUS pendant composited on the neck (add_pendant.py).
 # <id>_ai = that clip with the pendant added by an AI video edit (Higgsfield Seedance 2.5 video_edit).
-# shot: (adobe_id, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size]])
+# <id>_aig = the _ai clip with the pendant regraded to charcoal.
+# shot: (adobe_id, in_s, dur_s, caption, caption_y_centre[, caption_x_centre[, size[, zoom]]])
+# zoom > 1 = top-anchored punch-in (moves heads down, away from the top safe band).
 SETS = {
     "family": ("m_thinking.wav", 2.0, [
         ("512562586", 0.5, 3.6, "Mom lives on her own?\nYou still worry.", 1250, 720),
-        ("1938553758_ai2", 0, 3.6, "More independence,\nless worry.", 260),
-        ("1938553758_ai14", 0, 4.0, "24/7 access to help\nfrom a trained TELUS operator.", 260),
+        ("1938553758_ai2", 0, 3.6, "More independence, less worry.", 302, None, 46),
+        ("1938553758_ai14", 0, 4.0, "24/7 access to help\nfrom a trained TELUS operator.", 328, None, 44, 1.12),
     ]),
     "independence": ("m_promise.wav", 0.0, [
-        ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 250),
-        ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 250),
-        ("507539668_ai5", 0, 3.6, "24/7 access to help,\none press away.", 250),
+        ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 330, None, 46),
+        ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 1350, None, 50),
+        ("507539668_ai5", 0, 3.6, "24/7 access to help, one press away.", 300, None, 42),
     ]),
     "local": ("m_rio.wav", 0.0, [
         ("2060569823", 1.0, 3.8, "Who helps you set it up?\nOur local team.", 980, 400, 46),
-        ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 250),
-        ("770771672_ai", 0, 3.7, "Wear it around your neck.", 330),
+        ("1801852596", 2.0, 4.0, "Senior Valet:\nin-home setup help, step by step.", 345),
+        ("770771672_aig", 0, 3.7, "Wear it around your neck.", 310),
     ]),
 }
 END_SEC = 3.6
@@ -69,10 +71,14 @@ def build(name, stock, out_dir, fpath, logo, tmp):
     parts = []
     for i, (aid, t0, dur, cap, yc, *opt) in enumerate(shots):
         png = os.path.join(tmp, f"{name}_cap{i}.png")
-        pill(cap, fpath, opt[1] if len(opt) > 1 else 54, yc, png, xc=opt[0] if opt else W / 2)
+        xc = opt[0] if len(opt) > 0 and opt[0] else W / 2
+        size = opt[1] if len(opt) > 1 else 54
+        zoom = opt[2] if len(opt) > 2 else 1.0
+        pill(cap, fpath, size, yc, png, xc=xc)
         out = os.path.join(tmp, f"{name}_s{i}.mp4")
         fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
               f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+              f"scale={round(W * zoom / 2) * 2}:{round(H * zoom / 2) * 2},crop={W}:{H}:(iw-{W})/2:0,"
               f"zoompan=z='1+0.03*on/({dur}*30)':d=1:s={W}x{H}:fps=30,"
               f"null[v0];[1:v]format=rgba,fade=t=in:st=0.2:d=0.3:alpha=1[c];"
               f"[v0][c]overlay=0:0,format=yuv420p[v]")
