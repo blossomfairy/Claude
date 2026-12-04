@@ -1,0 +1,28 @@
+# Chatters Lawson Heights posting queue (approved by user 2026-11-23)
+
+Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Most active times" says otherwise. Post the first comment right away and reply to every comment in the first hour. Client consent is still required before each post (see each folder's posting_plan.md).
+
+| # | Date | Reel | Folder | Music | Caption |
+|---|---|---|---|---|---|
+| 1 | Tue Nov 24 | Marina before → flash → after | `marina_colour_cut_style/` | SILENT + trending sound (or B piano) | `caption_viral_A.txt` |
+| 2 | Thu Nov 26 | Asma layered cut, hard to skip | `asma_layers_cut_style/` | SILENT + trending sound (or B piano) | `caption.txt` (C) + `first_comment.txt` |
+| 3 | Sat Nov 28 | Gabby colour, cut & style | `gabby_colour_cut_style/` | B piano | `caption.txt` |
+| 4 | Tue Dec 1 | Asma Christmas before/after | `asma_xmas_before_after/` | A celesta + sleigh bells | `caption.txt` (B) + `first_comment.txt` |
+| 5 | Thu Dec 3 | Asma before/after (before first) | `asma_before_after/` | B piano | `caption.txt` |
+| 6 | Sat Dec 5 | Lorne Stylist Highlight v3 (Lorne on camera, his voice, 4 clients) | `stylist_highlight/lorne/` | `_v3_` D / E / F | `caption.txt` |
+| 7 | Tue Dec 8 | Fola Stylist Highlight | `stylist_highlight/fola/` | D / E / F | `caption.txt` + `first_comment.txt` |
+| 8 | Thu Dec 10 | Rose layered cut & style (trend) | `rose_layers_trend/` | SILENT + trending (or X Jingle Bells) | `caption.txt` + `first_comment.txt` |
+| 9 | Sat Dec 12 | Gabby Stylist Highlight | `stylist_highlight/gabby/` | D / E / F | `caption.txt` + `first_comment.txt` |
+| 10 | Tue Dec 15 | Lorne men's perm "Split Match" | `lorne_perm_trend/` | `perm_split` D / E / F | `caption_split.txt` + `first_comment.txt` |
+| 11 | Thu Dec 17 | Marina Stylist Highlight "She Listens" | `stylist_highlight/marina/` | D / E / F | `caption.txt` + `first_comment.txt` (quote consent first) |
+
+October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
+
+Test: #1 (Marina, before first) and #2 (Asma, after first) are the hook test. Log skip rate, average watch and sends per reach for each after 48 h.
+
+## Trend refresh 2026-11-29 (gene) applied
+- Captions now carry search keywords (service + Saskatoon) because Instagram search weighs caption text over comments: #1 Marina, #3 Gabby, #4 Asma Christmas ("holiday hair"), #5 Asma.
+- Send-to-a-friend line added: #3 Gabby, #5 Asma, #7 Fola, #9 Gabby highlight. New first_comment.txt (5 tags max) for #3 and #5.
+- Kept: all cuts (20-26 s), SILENT versions, dates. Max 5 hashtags confirmed. Reels series linking removed (28 Oct 2026): don't plan "Part 1/2".
+- #1-3 were due Nov 24-28: if already posted, leave them.
+- Dec 1 clashes with Seniors Day: put Seniors Day in a story, not a second reel.
