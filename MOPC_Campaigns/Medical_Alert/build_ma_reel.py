@@ -60,18 +60,6 @@ def end_card(fpath, logo, out):
     img.save(out)
 
 
-def disclose(png, fpath, text="Models shown. Dramatization."):
-    im = Image.open(png).convert("RGBA")
-    x0, y0, x1, y1 = im.getchannel("A").getbbox()
-    f = font(fpath, 30)
-    tw = f.getlength(text)
-    d = ImageDraw.Draw(im)
-    cx, y = (x0 + x1) / 2, y1 + 18
-    d.rounded_rectangle([cx - tw / 2 - 16, y, cx + tw / 2 + 16, y + 46], radius=23, fill=(0, 0, 0, 120))
-    d.text((cx - tw / 2, y + 7), text, font=f, fill=WHITE)
-    im.save(png)
-
-
 def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
@@ -82,10 +70,6 @@ def build(name, stock, out_dir, fpath, logo, tmp):
     for i, (aid, t0, dur, cap, yc, *opt) in enumerate(shots):
         png = os.path.join(tmp, f"{name}_cap{i}.png")
         pill(cap, fpath, opt[1] if len(opt) > 1 else 54, yc, png, xc=opt[0] if opt else W / 2)
-        if "_p" in aid:  # composited pendant: on-screen disclosure (legal red-team 2026-12-04)
-            disclose(png, fpath)
-        elif "_ai" in aid:  # pendant added by AI video edit (Seedance): label as AI
-            disclose(png, fpath, "Models shown. Made with AI.")
         out = os.path.join(tmp, f"{name}_s{i}.mp4")
         fc = (f"[0:v]trim=start={t0}:duration={dur},setpts=PTS-STARTPTS,fps=30,"
               f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"

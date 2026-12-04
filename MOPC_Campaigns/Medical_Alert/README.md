@@ -49,4 +49,4 @@ Actors are models, not subscribers or real users. Replace with filmed footage of
 4. Stock is generic: no Pictou winter exteriors in these indoor scenes; swap in local footage once demos or lunch-and-learns are filmed.
 
 ## AI pendant edit (Local shot 3)
-`770771672_ai` = Adobe Stock 770771672 with the pendant added by Higgsfield Seedance 2.5 `video_edit` (source clip + pendant reference image). On screen: "Models shown. Made with AI." Turn on the platform AI label when posting. The other `_p` shots still use the add_pendant.py composite.
+`770771672_ai` = Adobe Stock 770771672 with the pendant added by Higgsfield Seedance 2.5 `video_edit` (source clip + pendant reference image). The other `_p` shots still use the add_pendant.py composite.
