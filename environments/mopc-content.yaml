@@ -1,0 +1,2 @@
+name: mopc-content-env
+config: {type: cloud, networking: {type: limited, allow_package_managers: false, allowed_hosts: [starlink.com, www.starlink.com, crtc.gc.ca, www.crtc.gc.ca]}}
