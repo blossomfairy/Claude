@@ -17,13 +17,13 @@ from build_tv_reel import font, pill, W, H, NAVY, GREEN, WHITE, BG  # noqa: E402
 SETS = {
     "family": ("m_thinking.wav", 2.0, [
         ("512562586", 0.5, 3.6, "Mom lives on her own?\nYou still worry.", 1250, 720),
-        ("1938553758_p2", 0, 3.6, "More independence,\nless worry.", 260),
-        ("1938553758_p14", 0, 4.2, "24/7 access to help\nfrom a trained TELUS operator.", 260),
+        ("1938553758_ai2", 0, 3.6, "More independence,\nless worry.", 260),
+        ("1938553758_ai14", 0, 4.0, "24/7 access to help\nfrom a trained TELUS operator.", 260),
     ]),
     "independence": ("m_promise.wav", 0.0, [
         ("931681599", 1.0, 3.8, "New year. Same home.\nStill your way.", 250),
         ("1757441847", 3.0, 4.2, "The caregiver app is included,\nso family stays in the loop.", 250),
-        ("507539668_p5", 0, 3.6, "24/7 access to help,\none press away.", 250),
+        ("507539668_ai5", 0, 3.6, "24/7 access to help,\none press away.", 250),
     ]),
     "local": ("m_rio.wav", 0.0, [
         ("2060569823", 1.0, 3.8, "Who helps you set it up?\nOur local team.", 980, 400, 46),

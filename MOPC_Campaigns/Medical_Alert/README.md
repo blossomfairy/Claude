@@ -6,9 +6,9 @@ All stock is new (no ID appears in earlier MOPC work); Adobe Stock free tier, li
 Pendant: the real TELUS Medical Alert pendant is composited onto the stock actors' necks on a navy lanyard (`add_pendant.py`), tracked with optical flow so it moves with the wearer. Cut-out from the product render on mopcnetwork.ca/telus-medical-alert/ (UI-EN-02_2x.webp, body crop 370,244-538,581, clip replaced by a lanyard connector), saved as `pendant.png` next to the stock.
 | Clip | in s | dur | --cx | --top | --w | --neck | --soft |
 |---|---|---|---|---|---|---|---|
-| 1938553758_p2 | 2.0 | 3.6 | 690 | 1150 | 96 | 575,1000,805,995 | |
-| 1938553758_p14 | 14.0 | 4.2 | 700 | 1150 | 96 | 590,1000,815,995 | |
-| 507539668_p5 | 5.0 | 3.6 | 605 | 1305 | 108 | 348,1105,775,1105 | 1.6 |
+| 1938553758_ai2 | 2.0 | 3.6 | 690 | 1150 | 96 | 575,1000,805,995 | |
+| 1938553758_ai14 | 14.0 | 4.2 | 700 | 1150 | 96 | 590,1000,815,995 | |
+| 507539668_ai5 | 5.0 | 3.6 | 605 | 1305 | 108 | 348,1105,775,1105 | 1.6 |
 | 770771672_ai | 6.0 | 3.8 | 482 | 1225 | 88 | 372,1010,596,1010 | |
 Actors are models, not subscribers or real users. Replace with filmed footage of the real pendant once TELUS/MOPC can supply it.
 
@@ -20,14 +20,14 @@ Actors are models, not subscribers or real users. Replace with filmed footage of
 | # | Adobe ID | In-out (s) | Caption |
 |---|---|---|---|
 | 1 | 512562586 woman frowning at her phone | 0.5-4.1 | Mom lives alone, / down a country road? |
-| 2 | 1938553758 older woman painting at home, pendant composited (1938553758_p2) | 2.0-5.6 | More independence, / less worry. |
-| 3 | 1938553758 (later), pendant composited (1938553758_p14) | 14.0-18.2 | 24/7 access to help / from a trained TELUS operator. |
+| 2 | 1938553758 older woman painting at home, pendant composited (1938553758_ai2) | 2.0-5.6 | More independence, / less worry. |
+| 3 | 1938553758 (later), pendant composited (1938553758_ai14) | 14.0-18.2 | 24/7 access to help / from a trained TELUS operator. |
 | 4 | end card | 3.6 | TELUS Medical Alert / For eligible MOPC subscribers. / Ask our local team / 1-833-727-2256 |
 
 ## 2. "Independence" (formula: day in the life, capability not frailty), 15.2 s. Music: 500898333 "A Promise In The Air"
 | 1 | 931681599 older couple cooking | 1.0-4.8 | New year. Same home. / Still your way. |
 | 2 | 1757441847 family hug, Christmas gift | 3.0-7.2 | The caregiver app is included, / so family stays in the loop. |
-| 3 | 507539668 smiling older woman, pendant composited (507539668_p5) | 5.0-8.6 | 24/7 access to help, / one press away. |
+| 3 | 507539668 smiling older woman, pendant composited (507539668_ai5) | 5.0-8.6 | 24/7 access to help, / one press away. |
 | 4 | end card | 3.6 | as above |
 
 ## 3. "Local team" (formula: local human installer), 15.2 s. Music: 1082063870 "El rio (piano)"
@@ -48,5 +48,5 @@ Actors are models, not subscribers or real users. Replace with filmed footage of
 3. January offer: does the $55 rate or a deadline carry into January? (none shown now)
 4. Stock is generic: no Pictou winter exteriors in these indoor scenes; swap in local footage once demos or lunch-and-learns are filmed.
 
-## AI pendant edit (Local shot 3)
-`770771672_ai` = Adobe Stock 770771672 with the pendant added by Higgsfield Seedance 2.5 `video_edit` (source clip + pendant reference image). The other `_p` shots still use the add_pendant.py composite.
+## AI pendant edits
+`<id>_ai*` (all 4 pendant shots) = the Adobe Stock clip with the pendant added by Higgsfield Seedance 2.5 `video_edit` (source clip + pendant reference image). add_pendant.py (overlay) is the fallback.
