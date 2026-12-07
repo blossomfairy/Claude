@@ -29,7 +29,7 @@ Stock media for https://www.digitalubiquity.capital/ (infrastructure finance & a
 | AdobeStock_600112502_1080p.mp4 | 600112502 | Executive presenting to investors | Capital Formation |
 | AdobeStock_569527507_1080p.mp4 | 569527507 | Handshake after contract signing | Strategic Partnerships / Transaction |
 
-## Images (5 licensed)
+## Images (20, licensed)
 
 | File | Adobe Stock ID | Shows | Suggested placement |
 |---|---|---|---|
@@ -38,23 +38,18 @@ Stock media for https://www.digitalubiquity.capital/ (infrastructure finance & a
 | AdobeStock_354001391.jpg | 354001391 | Telecom tower at sunset | Strategic Partnerships |
 | AdobeStock_462952087.jpg | 462952087 | Cell-site tower with 5G/4G antennas | Broadband |
 | AdobeStock_409150229.jpg | 409150229 | Rural transmission line before sunrise | Utilities spec |
-
-## Images shortlisted, not yet licensed
-
-| Adobe Stock ID | Shows | Suggested placement |
-|---|---|---|
-| 268942707 | Network cables with fiber-optic glow | Home section background |
-| 286399132 | Data-center racks with light flare | Datacenters |
-| 484881680 | Technician with tablet in data center | Tools / AI-Assisted Advisory |
-| 249982315 | High-voltage power lines | Critical systems |
-| 1857863820 | Panorama of downtown Montréal | Our Story |
-| 385774961 | Montréal at sunrise from Mount Royal | Our Story |
-| 248831487 | Toronto skyline at sunset with CN Tower | Our Story |
-| 242235337 | Boston harbor skyline at sunset | Our Story |
-| 482913708 | Lobster traps at Peggy's Cove, Nova Scotia | Atlantic Canada |
-| 212862972 | Two teams shaking hands | Strategic Partnerships |
-| 384424909 | Executives reviewing a report | Capital Formation |
-| 248688441 | Close-up of a contract being signed | Legal Frameworks (CAPRI) |
-| 132049798 | Engineer and worker on site with tablet | Full Lifecycle → Execution |
-| 413672616 | Smart city with connection network overlay | Intelligence |
-| 375270268 | Digital data network connection | Resources |
+| AdobeStock_268942707.jpg | 268942707 | Network cables with fiber-optic glow | Home section background |
+| AdobeStock_286399132.jpg | 286399132 | Data-center racks with light flare | Datacenters |
+| AdobeStock_484881680.jpg | 484881680 | Technician with tablet in data center | Tools / AI-Assisted Advisory |
+| AdobeStock_249982315.jpg | 249982315 | High-voltage power lines | Critical systems |
+| AdobeStock_1857863820.jpg | 1857863820 | Panorama of downtown Montréal | Our Story |
+| AdobeStock_385774961.jpg | 385774961 | Montréal at sunrise from Mount Royal | Our Story |
+| AdobeStock_248831487.jpg | 248831487 | Toronto skyline at sunset with CN Tower | Our Story |
+| AdobeStock_242235337.jpg | 242235337 | Boston harbor skyline at sunset | Our Story |
+| AdobeStock_482913708.jpg | 482913708 | Lobster traps at Peggy's Cove, Nova Scotia | Atlantic Canada |
+| AdobeStock_212862972.jpg | 212862972 | Two teams shaking hands | Strategic Partnerships |
+| AdobeStock_384424909.jpg | 384424909 | Executives reviewing a report | Capital Formation |
+| AdobeStock_248688441.jpg | 248688441 | Close-up of a contract being signed | Legal Frameworks (CAPRI) |
+| AdobeStock_132049798.jpg | 132049798 | Engineer and worker on site with tablet | Full Lifecycle → Execution |
+| AdobeStock_413672616.jpg | 413672616 | Smart city with connection network overlay | Intelligence |
+| AdobeStock_375270268.jpg | 375270268 | Digital data network connection | Resources |
