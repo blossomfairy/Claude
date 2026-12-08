@@ -6,6 +6,7 @@
 node kidvy/reel/classes/assets_classes.js
 python3 -I kidvy/reel/classes/qc_copy.py
 python3 -I kidvy/reel/classes/build_classes.py 9x16 segs   # or 1x1 / 16x9
+python3 -I kidvy/reel/classes/build_classes.py 9x16 15s segs   # 15 s cut-down
 ```
 
 - Sources: 9 Adobe Stock 4K originals in `stock_src/AdobeStock_<id>.mov` (git-ignored; licence them again at size 2160 to rebuild). Each ratio is a native window of the full-height 4K frame (9:16 1215x2160, 1:1 2160x2160, 16:9 3840x2160), downscaled only; crop centres are clamped to what each window allows.
@@ -25,4 +26,5 @@ python3 -I kidvy/reel/classes/build_classes.py 9x16 segs   # or 1x1 / 16x9
 
 QC (2026-12-08, both languages): 1080x1920, 30/1 CFR, H.264 High yuv420p bt709, AAC 320k 48 kHz, faststart; -14.1 LUFS, TP -2.6 dBTP; graphics bbox x 90-990, y 289-1236 (inside the Meta box x 65-1015, y 269-1248); freezedetect n=0.003 d=1.5 -> 0; copy check: 0 claim hits.
 1:1 and 16:9 (same checks): supers at 80 % size inside a 5 % title-safe box (1:1 x/y 54-1026; 16:9 x 96-1824, y 54-1026); end cards laid out per ratio; -14.1 LUFS, TP -2.6; freeze 0.
+15 s cut-down (`15s`, all three ratios): the 10-12 s 'Book and pay' beat (488741819) is dropped, ages moves to 10-12, end card 12-15 s; 7-bar music (C G Em D C C|D G, final chord at 12.0). QC: 15.000 s, -14.1 LUFS, TP -1.8 dBTP, freeze 0, graphics inside the safe box.
 Masters: 9:16 about 10 Mbps (22 MB), 1:1 11 MB, 16:9 17.6 MB. The Drive copies were re-encoded to about 3.2 Mbps (6.7-7 MB, SSIM 0.989-0.993) to fit the Drive connector's upload limit.

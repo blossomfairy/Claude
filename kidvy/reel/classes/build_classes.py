@@ -1,7 +1,8 @@
 """Kidvy live online classes reel (kidvy.com home page), 30 fps, 17.5 s, FR + EN, in 9x16 (1080x1920), 1x1 (1080x1080) or 16x9 (1920x1080).
 Same grid as the Pickup reel v2: 120 BPM, 1 bar = 2.0 s, every cut on a beat, lift at 8.0 s, final chord + end card at 14.0 s.
 
-Run: node kidvy/reel/classes/assets_classes.js && python3 -I kidvy/reel/classes/build_classes.py [9x16|1x1|16x9] [segs] [fr|en ...]
+Run: node kidvy/reel/classes/assets_classes.js && python3 -I kidvy/reel/classes/build_classes.py [9x16|1x1|16x9] [15s] [segs] [fr|en ...]
+15s = 15.0 s cut-down: the 'book and pay' beat is dropped, end card at 12.0 s, 7-bar music (final chord at 12.0).
 Sources: kidvy/reel/classes/stock_src/AdobeStock_<id>.mov (licensed 4K originals, git-ignored). Each ratio is a native window of the
 full-height 4K frame (1215x2160, 2160x2160 or 3840x2160), downscaled only. Every clip shows a live online lesson (Kidvy is online-only).
 """
@@ -24,7 +25,10 @@ RATIOS = {"9x16": dict(W=1080, H=1920, BOX=(65, 269, 1015, 1248), top=290, botto
 RATIO = next((a for a in sys.argv[1:] if a in RATIOS), "9x16")
 LAY = RATIOS[RATIO]
 W, H, BOX = LAY["W"], LAY["H"], LAY["BOX"]
-FPS, DUR, END_T = v1.FPS, 17.5, 14.0
+CUT = "15s" if "15s" in sys.argv[1:] else ""
+TAG = f"{RATIO}_{CUT}" if CUT else RATIO
+FPS = v1.FPS
+DUR, END_T = (15.0, 12.0) if CUT else (17.5, 14.0)
 
 # (t0, dur, clip, in s, crop centre x at start, at end, note); centres are clamped to what each ratio's window allows
 EDL = [
@@ -37,7 +41,11 @@ EDL = [
     (10.0, 2.0, "488741819", 6.0, 0.50, 0.50, "parents: girl at the kitchen counter in a live lesson"),
     (12.0, 2.0, "403164993", 6.0, 0.55, 0.66, "ages 5-17: siblings in class, pan from the screen to the boy"),
 ]
-SEG = os.path.join(OUT, f"_segs_{RATIO}")
+BEATS = ["c1", "c2", "c3", "c4", "c5", "c6", "c7"]  # super shown on each 2 s beat
+if CUT:  # drop the 'book and pay' beat (488741819 / c6) and pull the later beats 2 s earlier
+    EDL = [(t0 if t0 < 10 else t0 - 2.0, *rest) for t0, *rest in EDL if rest[1] != "488741819"]
+    BEATS.remove("c6")
+SEG = os.path.join(OUT, f"_segs_{TAG}")
 
 
 def seg(i, s):
@@ -101,23 +109,16 @@ def frame(n, base, R, boxes):
         return y - h / 2
 
     beat = int(t // 2)
-    if beat == 0:
-        sup(R["c1"], 0.0)
-    elif beat == 1:
-        top = sup(R["c2"], 2.0)
-        p, t0 = (R["pill_music"], 2.15) if t < 3.0 else (R["pill_art"], 3.0)
-        a, sc = v1.pop(t, t0, 0.22, 1.10, cut=t0 == 3.0)
+    key, t0 = BEATS[beat], beat * 2.0
+    if key == "c2":  # subject pill: Music on the first clip, Art on the cut 1 s later
+        top = sup(R["c2"], t0)
+        p, tp = (R["pill_music"], t0 + 0.15) if t < t0 + 1.0 else (R["pill_art"], t0 + 1.0)
+        a, sc = v1.pop(t, tp, 0.22, 1.10, cut=tp == t0 + 1.0)
         v1.place(c, p, W / 2, top - 26 * k - p.height * k / 2, sc * k, a, boxes)
-    elif beat == 2:
-        sup(R["c3"], 4.0)
-    elif beat == 3:
-        sup(R[f"c4_{min(3, 1 + int((t - 6.0) / 0.4))}"], 6.0)
-    elif beat == 4:
-        sup(R["c5"], 8.0, "top")
-    elif beat == 5:
-        sup(R["c6"], 10.0)
+    elif key == "c4":  # check rows appear one by one
+        sup(R[f"c4_{min(3, 1 + int((t - t0) / 0.4))}"], t0)
     else:
-        sup(R["c7"], 12.0)
+        sup(R[key], t0, "top" if key == "c5" else "bottom")
     return c.convert("RGB")
 
 
@@ -132,7 +133,7 @@ def render(lang, base_path):
     R["endcard_box"] = lambda s: (W / 2 + (x0 - W / 2) * s, cy + (y0 - cy) * s, W / 2 + (x1 - W / 2) * s, cy + (y1 - cy) * s)
     dec = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", base_path, "-vf", "scale=in_color_matrix=bt709:in_range=tv",
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-    dst = os.path.join(OUT, f"_pic_{RATIO}_{lang}.mp4")
+    dst = os.path.join(OUT, f"_pic_{TAG}_{lang}.mp4")
     enc = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-profile:v", "high", "-g", "30",
@@ -160,22 +161,23 @@ if __name__ == "__main__":
     seg_base = os.path.join(SEG, "base.mp4")
     base = segs() if ("segs" in sys.argv or not os.path.exists(seg_base)) else seg_base
     langs = [x for x in sys.argv[1:] if x in ("fr", "en")] or ["fr", "en"]
-    wav = os.path.join(OUT, "music_classes_master.wav")
+    wav = os.path.join(OUT, f"music_classes{'_' + CUT if CUT else ''}_master.wav")
     if not os.path.exists(wav):
-        raw = v1.music(os.path.join(OUT, "_music_raw.wav"), prog=("C", "G", "Em", "D", "C", "G", "C", "G"), lift_bar=4, dur=DUR)
+        raw = v1.music(os.path.join(OUT, "_music_raw.wav"), prog=("C", "G", "Em", "D", "C", "C", "G") if CUT else ("C", "G", "Em", "D", "C", "G", "C", "G"),
+                      lift_bar=4, dur=DUR)
         v1.master_audio(raw, wav)
         os.remove(raw)
     report = {}
     for lang in langs:
         pic, worst = render(lang, base)
-        dst = os.path.join(OUT, f"kidvy_live_classes_reel_{RATIO}_{lang}.mp4")
+        dst = os.path.join(OUT, f"kidvy_live_classes_reel_{TAG}_{lang}.mp4")
         subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", pic, "-i", wav, "-map", "0:v", "-map", "1:a",
                         "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-t", str(DUR), "-movflags", "+faststart", dst], check=True)
         os.remove(pic)
         subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-ss", "1.2", "-i", dst, "-frames:v", "1", "-q:v", "2",
-                        os.path.join(OUT, f"kidvy_live_classes_reel_{RATIO}_poster_{lang}.jpg")], check=True)
+                        os.path.join(OUT, f"kidvy_live_classes_reel_{TAG}_poster_{lang}.jpg")], check=True)
         inside = worst[0] >= BOX[0] and worst[1] >= BOX[1] and worst[2] <= BOX[2] and worst[3] <= BOX[3]
         report[lang] = {"file": os.path.relpath(dst, HERE), "export": v1.loud(dst), "graphics_bbox": [round(v) for v in worst],
                         "inside_safe_box": inside}
         print(json.dumps(report[lang]))
-    json.dump(report, open(os.path.join(OUT, f"qc_build_{RATIO}.json"), "w"), indent=1)
+    json.dump(report, open(os.path.join(OUT, f"qc_build_{TAG}.json"), "w"), indent=1)
