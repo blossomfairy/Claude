@@ -1,8 +1,10 @@
 """Kidvy live online classes reel (kidvy.com home page), 30 fps, 17.5 s, FR + EN, in 9x16 (1080x1920), 1x1 (1080x1080) or 16x9 (1920x1080).
-Same grid as the Pickup reel v2: 120 BPM, 1 bar = 2.0 s, every cut on a beat, lift at 8.0 s, final chord + end card at 14.0 s.
+Same grid as the Pickup reel v2: 120 BPM, 1 bar = 2.0 s, every cut on a beat, lift at 8.0 s, end card at 14.0 s.
 
 Run: node kidvy/reel/classes/assets_classes.js && python3 -I kidvy/reel/classes/build_classes.py [9x16|1x1|16x9] [15s] [segs] [fr|en ...]
-15s = 15.0 s cut-down: the 'book and pay' beat is dropped, end card at 12.0 s, 7-bar music (final chord at 12.0).
+15s = 15.0 s cut-down: the 'book and pay' beat is dropped, end card at 12.0 s.
+Music: KIDVY_MUSIC=happy (default) | corporate | ukulele = licensed Adobe Stock bed fitted by fit_stock.py (needs music_src/);
+KIDVY_MUSIC=synth = the original generated bed. To swap music on finished files, remux the audio with -c:v copy (README).
 Sources: kidvy/reel/classes/stock_src/AdobeStock_<id>.mov (licensed 4K originals, git-ignored). Each ratio is a native window of the
 full-height 4K frame (1215x2160, 2160x2160 or 3840x2160), downscaled only. Every clip shows a live online lesson (Kidvy is online-only).
 """
@@ -161,7 +163,10 @@ if __name__ == "__main__":
     seg_base = os.path.join(SEG, "base.mp4")
     base = segs() if ("segs" in sys.argv or not os.path.exists(seg_base)) else seg_base
     langs = [x for x in sys.argv[1:] if x in ("fr", "en")] or ["fr", "en"]
+    MUSIC = os.environ.get("KIDVY_MUSIC", "happy")
     wav = os.path.join(OUT, f"music_classes{'_' + CUT if CUT else ''}_master.wav")
+    if not os.path.exists(wav) and MUSIC != "synth":
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "fit_stock.py"), MUSIC, CUT or "full", wav], check=True)
     if not os.path.exists(wav):
         raw = v1.music(os.path.join(OUT, "_music_raw.wav"), prog=("C", "G", "Em", "D", "C", "C", "G") if CUT else ("C", "G", "Em", "D", "C", "G", "C", "G"),
                       lift_bar=4, dur=DUR)
