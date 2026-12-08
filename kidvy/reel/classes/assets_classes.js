@@ -28,18 +28,24 @@ const CK = '<div class="ck"><svg width="34" height="34" viewBox="0 0 24 24"><pat
 const card = (t, b = '', extra = '') => `<div class="card">${extra}<div class="t">${t}</div>${b ? `<div class="b">${b}</div>` : ''}</div>`;
 const checks = (t, k) => `<div class="card" style="text-align:left;padding:26px 44px 30px"><div class="t" style="text-align:center">${t.c4}</div>
   ${t.checks.map((c, i) => `<div class="row" style="visibility:${i < k ? 'visible' : 'hidden'}">${CK}<span>${c}</span></div>`).join('')}</div>`;
-// end card: content kept inside the Meta 9:16 box (y 269-1248) by the padding; build_classes.py measures it
-const endcard = t => `<div id="c" style="width:1080px;height:1920px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:269px 105px 672px;text-align:center">
-  <img src="data:image/svg+xml;base64,${LOGO}" style="width:430px">
-  <div style="font:800 68px/1.1 Inter;color:#1D1D1F;letter-spacing:-1px;text-wrap:balance">${t.tag}</div>
-  <div style="background:#F9413B;color:#fff;font:700 50px Inter;border-radius:24px;padding:26px 52px;white-space:nowrap">${t.cta}</div>
-  <div style="font:700 60px Inter;color:#1f2937">${t.url}</div>
-  <div style="font:600 40px Inter;color:#7E7E80">${t.launch}</div></div>`;
+// end cards per ratio: content kept inside each ratio's safe box by the padding; build_classes.py measures it
+// 9x16 = Meta Reels box (y 269-1248); 1x1 and 16x9 = 5 % title-safe margins
+const L = {
+  '9x16': { w: 1080, h: 1920, pad: '269px 105px 672px', gap: 40, logo: 430, tag: 68, tagw: 870, cta: 50, url: 60, launch: 40 },
+  '1x1': { w: 1080, h: 1080, pad: '54px 90px', gap: 28, logo: 330, tag: 58, tagw: 880, cta: 44, url: 50, launch: 34 },
+  '16x9': { w: 1920, h: 1080, pad: '54px 96px', gap: 30, logo: 360, tag: 64, tagw: 1250, cta: 46, url: 54, launch: 36 },
+};
+const endcard = (t, l) => `<div id="c" style="width:${l.w}px;height:${l.h}px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${l.gap}px;padding:${l.pad};text-align:center">
+  <img src="data:image/svg+xml;base64,${LOGO}" style="width:${l.logo}px">
+  <div style="font:800 ${l.tag}px/1.1 Inter;color:#1D1D1F;letter-spacing:-1px;text-wrap:balance;max-width:${l.tagw}px">${t.tag}</div>
+  <div style="background:#F9413B;color:#fff;font:700 ${l.cta}px Inter;border-radius:24px;padding:${Math.round(l.cta * .52)}px ${l.cta + 2}px;white-space:nowrap">${t.cta}</div>
+  <div style="font:700 ${l.url}px Inter;color:#1f2937">${t.url}</div>
+  <div style="font:600 ${l.launch}px Inter;color:#7E7E80">${t.launch}</div></div>`;
 
 (async () => {
   const b = await pw.chromium.launch();
-  const shot = async (html, file, full) => {
-    const p = await b.newPage({ viewport: full ? { width: 1080, height: 1920 } : { width: 1000, height: 1000 }, deviceScaleFactor: 1 });
+  const shot = async (html, file, full) => {  // full = an L entry (end card)
+    const p = await b.newPage({ viewport: full ? { width: full.w, height: full.h } : { width: 1000, height: 1000 }, deviceScaleFactor: 1 });
     await p.setContent(`<style>${CSS}</style><body>${html}</body>`); await p.evaluate(() => document.fonts.ready);
     await (await p.$(full ? '#c' : 'body > *')).screenshot({ path: path.join(OUT, file), omitBackground: !full }); await p.close();
   };
@@ -50,7 +56,7 @@ const endcard = t => `<div id="c" style="width:1080px;height:1920px;background:#
     for (const k of ['c5', 'c6']) await shot(card(t[k], t[k + 'b']), `${lang}_${k}.png`);
     for (const k of [1, 2, 3]) await shot(checks(t, k), `${lang}_c4_${k}.png`);
     for (const k of ['music', 'art']) await shot(`<div class="pill">${t[k]}</div>`, `${lang}_pill_${k}.png`);
-    await shot(endcard(t), `${lang}_endcard.png`, true);
+    for (const [r, l] of Object.entries(L)) await shot(endcard(t, l), `${lang}_endcard${r === '9x16' ? '' : '_' + r}.png`, l);
   }
   fs.writeFileSync(path.join(OUT, 'copy.json'), JSON.stringify(T, null, 1));
   await b.close(); console.log('ok', fs.readdirSync(OUT).length, 'files');
