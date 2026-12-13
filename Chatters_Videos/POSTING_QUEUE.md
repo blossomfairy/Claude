@@ -16,6 +16,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 10 | Tue Dec 15 | Lorne men's perm "Split Match" | `lorne_perm_trend/` | `perm_split` D / E / F | `caption_split.txt` + `first_comment.txt` |
 | 11 | Thu Dec 17 | Marina Stylist Highlight "She Listens" | `stylist_highlight/marina/` | D / E / F | `caption.txt` + `first_comment.txt` (quote consent first) |
 | 12 | asap (on/near the anniversary) | Lorne 40 years behind the chair (feed + story) | `lorne_40_years/` | — (still) | `caption.txt` + `first_comment.txt` |
+| 13 | Sat Dec 19 | Afia Stylist Spotlight (work + 3 reviews) | `stylist_highlight/afia/` | D / E / F | `caption.txt` + `first_comment.txt` (review + client consent first) |
 
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 
