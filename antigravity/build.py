@@ -16,10 +16,15 @@ WORKFLOW_NAMES = {
     "matcha-security-redteam": "matcha-security-redteam",
     "matcha-privacy-legal": "matcha-privacy-legal",
     "matcha-copy-fr": "matcha-copy-fr",
+    "matcha-code-security-audit": "matcha-code-security-audit",
+    "matcha-privacy-dataflow-audit": "matcha-privacy-dataflow-audit",
+    "matcha-supply-chain-secrets": "matcha-supply-chain-secrets",
+    "matcha-live-probe": "matcha-live-probe",
 }
 REWRITES = [
     ("~/.claude/skills/**/", ".agents/skills/"),
     (".claude/skills/matcha-project-status/", ".agents/skills/matcha-project-status/"),
+    (".claude/skills/matcha-security-audit/", ".agents/skills/matcha-security-audit/"),
     ("the scratchpad", "a temp folder outside the repos (`mktemp -d`)"),
     ("scratchpad", "temp folder outside the repos"),
 ]
@@ -55,6 +60,10 @@ def main():
     shutil.copytree(AG / "src" / "matcha-antigravity-review", OUT / "skills" / "matcha-antigravity-review")
     shutil.copytree(ROOT / ".claude" / "skills" / "matcha-project-status", OUT / "skills" / "matcha-project-status",
                     ignore=shutil.ignore_patterns("__pycache__"))
+    sec = OUT / "skills" / "matcha-security-audit"
+    shutil.copytree(ROOT / ".claude" / "skills" / "matcha-security-audit", sec)
+    for f in sec.rglob("*.md"):
+        f.write_text(rewrite(f.read_text(encoding="utf-8")), encoding="utf-8")
     status = OUT / "skills" / "matcha-project-status" / "SKILL.md"
     t = status.read_text(encoding="utf-8")
     assert STATUS_LINE in t, "status skill agents line changed; update build.py"

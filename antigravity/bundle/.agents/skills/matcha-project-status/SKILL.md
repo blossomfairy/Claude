@@ -107,4 +107,4 @@ Checked 2026-12-03 on developer.apple.com. Guidelines now read "Last Updated: Oc
 
 ## Tools
 - `python3 scripts/matcha_copy_lint.py FILE...` (or stdin): flags banned copy in EN and FR. Passing is necessary, not sufficient.
-- Workflows: `/matcha-review` runs all passes; single passes are `/matcha-evidence-audit`, `/matcha-apple-review`, `/matcha-security-redteam`, `/matcha-privacy-legal`, `/matcha-copy-fr`.
+- Agents: `matcha-evidence-auditor`, `matcha-apple-review`, `matcha-security-redteam`, `matcha-privacy-legal`, `matcha-copy-fr`. Run them in parallel on the same pasted material, then merge into the `matcha-antigravity-review` output format.
