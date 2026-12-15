@@ -1,6 +1,8 @@
 # Apple App Review checklist for Matcha
 
 Baseline: App Review Guidelines "Last Updated: June 8, 2026". Upcoming requirements page checked Sept 17, 2026.
+
+> Update 2026-12-03: Apple's guidelines now read "Last Updated: October 16, 2026" (new 2.5.19 and 2.3.14; 1.2 and 3.1.1(a) changed). See the "Apple changes" table in the `matcha-project-status` skill and read the live clause text before any verdict.
 If Apple's page shows a later date, read the matching Apple Developer news post and update this file before relying on it.
 
 Status column is a snapshot — re-verify each time.
