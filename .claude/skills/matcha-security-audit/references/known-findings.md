@@ -93,3 +93,8 @@ Source: one audit report with file and line references but no quoted code. A fou
 | N11 | Privacy policy gaps: stores as recipients and the shopper id they see; "all identifiers removed" after deletion; under-14 consent promised with no step in the app; website data (partner form, hosting, IP, fonts); export misses feedback; guest scans kept up to about 48 hours against a stated 24 | n/a | first gap confirmed against the live EN and FR page on 2026-12-15; the rest plausible. Lawyer packet. Not legal advice |
 
 Also reported: O1, O2, O4 to O8, O10 and O11 still open in local code; O10 applies to both email functions; O9's two counts describe the same 19 packages, with the shipped-app high count still not exact.
+
+| N12 | `delete-account` may reject every signed-in caller (calls getUser() with no token; depends on the auth library version resolved at deploy) | high if true | unproven: local test by one agent only. Counter-evidence: `lookup-product` uses the same call and serves signed-in users. Felipe reads the function logs for 401s |
+| N13 | getmatcha.ca was deployed 2026-12-15 about 19:07 UTC outside the review flow; headers branch content not live | medium | deployer and source folder unknown. `Docs/Website` is an old copy linked to the same Vercel project |
+| N14 | Barcode is put unencoded into three outside lookup URLs with no timeout; `delete-account` returns raw database error text; GitHub Actions pinned by tag; no CAA record | medium to low | reported by Antigravity with quoted lines; local code only |
+| N15 | The Drive folder holding copies of the Resend and Kroger keys is editable by 4 accounts, no public link (checked 2026-12-15, sharing only) | n/a | Amy decides who keeps access; copies are removed after the keys are replaced |

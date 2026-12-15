@@ -350,7 +350,7 @@ from cron.job
 order by jobname;
 ```
 
-Good: the 5 jobs the audit context names are present and `active = true`: hard-delete-job, cleanup-otp-log, cleanup-info-cache, cleanup-price-cache, cleanup-anon-rate-limits. These names are not confirmed against production: the status record calls the guest scan cleanup `cleanup-anon-rate-limits` and has it running hourly (rows 34, 35), so either name counts for that job; record the live names and schedules. `possible_inline_secret` false everywhere. Bad: a missing job (a retention promise in the privacy policy then has nothing behind it); an unknown job; a flagged command. Version note: `jobname` exists in pg_cron 1.3 and later.
+Good: the 5 jobs the audit context names are present and `active = true`: hard-delete-job, cleanup-otp-log, cleanup-info-cache, cleanup-price-cache, cleanup-anon-rate-limits (and `cleanup-scan-rate-limits`, both seen in repo files 2026-12-15; confirm with Q19). These names are not confirmed against production: the status record calls the guest scan cleanup `cleanup-anon-rate-limits` and has it running hourly (rows 34, 35), so either name counts for that job; record the live names and schedules. `possible_inline_secret` false everywhere. Bad: a missing job (a retention promise in the privacy policy then has nothing behind it); an unknown job; a flagged command. Version note: `jobname` exists in pg_cron 1.3 and later.
 
 ### Q20. Command text for jobs that were not flagged
 

@@ -43,7 +43,7 @@ Repos: `matcha` (Expo SDK 54 iOS app plus `supabase/`), `matcha-vendor` (Next.js
 - [ ] Each function: method, body size limit, input validation, CORS, error text returned to the client, what is logged (provider keys sit in request URLs and can reach error logs), which keys it reads from the environment.
 
 ## 5. Cron jobs
-- [ ] `cron.job` rows live (assumes pg_cron; confirm the extension first). On record: `cleanup-anon-rate-limits`, hourly. Other job names (hard delete, sign-in code log cleanup, cache cleanups): confirm in Q19. Q: on what schedule, and did the last runs succeed (`cron.job_run_details`)?
+- [ ] `cron.job` rows live (assumes pg_cron; confirm the extension first). On record: `cleanup-anon-rate-limits (and `cleanup-scan-rate-limits`, both seen in repo files 2026-12-15; confirm with Q19)`, hourly. Other job names (hard delete, sign-in code log cleanup, cache cleanups): confirm in Q19. Q: on what schedule, and did the last runs succeed (`cron.job_run_details`)?
 - [ ] Q: does each retention promise in the privacy policy have a job that keeps it? Does any job call a URL with a key stored in the database?
 
 ## 6. Vendor dashboard (`matcha-vendor`)
