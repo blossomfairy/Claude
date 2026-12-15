@@ -13,7 +13,7 @@ Answers "how safe are we" with evidence, not reassurance.
 | [references/known-findings.md](references/known-findings.md) | First, every run. The dated ledger of findings and statuses: re-test each row, do not rediscover. |
 | [references/attack-surface.md](references/attack-surface.md) | Step 1 and the coverage line. The list, by layer, of what must be covered. |
 | [references/checklists.md](references/checklists.md) | Steps 2 to 4. The per-layer checks to mark PASS, FAIL or UNVERIFIED while reading code. |
-| [references/production-sql.md](references/production-sql.md) | Step 6. The numbered read-only queries (Q1 to Q42) Felipe runs, and the dashboard readings SQL cannot show. |
+| [references/production-sql.md](references/production-sql.md) | Step 6. The numbered read-only queries (Q1 to Q43) Felipe runs, and the dashboard readings SQL cannot show. |
 
 Agents read these at `.claude/skills/matcha-security-audit/references/<file>`. All four are snapshots: where the code or production differs, report the difference.
 

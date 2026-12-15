@@ -28,7 +28,7 @@ Source: the `matcha-project-status` skill, timeline rows 37 to 53 and its Decisi
 |---|---|---|---|
 | O1 | `getmatcha.ca/waitlist-setup.sql` is publicly downloadable (200 on 2026-12-14, row 48) | low | table setup only, no keys; stays public until the next website deploy (row 49, U3) |
 | O2 | Partner form `api/partner.js` has no sending cap, and its timing check passes when the timing field is omitted (row 48). The check's threshold: confirm in code | high | flood of email to the fixed recipient mailbox; Turnstile plan accepted in principle (row 49, see D1) |
-| O3 | Whether `/auth/v1/otp` can be called directly, bypassing `request-otp` and its per-email limit. Unproven either way (rows 46 to 48) | high until Auth settings are seen | Auth settings screenshots owed (Q6). Also open: is a deleted account blocked on the direct path (row 50) |
+| O3 | Whether `/auth/v1/otp` can be called directly, bypassing `request-otp` and its per-email limit. Unproven either way (rows 46 to 48) | high until Auth settings are seen | Auth settings screenshots owed (A6). Also open: is a deleted account blocked on the direct path (row 50) |
 | O4 | `request-otp` rate-limited and deleted-account replies carry a message the normal reply lacks (row 49) | medium | identical-reply diff accepted as a file, not applied; open: does the normal branch return an error when Auth fails (row 50) |
 | O5 | `request-otp` limits per email only (3 per 15 minutes), no per-IP limit (rows 44, 49). What `lookup-product` counts on: confirm in code | medium | per-IP limit not approved: the first `x-forwarded-for` value is caller-controlled and a header that cannot be forged is unproven (rows 45 to 47) |
 | O6 | Vendor dashboard has no MFA (row 44) | medium | needed before the first real retailer; the first MFA policy draft was rejected (row 46) |
@@ -41,12 +41,14 @@ Source: the `matcha-project-status` skill, timeline rows 37 to 53 and its Decisi
 ## Unverified (questions owed an answer)
 | # | Question | Who can answer |
 |---|---|---|
-| Q1 | Can guests read `retailers.email`? Column grants and policy (row 45) | Felipe, read-only SQL (`production-sql.md` Q8) |
-| Q2 | How is the Matcha Review Store hidden, live? Its row and the `get_nearby_retailers` definition (row 45). A repo README calls the store inactive; live row unverified (row 53) | Felipe, read-only SQL (`production-sql.md` Q33) |
-| Q3 | Full SQL sweep plus Supabase Advisors output (row 44) | Felipe, `production-sql.md` and dashboard |
-| Q4 | Does `user_profiles_backup` exist, and with what RLS? (rows 43, 44) | Felipe, read-only SQL (`production-sql.md` Q32 for existence, Q1 and Q3 for RLS) |
-| Q5 | 2-step login on every account (Apple, Supabase, Vercel, GitHub, Expo, BarcodeLookup, Resend). Not in the status skill; added by this audit kit | Amy and Felipe, each account |
-| Q6 | Supabase Auth settings screenshots (rows 47, 48); whether CAPTCHA breaks the server-side code send needs a test (rows 48, 49) | Felipe, dashboard screenshots with no secrets shown |
+| A1 | Can guests read `retailers.email`? Column grants and policy (row 45) | Felipe, read-only SQL (`production-sql.md` Q8) |
+| A2 | How is the Matcha Review Store hidden, live? Its row and the `get_nearby_retailers` definition (row 45). A repo README calls the store inactive; live row unverified (row 53) | Felipe, read-only SQL (`production-sql.md` Q33) |
+| A3 | Full SQL sweep plus Supabase Advisors output (row 44) | Felipe, `production-sql.md` and dashboard |
+| A4 | Does `user_profiles_backup` exist, and with what RLS? (rows 43, 44) | Felipe, read-only SQL (`production-sql.md` Q32 for existence, Q1 and Q3 for RLS) |
+| A5 | 2-step login on every account (Apple, Supabase, Vercel, GitHub, Expo, BarcodeLookup, Resend). Not in the status skill; added by this audit kit | Amy and Felipe, each account |
+| A6 | Supabase Auth settings screenshots (rows 47, 48); whether CAPTCHA breaks the server-side code send needs a test (rows 48, 49) | Felipe, dashboard screenshots with no secrets shown |
+
+IDs here are A1 to A6 (renamed from Q1 to Q6 on 2026-12-15 so they do not clash with the SQL pack's Q numbers).
 
 ## Decisions
 | # | Decision | Owner | State |
@@ -60,8 +62,8 @@ Source: the `matcha-project-status` skill, timeline rows 37 to 53 and its Decisi
 |---|---|---|
 | H1 | `increment_api_usage` not executable by anon or authenticated | held 2026-12-14 (row 44) |
 | H2 | `submit_shopper_reply` signed-in only, with owner check | held 2026-12-14 (row 44) |
-| H3 | Secrets sweep | 0 hits 2026-12-14 (row 44); which repos and whether history was included: not recorded |
-| H4 | Vendor app-layer retailer isolation | held 2026-12-14 (row 44); database RLS proof still owed (Q3) |
+| H3 | Secrets sweep | WRONG. 0 hits recorded 2026-12-14 (row 44), scope never recorded. On 2026-12-15 a code audit reported a third-party client secret in the app repo and its git history, plus two keys in folders beside the repos (N1 to N3) |
+| H4 | Vendor app-layer retailer isolation | held 2026-12-14 (row 44); database RLS proof still owed (A3) |
 | H5 | `scan_history` has no DELETE or UPDATE policy | held 2026-12-08 (row 37) |
 | H6 | `notify-waitlist` returns 401 without one of its three secrets | held 2026-12-15 (row 53) |
 | H7 | 6 old website deployments are behind Vercel sign-in | held 2026-12-14 (row 49) |
@@ -72,3 +74,22 @@ Source: the `matcha-project-status` skill, timeline rows 37 to 53 and its Decisi
 - Add the date to every change. Keep closed rows; move them to "Fixed and verified".
 - New findings get the next number in their section. Never reuse a number.
 - No secrets and no personal data (people's emails, coordinates, tokens, install IDs) in this file. Counts only.
+
+## Reported 2026-12-15 by the first code audit (Felipe's Claude), not yet proven
+Source: one audit report with file and line references but no quoted code. A four-lens review rated every item plausible or unproven. No key was tested and no exploit was run. Do not repeat key values anywhere.
+
+| # | Reported finding | Reported severity | State |
+|---|---|---|---|
+| N1 | Supabase service_role key in plain text in two local SQL files in a folder beside the repos; not in git history | critical | plausible. Per Supabase docs (checked 2026-12-15) the legacy admin key cannot be retired alone: retiring it turns off the legacy public key too, which the live app carries. Needs a publishable key in an app release first. Q43 checks whether the key is typed into production triggers |
+| N2 | Resend key in 6 local HTML files beside the repos | high | plausible. Permission level (full or sending only), last use and every consumer unknown. Replace only after every consumer has the new key |
+| N3 | Third-party (Kroger) client secret hardcoded in the app repo and git history | high | plausible. Reported unused; import search and repo visibility owed. Revoke at the provider |
+| N4 | Retailers can update any column of their own match requests | high before retailers | unproven: source is a schema dump dated 2026-10-17. Needs Q3, Q5, Q6, Q7, Q17 |
+| N5 | Unchecked redirect in the vendor auth confirm route | medium | plausible, local branch only |
+| N6 | lookup-product limits can be outrun by parallel calls; barcode not validated | high | plausible, unproven; checker confidence 0.49 to 0.61. Needs quoted lines and Q14 for increment_api_usage |
+| N7 | App sign-in link handler can sign a victim into an attacker's account | medium | plausible. Whether it is in the shipped build: owed |
+| N8 | create_match_request limits can be outrun; NULL price may pass | medium | unproven: source is an old SQL file. Needs Q14 and Q2 |
+| N9 | Direct inserts into scan_history earn points without limit | medium | unproven: stale dump. The live 1.0.0 app inserts from the device, so do not drop the INSERT policy before old builds retire |
+| N10 | App session kept in unencrypted device storage | low | plausible. A move to secure storage needs a migration or every user is signed out |
+| N11 | Privacy policy gaps: stores as recipients and the shopper id they see; "all identifiers removed" after deletion; under-14 consent promised with no step in the app; website data (partner form, hosting, IP, fonts); export misses feedback; guest scans kept up to about 48 hours against a stated 24 | n/a | first gap confirmed against the live EN and FR page on 2026-12-15; the rest plausible. Lawyer packet. Not legal advice |
+
+Also reported: O1, O2, O4 to O8, O10 and O11 still open in local code; O10 applies to both email functions; O9's two counts describe the same 19 packages, with the shipped-app high count still not exact.

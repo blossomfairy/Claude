@@ -7,7 +7,7 @@ Queries Felipe runs in the Supabase SQL Editor for project `fulfqkirtownxnrtbayc
 - One statement per block. The editor shows only the last result, so run each block on its own.
 - Every block starts with `select`. If a block does not start with `select`, do not run it; it is not from this pack.
 - No write statements anywhere in this file: nothing here inserts, updates, deletes, creates, alters, drops, grants or revokes. No block has a `with` clause, `select ... into`, `for update` or `for share`.
-- The only functions called are catalog readers (`pg_get_userbyid`, `pg_get_functiondef`, `pg_get_function_result`, `pg_get_viewdef`, `aclexplode`, `to_regclass`, the `has_*_privilege` family) and plain SQL functions (`count`, `string_agg`, `coalesce`, `length`, `unnest`, `max`, `now`). None of them changes anything. A block that calls `set_config`, `nextval`, `setval`, `cron.*`, `net.*`, `dblink*`, `lo_*`, `pg_terminate_backend`, `pg_cancel_backend` or any function in `public` is not from this pack; do not run it.
+- The only functions called are catalog readers (`pg_get_userbyid`, `pg_get_functiondef`, `pg_get_function_result`, `pg_get_viewdef`, `pg_get_triggerdef`, `aclexplode`, `to_regclass`, the `has_*_privilege` family) and plain SQL functions (`count`, `string_agg`, `coalesce`, `length`, `unnest`, `max`, `now`). None of them changes anything. A block that calls `set_config`, `nextval`, `setval`, `cron.*`, `net.*`, `dblink*`, `lo_*`, `pg_terminate_backend`, `pg_cancel_backend` or any function in `public` is not from this pack; do not run it.
 - Counts and names only. No block returns emails, user ids, coordinates of people, tokens or message text. Do not add `select *` on a table that holds personal data.
 - Paste results back as text (CSV or the table), with the Q number. A screenshot is fine when the result fits on one screen.
 - Policy text (Q3, Q4, Q23), view text (Q16), function text (Q14) and cron commands (Q20) are definitions, and a definition can have an email address, a user id or a key typed into it. Read each result before pasting; replace any such value with `[redacted]` and say that you did.
@@ -662,6 +662,23 @@ from public.retailers;
 ```
 
 Read: this sizes the `retailers.email` question. If Q8 shows `email` readable by anon and Q3 shows a guest SELECT policy on `retailers`, then `active_with_email` (or `with_email`, if the policy does not filter on `is_active`) is the number of business addresses a stranger can pull with the key that ships in the app. Good: that number is 0, or Q8 shows `email` false for anon and authenticated and Q14 shows neither public function returns it. Counts only; no address is returned.
+
+### Q43. Keys typed into trigger definitions (flags only)
+
+```sql
+select c.relnamespace::regnamespace as schema_name,
+       c.relname as table_name,
+       t.tgname as trigger_name,
+       pg_get_triggerdef(t.oid) ~ 'eyJ[A-Za-z0-9_-]{20,}' as holds_jwt_like_text,
+       pg_get_triggerdef(t.oid) ~* '(sb_secret_|re_[A-Za-z0-9_]{16,}|bearer )' as holds_other_key_like_text,
+       length(pg_get_triggerdef(t.oid)) as def_length
+from pg_trigger t
+join pg_class c on c.oid = t.tgrelid
+where not t.tgisinternal
+order by 1, 2, 3;
+```
+
+Read: Q13 scans function bodies and Q17 lists triggers without their arguments, so a key typed into a trigger's arguments (the pattern database webhooks use) shows in neither. This block returns true or false per trigger and never the text. Good: both flags false on every row. Bad: any true; report the trigger name only, do not open or paste its definition, and treat the key as exposed to anyone who can read `pg_trigger`. Added 2026-12-15 after a code audit found the admin key in local webhook SQL files.
 
 ## What this pack cannot show
 
