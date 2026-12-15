@@ -1,6 +1,6 @@
 # Matcha review setup for Antigravity
 
-Amy's Claude review setup, converted for Antigravity: 3 skills (incl. Jev), 7 workflows, 1 always-on rule, plus a Jev MCP installer.
+Amy's Claude review setup, converted for Antigravity: 4 skills (incl. Jev), 11 workflows, 1 always-on rule, plus a Jev MCP installer.
 
 ## Install (on the Mac that runs Antigravity)
 From the folder that holds this README:

@@ -2,7 +2,7 @@
 
 A checklist by layer. For each item: enumerate it with a count, then answer the question with evidence (file:line, raw output or a production query result). Names marked "on record" come from the project status log as of 2026-12-15. "Confirm in code" means the item is not established; find it or rule it out, do not assume.
 
-Answer from code, settings screens and read-only SQL. Do not answer a question by trying it live if the try would send an email, use a paid quota, write a row, submit a form or sign in; propose that test and wait for Amy's or Felipe's approval.
+Answer from code, settings screens and read-only SQL. Live requests are sent only by `matcha-live-probe`, within the limits in its file. Nothing that would send an email, use a paid quota, write a row, submit a form or sign in is run by an agent; propose that test and wait for Amy's or Felipe's approval.
 
 Repos: `matcha` (Expo SDK 54 iOS app plus `supabase/`), `matcha-vendor` (Next.js on Vercel), `matcha-website` (static getmatcha.ca plus `api/partner.js`).
 
@@ -13,7 +13,7 @@ Repos: `matcha` (Expo SDK 54 iOS app plus `supabase/`), `matcha-vendor` (Next.js
 - [ ] Review account path. On record: the review address gets a password field in `AuthScreen.tsx`; other users get one-time codes. Q: what does the server check (function and table names: confirm in code)? Can a normal user reach that path or the Matcha Review Store?
 - [ ] Bundled config: app config, EAS config, env files (file names: confirm in code). Q: is the public anon key the only key that ships? Anything under `EXPO_PUBLIC_*` or `extra` is readable in the bundle.
 - [ ] Deep links and URL schemes (confirm in code). Q: are parameters validated? Can a link set a session or pre-fill a request?
-- [ ] Permissions, purpose strings, privacy manifest. On record for build 41: camera and when-in-use location only. Q: do they still match what the code sends?
+- [ ] Permissions, purpose strings, privacy manifest. On record for build 39 (1.0.2): camera and when-in-use location keys only, and the privacy manifest declares precise location. Live build 41: confirm in code. Q: do they still match what the code sends?
 - [ ] Logs (`console.*`). Q: any email, coordinates, token or install ID?
 
 ## 2. Supabase database
@@ -36,7 +36,7 @@ Repos: `matcha` (Expo SDK 54 iOS app plus `supabase/`), `matcha-vendor` (Next.js
 - [ ] Roles. Shoppers and retailer users are both `authenticated`. Q: what, in every policy and function, tells them apart?
 
 ## 4. Edge functions (`matcha/supabase/functions`)
-- [ ] List every function folder and its `verify_jwt` setting. On record: `request-otp`, `lookup-product`, `notify-retailer`, `notify-waitlist` (verify_jwt false, bearer secret check). Confirm in code: a delete-account function and any others.
+- [ ] List every function folder and its `verify_jwt` setting. On record: `request-otp`, `lookup-product`, `notify-retailer`, `notify-waitlist`. A `verify_jwt` value is on record only for `notify-waitlist` (false, with a bearer secret check in the code). Confirm in code: a delete-account function and any others.
 - [ ] `request-otp` (sends the code server-side with the service_role key). Q: is the limit counted before the send? Do all replies look the same for normal, rate-limited and deleted accounts? Is a per-IP limit possible with a header the caller cannot set?
 - [ ] `lookup-product`. Q: is the guest check done before any call to BarcodeLookup? Is the 4,950 a month cap counted before the paid call and safe under parallel requests? What does a guest get back? Is any URL from the request or a provider fetched by the server?
 - [ ] `notify-retailer`, `notify-waitlist`. Q: which secrets are accepted (`notify-waitlist` takes one of three; is the service_role key one of them)? Is user text HTML-escaped in emails? Is the recipient fixed?

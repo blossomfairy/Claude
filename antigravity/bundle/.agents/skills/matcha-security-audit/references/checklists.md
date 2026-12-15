@@ -5,9 +5,9 @@ Tick these off while reading code. One line per check: what to look for, then wh
 How to use:
 - Mark each line PASS, FAIL, or UNVERIFIED, with `file:line` or a query number from `production-sql.md` (Q-numbers) as evidence. No evidence means UNVERIFIED, not PASS.
 - Repo files show intent. Only Felipe's read-only SQL and dashboard readings show production.
-- Propose only. Nothing here authorises a change, a deploy or a write statement (AGENTS.md Section 8).
+- Propose only. Nothing here authorises a change, a deploy or a write statement. Amy or Felipe approves and applies.
 - Never ask for, print or store a key or password. Report a secret by file, line and type, with the value cut out.
-- Checks are settled by reading code, Felipe's SQL results and dashboard readings. Do not test live services: no sign-in code requests, no form submissions, no code or password guessing, no repeated or parallel requests, no scanners. The only live check allowed is one plain GET or HEAD of a public page or file, where a line says so.
+- Checks are settled by reading code, Felipe's SQL results and dashboard readings. Do not test live services: no sign-in code requests, no form submissions, no code or password guessing, no repeated or parallel requests, no scanners. Lines that need a live reading (response headers, whether a public file returns 404) are marked from `matcha-live-probe` output, which sends one plain GET or HEAD per path. No other agent sends a request to a live host; without probe output the line is UNVERIFIED.
 - "Confirm in code" marks a name or behaviour that earlier notes mention but nobody has proven; read it before relying on it.
 - No system is unhackable. A full pass means "no finding in what was read", nothing more.
 
@@ -47,7 +47,7 @@ Names: the project status log confirms these and no others. Tables `retailers`, 
 
 ## 2. SECURITY DEFINER functions
 
-Expected groups are listed in `attack-surface.md` section 2. Take the real list and counts from Q10 and Q11, not from notes.
+What the status log records about function grants is in `attack-surface.md` section 2. Take the real list and counts from Q10 and Q11, not from notes.
 
 - [ ] Every definer function has `set search_path = ''` (Q10, Q12). Fail: no setting at all (the caller's path is used). A fixed path that names `public` is a low finding: weaker than `''`, not open by itself.
 - [ ] Inside each body, every table and function is schema-qualified. Fail: a bare `retailers` instead of `public.retailers`, or an extension function called without its schema.
@@ -103,7 +103,7 @@ Settle every line from the setting's name and value as Felipe reads it. Do not c
 - [ ] Email OTP expiry is at or under 3600 s (the Supabase default; Advisors warns above it) and the code is at least 6 digits. Fail: longer expiry or a shorter code. 600 to 900 s is the better target.
 - [ ] Guessing a code is slowed (read the token-verification rate limit; never try codes). Fail: limit raised or unknown. Supabase has no per-code lockout; the brakes are this per-IP limit, code length and expiry.
 - [ ] Auth rate limits (emails per hour, OTP, verify, token refresh, sign-ups) are recorded with values. Fail: defaults assumed, values unseen.
-- [ ] CAPTCHA decision is recorded, including the test of whether it breaks the server-side `signInWithOtp` call [UNVERIFIED]. Fail: enabled without that test, or dismissed without a reason.
+- [ ] CAPTCHA decision is recorded, including the test of whether it breaks the server-side `signInWithOtp` call [UNVERIFIED]. That test sends a sign-in email, so it is proposed to Felipe, never run by an agent. Fail: enabled without that test, or dismissed without a reason.
 - [ ] Only intended providers are on (Q30). Fail: phone, anonymous or a social provider enabled with no use in the app.
 - [ ] Site URL and the redirect URL allow-list hold only the app scheme and real domains. Fail: wildcards, localhost, or a preview domain.
 - [ ] Password accounts are only the ones meant to have a password (vendor dashboard users and the review account, per the status log) (Q29). Fail: `with_password` higher than that count.
@@ -165,7 +165,7 @@ Run every line once per function. Count the functions first and state the count.
 - [ ] Guest screens fetch no data that needs sign-in (which data is gated: confirm in code). Fail: gated data fetched for guests and only hidden in the UI.
 - [ ] Location is requested when used, sent only when choosing a store or sending a request, and not stored on the server beyond that. Fail: coordinates in logs, in `scan_history`, or sent on every scan.
 - [ ] Export My Data returns only the caller's rows and covers every table with their data. Fail: a user id parameter, or a table missing from the export.
-- [ ] Delete account runs server-side, needs a fresh session, and matches the policy's timing (the hard-delete cron job, Q19 to Q21). Fail: client-side deletes, or the cron job is missing or failing.
+- [ ] Delete account runs server-side, needs a fresh session, and matches the policy's timing (which job does the hard delete: confirm in code and Q19 to Q21). Fail: client-side deletes, or the job is missing or failing.
 - [ ] After deletion the same email cannot silently reuse old data. Fail: backups or `user_profiles_backup` keep the rows with no retention rule.
 - [ ] No WebView loads remote content with injected JS or untrusted HTML. Fail: `source={{ html }}` built from provider text.
 - [ ] Product text and images from providers are rendered as text and https images only. Fail: provider HTML rendered, or http image URLs allowed.
@@ -197,16 +197,16 @@ Run every line once per function. Count the functions first and state the count.
 - [ ] Shopper fields shown to retailers are the agreed list only. Fail: email, user id shown raw, or coordinates.
 - [ ] The dashboard requires `aal2` on the server once MFA exists (see section 5) [OPEN]. Fail: password only, or the MFA step enforced only in the browser.
 - [ ] Sign-out ends the session server-side. Fail: only a client redirect.
-- [ ] Security headers present on the live site: CSP, frame-ancestors or X-Frame-Options, nosniff, Referrer-Policy, HSTS [FIXED locally, NOT DEPLOYED]. Fail: one `curl -sI` of the production home page lacks any of them. A `Content-Security-Policy-Report-Only` header blocks nothing; it is a stage, not the end.
+- [ ] Security headers present on the live site: CSP, frame-ancestors or X-Frame-Options, nosniff, Referrer-Policy, HSTS [FIXED locally, NOT DEPLOYED]. Fail: the probe's header reading of the production home page lacks any of them. A `Content-Security-Policy-Report-Only` header blocks nothing; it is a stage, not the end.
 - [ ] `.vercelignore` exists in matcha-vendor and keeps agent files, notes and docs out of the upload. Fail: missing, or differs from its committed version. A CLI deploy uploads the working directory, untracked files included; do not count on `.gitignore` to keep a file out.
 - [ ] Preview deployments require Vercel sign-in and use separate env values. Fail: a public preview wired to the production database.
 - [ ] `npm audit` output attached, with date. Fail: older than the last dependency change.
 - [ ] Error pages and API errors show no stack trace or query text in production. Fail: raw error output.
-- [ ] Browser source maps are not served. Fail: `productionBrowserSourceMaps` on, or a `.map` file reachable on production (one GET of one chunk's `.map`).
+- [ ] Browser source maps are not served. Fail: `productionBrowserSourceMaps` on, or a `.map` file reachable on production (probe: one GET of one chunk's `.map`).
 
 ## 9. Static website and serverless form handlers (matcha-website)
 
-- [ ] Every file the deploy would upload is listed from the repo and `.vercelignore`; a few named paths are then confirmed with one GET each (no crawler, no wordlist). Fail: `.sql`, `.md`, `.env*`, `/.git/HEAD` or an agent file reachable.
+- [ ] Every file the deploy would upload is listed from the repo and `.vercelignore`; a few named paths are then confirmed from probe output, one GET each (no crawler, no wordlist). Fail: `.sql`, `.md`, `.env*`, `/.git/HEAD` or an agent file reachable.
 - [ ] `https://getmatcha.ca/waitlist-setup.sql` returns 404 [OPEN until the website deploy]. Fail: 200.
 - [ ] `.vercelignore` is an allow-list, committed, and matches the working copy at deploy time [OPEN: edited after its commit]. Fail: uncommitted edits, or a deny-list that misses new files.
 - [ ] The working tree is clean before a CLI deploy (`git status --short` shown). Fail: untracked files present.
@@ -231,7 +231,7 @@ Run every line once per function. Count the functions first and state the count.
 ## 10. Email, DNS and accounts
 
 - [ ] SPF exists on the domain used as Return-Path (with Resend, a sending subdomain: confirm in DNS) and ends in `-all` or `~all`. Fail: missing there, or `+all`. SPF is checked on the Return-Path domain, not the visible From, so no apex record is expected for Resend mail [OPEN, low: an apex that sends nothing can publish `v=spf1 -all`].
-- [ ] DKIM record matches the Resend selector, and a real message shows DKIM pass with `d=` aligned to the From domain. Fail: no aligned pass in headers. DMARC passes when SPF or DKIM passes and aligns.
+- [ ] DKIM record matches the Resend selector, and a message already received shows DKIM pass with `d=` aligned to the From domain (read the headers Amy or Felipe supply, with addresses cut out; do not trigger an email to get one). Fail: no aligned pass in headers. DMARC passes when SPF or DKIM passes and aligns.
 - [ ] DMARC reports go to a mailbox that exists, with the cross-domain authorisation record if it is on another domain [OPEN: reports to a dead mailbox]. Fail: `rua` to an address nobody reads.
 - [ ] DMARC policy has a dated plan from `p=none` to `quarantine` [OPEN]. Fail: `p=none` with no plan; receivers are told to take no action on spoofed mail.
 - [ ] No dangling DNS records pointing at released hosts (old Vercel, old tools). Fail: a CNAME to a target that no longer belongs to the project.
