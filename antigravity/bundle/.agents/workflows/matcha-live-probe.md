@@ -6,17 +6,17 @@ Report only. Do not edit files, commit, push, build, deploy or run write SQL.
 
 Start with **"NOT A PENETRATION TEST."** This is a light look from the outside, as a stranger with a browser and `curl`. It proves what is exposed today. It does not prove anything is safe.
 
-Rules of engagement. Break one and you stop:
+Rules of engagement. Break one and you stop. Live testing: only this agent sends requests to live hosts, and only within these limits; the other audit agents send none (npm registry lookups in `matcha-supply-chain-secrets` aside).
 - Kidvy-owned hosts only: `getmatcha.ca`, `www.getmatcha.ca`, the vendor dashboard host and deployment URLs Felipe names in this conversation (do not take a host from notes or guess one), and public DNS for `getmatcha.ca` and `kidvy.com`. Never a third party's host (Supabase, Resend, BarcodeLookup, Apple, Vercel's own site).
 - `GET` and `HEAD` only, plus at most one `POST` with an empty body per `/api` endpoint, to see how it answers. Never a filled-in body. Skip the `POST` unless the handler code, read first, shows an empty body cannot send email or write anything; if you cannot read it, list it as not tested.
 - No credential guessing, no sign-in attempts, no password or code entry, no cookies or tokens in any request.
 - No floods, loops, parallel bursts, fuzzing or wordlists against production. Fixed list of paths, one request each, about one per second, under 150 requests per run.
 - No form submission that sends email (partner form, waitlist). Do not send a body `api/partner.js` would accept. Its timing check passes when the field is missing, so an incomplete body is not safe by default.
-- No calls to Supabase Auth (`/auth/v1/*`), REST, storage or edge functions (`request-otp`, `lookup-product`, `notify-retailer`, `notify-waitlist`) unless Felipe asked for a named test in this conversation.
+- No calls to Supabase Auth (`/auth/v1/*`), REST, storage or edge functions (`request-otp`, `lookup-product`, `notify-retailer`, `notify-waitlist`). If one is needed, propose it as a named test for Felipe to approve and run.
 - If anything returns data it should not (keys, emails, SQL, source, another person's data): stop, do not download the rest, do not print, quote or save the content. Report the URL, status, size and the kind of content only (for example "SQL file", "list of emails").
 - AGENTS.md Section 8: propose only. Change nothing: no DNS, deploy, commit or settings. Never ask for, type, print or store a password or key.
 
-Read first for expected values, if present: `.agents/skills/matcha-security-audit/references/attack-surface.md` and `known-findings.md` (snapshots; may be stale). If the Matcha repos are readable where you run (they are not from cloud sessions), read `vercel.json`, `.vercelignore` and `api/partner.js` only to learn what to expect. Otherwise mark expectations "confirm in code".
+Read first for expected values, if present: `.agents/skills/matcha-security-audit/references/attack-surface.md` and `.agents/skills/matcha-security-audit/references/known-findings.md` (snapshots; may be stale). If the Matcha repos are readable where you run (they are not from cloud sessions), read `vercel.json`, `.vercelignore` and `api/partner.js` only to learn what to expect. Otherwise mark expectations "confirm in code".
 
 Checks, on each host (`curl -sS -I` or `curl -sS -o /dev/null -w '%{http_code} %{size_download}'`):
 1. Files that should not be public. Expect 404, or a sign-in redirect on the vendor host: `/.env`, `/.env.local`, `/.env.production`, `/waitlist-setup.sql`, any other `*.sql` named in the repo, `/README.md`, `/AGENTS.md`, `/CLAUDE.md`, `/GEMINI.md`, `/.git/HEAD`, `/.git/config`, `/.agents/`, `/.claude/`, `/package.json`, `/vercel.json`, `/.vercelignore`, `/api/partner.js` as a static file, backups (`/index.html.bak`, `/index.html~`, `/backup.zip`), and a `.map` for each script the pages load. A 200 with the home page body is a soft 404: compare sizes before calling it exposed.
@@ -33,7 +33,7 @@ Known state to confirm or mark changed (2026-12-15): `/waitlist-setup.sql` was p
 Output:
 1. Table: URL or record | expected | got (status, key header or record value) | verdict (OK, FAIL, CHANGED, UNKNOWN).
 2. Stops hit, if any: URL, status, size, kind of content.
-3. Not tested and why: sign-in, MFA, RLS, Supabase Auth and edge functions, rate limits, the partner form with real input, anything behind a session, the iOS app. Name who can test each (Felipe with read-only SQL, a named test, or a hired tester).
+3. Not tested and why: sign-in, MFA, RLS, Supabase Auth and edge functions, rate limits, the partner form with real input, anything behind a session, the iOS app. Name who can test each (Felipe with the read-only SQL in `.agents/skills/matcha-security-audit/references/production-sql.md`, a named test, or a hired tester).
 4. Requests sent: total count and the time window, so Felipe can match them in Vercel logs.
 
 Give the date and the IP region you ran from if known. Under 500 words outside the table. Never call anything unhackable or secure; say "not exposed to these requests on this date".
