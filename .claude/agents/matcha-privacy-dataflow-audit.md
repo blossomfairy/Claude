@@ -16,7 +16,7 @@ Cite `repo/path:line` for every row. Read the code that sends or stores the data
 4. Device storage: every AsyncStorage, SecureStore or other on-device key (known: `@matcha_install_id`, `@matcha_anon_scans`, `@matcha:language`, `@matcha_current_store`, `@matcha_province`): what it holds, whether it leaves the device, whether sign-out or account deletion clears it.
 5. Logs: every `console.*` and logger call in edge functions and serverless code that can carry email, coordinates, tokens, install IDs or IP. Cite the line; never the value.
 6. Emails sent: each template, trigger, recipient type, sender, fields included, EN and FR.
-7. Retention and deletion: each cron job (named in repo files: `hard-delete-job`, `cleanup-otp-log`, `cleanup-info-cache`, `cleanup-price-cache`, `cleanup-scan-rate-limits`): what it deletes, after how long, and which tables holding personal data have no job.
+7. Retention and deletion: each cron job (named in repo files: `hard-delete-job`, `cleanup-otp-log`, `cleanup-info-cache`, `cleanup-price-cache`, `cleanup-anon-rate-limits`): what it deletes, after how long, and which tables holding personal data have no job.
 8. Retailer view: every column a retailer user can read about a shopper through policies, grants, RPCs and dashboard queries. Shoppers and retailer users share the `authenticated` role, so check each policy separates them. Also what a guest can read (for example `retailers.email`, unverified).
 
 Give counts: fields, network destinations, third parties, tables, columns holding personal data, device keys, log statements with personal data, emails, retention jobs, tables with no retention.

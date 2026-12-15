@@ -350,7 +350,7 @@ from cron.job
 order by jobname;
 ```
 
-Good: the 5 jobs the audit context names are present and `active = true`: hard-delete-job, cleanup-otp-log, cleanup-info-cache, cleanup-price-cache, cleanup-scan-rate-limits. These names are not confirmed against production: the status record calls the guest scan cleanup `cleanup-anon-rate-limits` and has it running hourly (rows 34, 35), so either name counts for that job; record the live names and schedules. `possible_inline_secret` false everywhere. Bad: a missing job (a retention promise in the privacy policy then has nothing behind it); an unknown job; a flagged command. Version note: `jobname` exists in pg_cron 1.3 and later.
+Good: the 5 jobs the audit context names are present and `active = true`: hard-delete-job, cleanup-otp-log, cleanup-info-cache, cleanup-price-cache, cleanup-anon-rate-limits. These names are not confirmed against production: the status record calls the guest scan cleanup `cleanup-anon-rate-limits` and has it running hourly (rows 34, 35), so either name counts for that job; record the live names and schedules. `possible_inline_secret` false everywhere. Bad: a missing job (a retention promise in the privacy policy then has nothing behind it); an unknown job; a flagged command. Version note: `jobname` exists in pg_cron 1.3 and later.
 
 ### Q20. Command text for jobs that were not flagged
 
@@ -509,7 +509,7 @@ from unnest(array[
 order by 1;
 ```
 
-Read: the first 9 names should be true. `user_profiles_backup` is unverified; this answers whether it exists. `review_access` comes from an earlier design for the review store that was not found live; true or false, it feeds Q33. The tables behind `cleanup-price-cache` and `cleanup-scan-rate-limits` are not named here because their names are unconfirmed; find them in Q1. If `user_profiles_backup` is true, check its row in Q1 and Q6: a backup of profiles with RLS off or a grant to anon is a high finding.
+Read: the first 9 names should be true. `user_profiles_backup` is unverified; this answers whether it exists. `review_access` comes from an earlier design for the review store that was not found live; true or false, it feeds Q33. The tables behind `cleanup-price-cache` and `cleanup-anon-rate-limits` are not named here because their names are unconfirmed; find them in Q1. If `user_profiles_backup` is true, check its row in Q1 and Q6: a backup of profiles with RLS off or a grant to anon is a high finding.
 
 ### Q33. How the Matcha Review Store is hidden (open item)
 
