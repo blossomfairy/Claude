@@ -1,0 +1,51 @@
+# XcodeGen fallback (https://github.com/yonaskolb/XcodeGen): run `xcodegen generate` in this folder
+# to regenerate PrivateVault.xcodeproj if the hand-written one does not open.
+name: PrivateVault
+options:
+  bundleIdPrefix: com.privatevault
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  PrivateVault:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: PrivateVault
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.privatevault.PrivateVault
+        PRODUCT_NAME: PrivateVault
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Private Vault
+        INFOPLIST_KEY_NSCameraUsageDescription: Private Vault uses the camera to take photos and videos straight into the encrypted vault, and to scan another vault's code.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Private Vault uses the microphone only to record sound for videos you take inside the vault.
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Private Vault uses Face ID to unlock your encrypted photos and videos.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Private Vault needs Photos access only to remove the originals you just imported, when you ask it to.
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+  PrivateVaultTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: PrivateVault
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.privatevault.PrivateVaultTests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
