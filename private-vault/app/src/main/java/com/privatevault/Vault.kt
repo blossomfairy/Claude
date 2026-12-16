@@ -1,5 +1,6 @@
 package com.privatevault
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -533,18 +534,40 @@ object Importer {
     /** Writes the encrypted package for one contact to the document the user created. */
     fun send(app: Context, itemId: String, contactId: ByteArray, uri: Uri) =
         job("Encrypting for your contact…", "The vault was locked. Nothing was shared.") { k, cancelled, _ ->
+            val ourOwn = isEmpty(app.contentResolver, uri) // measured before anything is written
+            var opened = false
             try {
                 val to = Vault.contacts(k).firstOrNull { it.id.contentEquals(contactId) } ?: throw ShareException("That contact no longer exists")
-                (app.contentResolver.openOutputStream(uri, "w") ?: throw IOException("Cannot open target")).use {
+                opened = true
+                openTruncated(app.contentResolver, uri).use {
                     Vault.sendTo(k, itemId, to, it, cancelled)
                 }
                 "An encrypted package for ${to.name} was saved where you chose. Only that vault can open it; send the file " +
                     "by any channel.\n\nOnce ${to.name} has it, it cannot be taken back, and nothing stops them from photographing their screen."
             } catch (t: Throwable) {
-                runCatching { DocumentsContract.deleteDocument(app.contentResolver, uri) }
+                discardTarget(app.contentResolver, uri, ourOwn, opened)
                 "Nothing was shared: " + why(t, cancelled())
             }
         }
+
+    /** "w" may keep the old tail of an overwritten document (Android 10+); "wt" truncates. Some providers only take "w". */
+    fun openTruncated(cr: ContentResolver, uri: Uri): OutputStream =
+        runCatching { cr.openOutputStream(uri, "wt") }.getOrNull() ?: cr.openOutputStream(uri, "w") ?: throw IOException("Cannot open target")
+
+    /** True only for a document known to hold nothing, i.e. the one the save dialog just created. */
+    fun isEmpty(cr: ContentResolver, uri: Uri): Boolean = runCatching {
+        cr.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c -> c.moveToFirst() && !c.isNull(0) && c.getLong(0) == 0L }
+    }.getOrNull() == true
+
+    /**
+     * Cleans up a save target that will not hold a finished package. Only an empty document (the one just
+     * created) is deleted; an existing file the user chose to overwrite is never deleted, only emptied if
+     * a partial package was already written into it.
+     */
+    fun discardTarget(cr: ContentResolver, uri: Uri, empty: Boolean = isEmpty(cr, uri), written: Boolean = false) {
+        val deleted = empty && runCatching { DocumentsContract.deleteDocument(cr, uri) }.getOrDefault(false)
+        if (!deleted && written) runCatching { openTruncated(cr, uri).close() }
+    }
 
     fun receive(app: Context, uri: Uri) =
         job("Checking and decrypting the package…", "The vault was locked. Nothing was received.") { k, cancelled, _ ->

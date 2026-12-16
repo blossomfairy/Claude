@@ -303,7 +303,7 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
             showMessage("A package is still being prepared.")
             return
         }
-        // The end of an import empties tmp, which is where the outgoing package is written.
+        // One long job at a time: an import and a package both hold a copy of the data key.
         guard importJob == nil else {
             showMessage("An import is still running. Send the item when it has finished.")
             return
@@ -451,8 +451,12 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
     private func importFinished(imported: Int, total: Int, assetIds: [String], stopped: Bool) {
         importJob = nil
         busyLabel.text = idleBusyText()
-        // The job is over, so nothing in tmp is in use any more.
-        Vault.purgeTemporaryFiles()
+        // The job removed each picker copy itself. tmp is only emptied here when the vault locked
+        // during the import (the lock skipped the purge then); while unlocked, tmp may hold a .pvid
+        // the share sheet is reading or a .pvshare waiting to be received.
+        if !Vault.shared.isUnlocked {
+            Vault.purgeTemporaryFiles()
+        }
         guard Vault.shared.isUnlocked else {
             // Locked meanwhile: an alert would be dismissed by the lock. Keep it for the next unlock.
             pendingImport = (imported: imported, total: total, assetIds: assetIds, stopped: stopped)

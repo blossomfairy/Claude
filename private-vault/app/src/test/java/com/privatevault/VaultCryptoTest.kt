@@ -149,7 +149,69 @@ class VaultCryptoTest {
         assertFalse(File(dir2, "items").exists())
     }
 
-    // ---------- Key file (a software AES-GCM key stands in for the Keystore key) ----------
+    // ---------- Captures: kept when cut off (crash, full storage) ----------
+
+    /** An unfinished recording: records 0..n-1 written, none marked last, as a killed process leaves it. */
+    @Test fun recoverPartialKeepsCompleteRecords() {
+        val data = Random.nextBytes(3 * C + 1000)
+        val out = File(Files.createTempDirectory("vault").toFile(), "x.bin")
+        val t = File(out.path + ".tmp")
+        // A source that dies after 3 full chunks and part of a 4th.
+        val src = object : java.io.InputStream() {
+            var pos = 0
+            override fun read() = throw UnsupportedOperationException()
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (pos >= 3 * C + 500) throw IOException("process died")
+                val n = minOf(len, 3 * C + 500 - pos); System.arraycopy(data, pos, b, off, n); pos += n; return n
+            }
+        }
+        assertThrows(IOException::class.java) { VaultCrypto.encryptStream(key, "id", src, out, keepPartial = true) }
+        assertTrue(t.exists()); assertFalse(out.exists())
+        // Records 0 and 1 were written (each is written once the next chunk has been read); tear record 1.
+        cut(t, t.length() - 7)
+        assertEquals(C.toLong(), VaultCrypto.recoverPartial(key, "id", t, out))
+        assertFalse(t.exists())
+        assertArrayEquals(data.copyOf(C), VaultCrypto.decryptAll(key, "id", out))
+        // Without keepPartial nothing is left behind, as before.
+        val out2 = File(out.parentFile, "y.bin")
+        assertThrows(IOException::class.java) { VaultCrypto.encryptStream(key, "id", src.also { it.pos = 0 }, out2) }
+        assertFalse(File(out2.path + ".tmp").exists())
+    }
+
+    @Test fun recoverPartialOfNothingDeletes() {
+        val out = File(Files.createTempDirectory("vault").toFile(), "x.bin")
+        val t = File(out.path + ".tmp").apply { writeBytes(ByteArray(5)) }
+        assertEquals(0L, VaultCrypto.recoverPartial(key, "id", t, out))
+        assertFalse(t.exists()); assertFalse(out.exists())
+    }
+
+    @Test fun cappedInputEndsInsteadOfFailing() {
+        val data = Random.nextBytes(C + 10)
+        val capped = Vault.CappedInput(data.inputStream(), C.toLong())
+        val f = tmp()
+        assertEquals(C.toLong(), VaultCrypto.encryptStream(key, "id", capped, f))
+        assertTrue(capped.hit)
+        assertArrayEquals(data.copyOf(C), VaultCrypto.decryptAll(key, "id", f))
+        val free = Vault.CappedInput(data.inputStream(), Long.MAX_VALUE)
+        VaultCrypto.encryptStream(key, "id", free, tmp())
+        assertFalse(free.hit)
+    }
+
+    /** New images are capped at MAX_IMAGE, but anything up to the old 256 MiB limit must stay readable. */
+    @Test fun readLimitAboveImportLimit() {
+        assertTrue(VaultCrypto.MAX_IN_MEMORY >= 256L shl 20)
+        assertTrue(VaultCrypto.MAX_IN_MEMORY > VaultCrypto.MAX_IMAGE)
+    }
+
+    @Test fun initKeepsUnfinishedCaptureWithMeta() {
+        val dir = Files.createTempDirectory("vault").toFile()
+        val items = File(dir, "items").apply { mkdirs() }
+        File(items, "v.meta").writeText("x"); File(items, "v.bin.tmp").writeText("x") // recording cut off
+        File(items, "w.bin.tmp").writeText("x")                                       // import cut off
+        Vault.init(dir)
+        assertEquals(setOf("v.meta", "v.bin.tmp"), items.list()!!.toSet())
+    }
+
 
     private val ksKey = SecretKeySpec(Random.nextBytes(32), "AES")
     private fun softCipher(mode: Int, wrapped: File?, k: SecretKeySpec = ksKey): Cipher =

@@ -108,6 +108,15 @@ final class ShareViewController: UIViewController, UITableViewDataSource, UITabl
         }
     }
 
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        // Closed (not just covered by the scanner or a picker): a receive still running would
+        // otherwise go on after a later lock, out of reach of lockNow.
+        if isBeingDismissed || presentingViewController == nil {
+            job.cancel()
+        }
+    }
+
     /// Called on lock: stop any running receive and forget names and codes.
     func lockDown() {
         lockedDown = true
@@ -121,7 +130,20 @@ final class ShareViewController: UIViewController, UITableViewDataSource, UITabl
     }
 
     @objc private func closeTapped() {
-        dismiss(animated: true, completion: nil)
+        guard busy else {
+            dismiss(animated: true, completion: nil)
+            return
+        }
+        let alert = UIAlertController(title: "Stop receiving?",
+                                      message: "Closing this screen stops the package being received. Nothing will be added.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Keep receiving", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Stop and close", style: .destructive, handler: { _ in
+            self.job.cancel()
+            // From the presenter: on self this could target the alert that is still closing.
+            self.presentingViewController?.dismiss(animated: true, completion: nil)
+        }))
+        present(alert, animated: true, completion: nil)
     }
 
     /// Presents once nothing else is on top (a file picker or the scanner may still be closing).
@@ -447,11 +469,14 @@ final class ShareViewController: UIViewController, UITableViewDataSource, UITabl
             try? FileManager.default.removeItem(at: url) // the picker's copy of the package
             DispatchQueue.main.async {
                 self.busy = false
-                guard !self.lockedDown else { return }
+                if case .success = result {
+                    self.onVaultChanged?()
+                }
+                // Locked, or the screen was closed meanwhile: no alert from an off-screen controller.
+                guard !self.lockedDown, !token.isCancelled, self.view.window != nil else { return }
                 self.table.reloadData()
                 switch result {
                 case .success(let item):
-                    self.onVaultChanged?()
                     let kind = item.isVideo ? "video" : "photo"
                     self.showMessage("A \(kind) from \(item.senderName) is now in your vault.\n\n"
                         + "It was signed by that contact and could only be opened by this vault.",

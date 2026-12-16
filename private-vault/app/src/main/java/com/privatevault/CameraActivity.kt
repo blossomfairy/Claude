@@ -108,8 +108,8 @@ class CameraActivity : Activity() {
             text = if (scan) "Point the camera at the other vault's code (QR)." else ""
         }
         shutter = Button(this).apply { setOnClickListener { onShutter() } }
-        modeBtn = Button(this).apply { setOnClickListener { if (!recording) { videoMode = !videoMode; labels(); restartSession() } } }
-        flipBtn = Button(this).apply { text = "Flip"; setOnClickListener { if (!recording) { front = !front; closeCamera(); openCamera() } } }
+        modeBtn = Button(this).apply { setOnClickListener { if (recorder == null) { videoMode = !videoMode; labels(); restartSession() } } }
+        flipBtn = Button(this).apply { text = "Flip"; setOnClickListener { if (recorder == null) { front = !front; closeCamera(); openCamera() } } }
         sound = CheckBox(this).apply { text = "Sound"; setTextColor(Color.WHITE); isChecked = true }
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
@@ -205,9 +205,12 @@ class CameraActivity : Activity() {
     private fun toast(s: String) = Toast.makeText(applicationContext, s, Toast.LENGTH_LONG).show()
 
     private fun labels() {
-        shutter.text = if (!videoMode) "Take photo" else if (recording) "Stop" else "Record"
+        // Busy from Record until the recorder is released, not only once it runs: a mode change or flip while
+        // the record session is being configured would leave a recorder that never starts.
+        val busy = recorder != null
+        shutter.text = if (!videoMode) "Take photo" else if (busy) "Stop" else "Record"
         modeBtn.text = if (videoMode) "Photo mode" else "Video mode"
-        modeBtn.isEnabled = !recording; flipBtn.isEnabled = !recording; sound.isEnabled = !recording
+        modeBtn.isEnabled = !busy; flipBtn.isEnabled = !busy; sound.isEnabled = !busy
         sound.visibility = if (videoMode) View.VISIBLE else View.GONE
         if (!scan) status.text = if (recording) "● Recording. Encrypted as it is recorded; leaving this screen stops it." else ""
         if (recording) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -293,7 +296,7 @@ class CameraActivity : Activity() {
         camThread?.quitSafely(); camThread = null
     }
 
-    private fun restartSession() { if (device != null && !recording) startSession(null) }
+    private fun restartSession() { if (device != null && recorder == null) startSession(null) }
 
     /** Preview alone, or preview plus the recorder's input surface while recording. */
     @Suppress("DEPRECATION") // createCaptureSession(List, ...) works on every supported API level (30+)
@@ -308,11 +311,14 @@ class CameraActivity : Activity() {
         val ps = previewSurface ?: Surface(st).also { previewSurface = it }
         val extra = recSurface ?: (if (scan) yuvReader?.surface else if (!videoMode) jpegReader?.surface else null)
         val gen = ++sessionGen
+        val owner = if (recSurface != null) recorder else null
+        // A stale record session must release its recorder (pipe, reader thread, key copy), or Record stays dead.
+        fun dropStale() { if (owner != null && recorder === owner && !recording) stopRecording() }
         try {
             dev.createCaptureSession(listOfNotNull(ps, extra), object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(s: CameraCaptureSession) {
                     val rec = recorder
-                    if (gen != sessionGen || device !== dev || !resumed || (recSurface != null && rec == null)) { runCatching { s.close() }; return }
+                    if (gen != sessionGen || device !== dev || !resumed || (recSurface != null && rec == null)) { runCatching { s.close() }; dropStale(); return }
                     session = s
                     try {
                         val req = dev.createCaptureRequest(if (recSurface != null) CameraDevice.TEMPLATE_RECORD else CameraDevice.TEMPLATE_PREVIEW)
@@ -331,7 +337,7 @@ class CameraActivity : Activity() {
                     }
                 }
                 override fun onConfigureFailed(s: CameraCaptureSession) {
-                    if (gen != sessionGen) return
+                    if (gen != sessionGen) { dropStale(); return }
                     stopRecording()
                     toast("The camera could not be configured.")
                 }
@@ -356,7 +362,7 @@ class CameraActivity : Activity() {
     private fun rotation(): Int = (sensorOrientation + (if (front) -physical else physical) + 360) % 360
 
     private fun onShutter() {
-        if (!videoMode) takePhoto() else if (recording) stopRecording() else startRecording()
+        if (!videoMode) takePhoto() else if (recorder != null) stopRecording() else startRecording()
     }
 
     // ---------- Photo ----------
@@ -399,6 +405,7 @@ class CameraActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO)
             return
         }
+        if (Vault.captureSpace() < MIN_FREE) { toast("Not enough free storage to record a video."); return }
         val k = try { Vault.keyCopy() } catch (_: IllegalStateException) { finish(); return }
         val pipe = try { ParcelFileDescriptor.createPipe() } catch (e: Exception) { k.fill(0); toast("Recording could not start."); return }
         val rot = rotation()
@@ -429,14 +436,21 @@ class CameraActivity : Activity() {
         }
         recorder = rec
         pipeWrite = pipe[1]
+        labels()
         val app = applicationContext
         Thread({
             // Reads what the recorder writes and encrypts it chunk by chunk. Uses its own key copy, so a
             // recording that ends because the app left the screen (which locks the vault) is still finished.
             val input = ParcelFileDescriptor.AutoCloseInputStream(pipe[0])
             var ok = true
+            var full = false
             try {
-                Vault.addCaptured(k, "video/mp2t", input, rot)
+                if (Vault.addCaptured(k, "video/mp2t", input, rot)) {
+                    // Storage full or a write failed: what was recorded is saved; stop and drain the rest.
+                    full = true
+                    ui.post { stopRecording() }
+                    runCatching { val b = ByteArray(1 shl 16); while (input.read(b) >= 0) { /* discard */ } }
+                }
             } catch (t: Throwable) {
                 ok = false
                 ui.post { stopRecording() }
@@ -447,7 +461,8 @@ class CameraActivity : Activity() {
                 runCatching { input.close() }
             }
             ui.post {
-                Toast.makeText(app, if (ok) "Video stored in the vault." else "The recording was NOT stored (nothing recorded, or no space).", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, if (full) "Storage is full (or writing failed): the recording was stopped. What was recorded up to then is stored in the vault."
+                    else if (ok) "Video stored in the vault." else "The recording was NOT stored (nothing recorded, or no space).", Toast.LENGTH_LONG).show()
             }
         }, "vault-recorder").start()
         startSession(rec.surface)
@@ -494,5 +509,7 @@ class CameraActivity : Activity() {
         const val EXTRA_CODE = "code"
         private const val REQ_CAMERA = 1
         private const val REQ_AUDIO = 2
+        /** Below this (after the vault's reserve) a recording would stop within seconds. */
+        private const val MIN_FREE = 50L shl 20
     }
 }

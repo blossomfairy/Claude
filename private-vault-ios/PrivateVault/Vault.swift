@@ -77,6 +77,14 @@ final class Vault {
             for name in names where name.hasSuffix(".tmp") {
                 try? fm.removeItem(at: itemsDir.appendingPathComponent(name))
             }
+            // Meta is always written last, so media or a thumbnail without meta is an item whose
+            // writing was cut off (app killed between finishing the media and writing meta).
+            let metas = Set(names.filter { $0.hasSuffix(".meta") }.map { String($0.dropLast(".meta".count)) })
+            for name in names where name.hasSuffix(".bin") || name.hasSuffix(".thm") {
+                if !metas.contains(String(name.dropLast(4))) {
+                    try? fm.removeItem(at: itemsDir.appendingPathComponent(name))
+                }
+            }
         }
         // Clear plaintext picker copies left in tmp by an import that was killed half-way.
         Vault.purgeTemporaryFiles()

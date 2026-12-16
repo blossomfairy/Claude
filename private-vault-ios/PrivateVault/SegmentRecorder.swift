@@ -18,6 +18,12 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
     /// Holds this recording's own copy of the data key; released when the recording ends.
     private var item: VaultItemWriter?
     private var failed = false
+    private var reported = false
+
+    /// Called at most once, on an arbitrary queue, when the recording fails while it is running
+    /// (segment could not be stored, the writer could not start or failed). Not called for a
+    /// failure that `finish`'s completion reports, nor after `expire`. Set before the first `append`.
+    var onFailure: (() -> Void)?
 
     // Capture-queue state.
     private let wantsAudio: Bool
@@ -50,7 +56,12 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
             startTime = pts
             thumbnail = SegmentRecorder.thumbnail(of: pixels)
         }
-        guard let writer = writer, writer.status == .writing else { return }
+        guard let writer = writer else { return }
+        if writer.status == .failed {
+            cancel()
+            return
+        }
+        guard writer.status == .writing else { return }
         guard CMTimeCompare(pts, startTime) >= 0 else { return } // audio from before the first frame
         guard let input = isVideo ? videoInput : audioInput, input.isReadyForMoreMediaData,
               let shifted = SegmentRecorder.retimed(sample, by: startTime) else { return }
@@ -147,24 +158,28 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
             do {
                 try item.write(segmentData)
             } catch {
-                self.failOnStoreQueue()
+                self.failOnStoreQueue(report: true)
             }
         }
     }
 
-    private func failOnStoreQueue() {
+    private func failOnStoreQueue(report: Bool) {
         failed = true
         if let item = item {
             Vault.shared.abort(item)
         }
         item = nil
+        if report && !reported {
+            onFailure?()
+        }
+        reported = true
     }
 
     /// Thread-safe. Deletes the unfinished item and drops this recording's key copy right now.
     /// Used when iOS is about to suspend the app before `finish` is through.
     func expire() {
         storeQueue.sync {
-            self.failOnStoreQueue()
+            self.failOnStoreQueue(report: false)
         }
     }
 
@@ -184,7 +199,7 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
         guard let w = writer, w.status == .writing else {
             // Nothing was recorded, or the writer failed.
             storeQueue.async {
-                self.failOnStoreQueue()
+                self.failOnStoreQueue(report: false)
                 completion(false)
             }
             return
@@ -212,14 +227,14 @@ final class SegmentRecorder: NSObject, AVAssetWriterDelegate {
         }
     }
 
-    /// Stops and discards the recording.
+    /// Stops and discards the recording; reports it through `onFailure` unless already reported.
     func cancel() {
         ended = true
         if let w = writer, w.status == .writing {
             w.cancelWriting()
         }
         storeQueue.async {
-            self.failOnStoreQueue()
+            self.failOnStoreQueue(report: true)
         }
     }
 }

@@ -82,8 +82,13 @@ enum VaultCrypto {
             try? fm.removeItem(at: tmp)
             throw error
         }
-        try? fm.removeItem(at: url)
-        try fm.moveItem(at: tmp, to: url)
+        try moveIntoPlace(tmp, url)
+    }
+
+    /// rename(2): atomically replaces `url` with `tmp` (same directory). There is never a moment in
+    /// which neither the old nor the new file exists, so a crash cannot lose an existing record.
+    static func moveIntoPlace(_ tmp: URL, _ url: URL) throws {
+        guard rename(tmp.path, url.path) == 0 else { throw VaultCryptoError.io }
     }
 
     static func encrypt(key: SymmetricKey, id: String, data: Data, to url: URL,
@@ -302,9 +307,7 @@ final class EncryptedWriter {
         }
         handle = nil
         buffer = Data()
-        let fm = FileManager.default
-        try? fm.removeItem(at: url)
-        try fm.moveItem(at: tmp, to: url)
+        try VaultCrypto.moveIntoPlace(tmp, url)
     }
 
     /// Discards the partly written file. Harmless after `finish()`.

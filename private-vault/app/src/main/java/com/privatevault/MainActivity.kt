@@ -18,7 +18,6 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
-import android.provider.DocumentsContract
 import android.security.keystore.UserNotAuthenticatedException
 import android.text.InputType
 import android.util.LruCache
@@ -65,6 +64,7 @@ class MainActivity : Activity() {
     private var pendingContact: ByteArray? = null
     private var pendingText: String? = null
     private val onLock = Runnable { if (!Vault.isUnlocked) render() }
+    private val onChange = Runnable { if (Vault.isUnlocked && visible) reload() }
 
     // First-run choices, held until the Keystore prompt succeeds.
     private var setupDone = false
@@ -99,6 +99,8 @@ class MainActivity : Activity() {
         }
         // A lock that happens while another screen is on top must still drop this screen's decrypted thumbnails.
         Vault.addLockListener(onLock)
+        // A capture is finished after the camera screen closed: show it once it is stored.
+        Vault.addChangeListener(onChange)
 
         lockView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
@@ -207,6 +209,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         Vault.removeLockListener(onLock)
+        Vault.removeChangeListener(onChange)
         io.shutdown()
         newKek?.fill(0)
     }
@@ -250,7 +253,7 @@ class MainActivity : Activity() {
         if (pendingUris != null) { pendingUris = null; toast("$why Your selection was not imported; the originals are untouched.") }
         val op = pendingOp ?: return
         // The empty document created for a package that will not be written is removed again.
-        if (op == "send") pendingUri?.let { u -> bg { runCatching { DocumentsContract.deleteDocument(contentResolver, u) } } }
+        if (op == "send") pendingUri?.let { u -> bg { Importer.discardTarget(contentResolver, u) } }
         clearShare()
         toast("$why Nothing was shared or received.")
     }
@@ -583,7 +586,7 @@ class MainActivity : Activity() {
                 val text = pendingText
                 pendingText = null
                 if (uri != null && text != null) bg {
-                    val ok = runCatching { contentResolver.openOutputStream(uri, "w")!!.use { it.write(text.toByteArray()) } }.isSuccess
+                    val ok = runCatching { Importer.openTruncated(contentResolver, uri).use { it.write(text.toByteArray()) } }.isSuccess
                     ui.post { toast(if (ok) "Vault code saved." else "The file could not be written.") }
                 }
             }
@@ -611,7 +614,7 @@ class MainActivity : Activity() {
             "send", "receive" -> {
                 if (uri == null) return
                 if (Importer.running) {
-                    if (op == "send") bg { runCatching { DocumentsContract.deleteDocument(contentResolver, uri) } }
+                    if (op == "send") bg { Importer.discardTarget(contentResolver, uri) }
                     return toast("Another import or transfer is still running. Try again when it is done.")
                 }
                 if (op == "receive") Importer.receive(applicationContext, uri)

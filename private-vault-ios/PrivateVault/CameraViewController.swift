@@ -37,6 +37,24 @@ enum CameraAccess {
         }
     }
 
+    /// Asks for microphone access only (first Record tap). `completion` runs on the main queue.
+    static func requestMicrophone(host: RootViewController?, completion: @escaping (Bool) -> Void) {
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized:
+            completion(true)
+        case .notDetermined:
+            host?.suppressAutoLock = true
+            AVCaptureDevice.requestAccess(for: .audio) { [weak host] granted in
+                DispatchQueue.main.async {
+                    host?.suppressAutoLock = false
+                    completion(granted)
+                }
+            }
+        default:
+            completion(false)
+        }
+    }
+
     static func orientation(of view: UIView) -> AVCaptureVideoOrientation {
         switch view.window?.windowScene?.interfaceOrientation ?? .portrait {
         case .landscapeLeft: return .landscapeLeft
@@ -82,6 +100,9 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
     // Main queue only.
     private var ready = false
     private var hasAudio = false
+    /// The microphone is asked for, and added to the session, only on the first Record tap.
+    private var audioDecided = false
+    private var preparingAudio = false
     private var recording = false
     private var lockedDown = false
     private var recordStart = Date()
@@ -150,8 +171,9 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
                                                name: UIScreen.capturedDidChangeNotification, object: nil)
         captureChanged()
 
-        CameraAccess.request(host: host, audio: true) { [weak self] camera, microphone in
-            self?.accessDecided(camera: camera, microphone: microphone)
+        // Camera only: the microphone is asked for when a video is first recorded.
+        CameraAccess.request(host: host, audio: false) { [weak self] camera, _ in
+            self?.accessDecided(camera: camera)
         }
     }
 
@@ -165,8 +187,8 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
 
     private func setControlsEnabled(_ enabled: Bool) {
         photoButton.isEnabled = enabled
-        recordButton.isEnabled = enabled
-        flipButton.isEnabled = enabled && !recording
+        recordButton.isEnabled = enabled && !preparingAudio
+        flipButton.isEnabled = enabled && !recording && !preparingAudio
     }
 
     override func viewDidLayoutSubviews() {
@@ -216,20 +238,20 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
 
     // MARK: Session
 
-    private func accessDecided(camera: Bool, microphone: Bool) {
+    private func accessDecided(camera: Bool) {
         guard !lockedDown, Vault.shared.isUnlocked else { return }
         guard camera else {
             messageLabel.text = "Camera access is off.\nAllow it in Settings > Private Vault > Camera."
             return
         }
-        hasAudio = microphone
-        if !microphone {
-            statusLabel.text = "No microphone access:\nvideos will have no sound."
-        }
         previewView.previewLayer.session = session
         sessionQueue.async {
-            let ok = self.configureSession(audio: microphone)
+            let ok = self.configureSession()
             if ok {
+                // After commitConfiguration, when the preset has picked the device's active format.
+                if let device = self.videoInput?.device {
+                    self.useLargestPhotoSize(of: device)
+                }
                 self.session.startRunning()
             }
             DispatchQueue.main.async {
@@ -249,7 +271,7 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
     }
 
     /// sessionQueue.
-    private func configureSession(audio: Bool) -> Bool {
+    private func configureSession() -> Bool {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         session.sessionPreset = .high
@@ -259,18 +281,37 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
               session.canAddInput(input) else { return false }
         session.addInput(input)
         videoInput = input
-        if audio, let microphone = AVCaptureDevice.default(for: .audio),
-           let audioInput = try? AVCaptureDeviceInput(device: microphone), session.canAddInput(audioInput) {
-            session.addInput(audioInput)
-        }
         guard session.canAddOutput(stillOutput), session.canAddOutput(videoOutput) else { return false }
         session.addOutput(stillOutput)
         videoOutput.setSampleBufferDelegate(self, queue: sampleQueue)
         session.addOutput(videoOutput)
-        if audio, session.canAddOutput(audioOutput) {
-            audioOutput.setSampleBufferDelegate(self, queue: sampleQueue)
-            session.addOutput(audioOutput)
+        return true
+    }
+
+    /// sessionQueue, after the configuration was committed. The .high preset is a video format; without this,
+    /// stills come out at video size. Uses the largest still size the active format offers (on
+    /// many iPhones the full sensor; on some formats it stays at video size).
+    private func useLargestPhotoSize(of device: AVCaptureDevice) {
+        let sizes = device.activeFormat.supportedMaxPhotoDimensions
+        if let largest = sizes.max(by: { Int($0.width) * Int($0.height) < Int($1.width) * Int($1.height) }) {
+            stillOutput.maxPhotoDimensions = largest
         }
+    }
+
+    /// sessionQueue. Adds the microphone and the audio output. Returns whether sound is recorded.
+    private func addAudio() -> Bool {
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        guard let microphone = AVCaptureDevice.default(for: .audio),
+              let audioInput = try? AVCaptureDeviceInput(device: microphone),
+              session.canAddInput(audioInput) else { return false }
+        session.addInput(audioInput)
+        guard session.canAddOutput(audioOutput) else {
+            session.removeInput(audioInput)
+            return false
+        }
+        audioOutput.setSampleBufferDelegate(self, queue: sampleQueue)
+        session.addOutput(audioOutput)
         return true
     }
 
@@ -315,6 +356,7 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
                 self.session.addInput(current)
             }
             self.session.commitConfiguration()
+            self.useLargestPhotoSize(of: self.videoInput?.device ?? current.device)
             DispatchQueue.main.async {
                 self.applyOrientation() // the connections were rebuilt
             }
@@ -328,6 +370,7 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
         sessionQueue.async {
             guard self.session.isRunning else { return }
             let settings = AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.jpeg])
+            settings.maxPhotoDimensions = self.stillOutput.maxPhotoDimensions
             self.stillOutput.capturePhoto(with: settings, delegate: self)
         }
     }
@@ -386,17 +429,57 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
             stopRecording()
             return
         }
-        guard ready, !lockedDown, let key = try? Vault.shared.currentKey() else { return }
+        guard ready, !lockedDown, !preparingAudio, Vault.shared.isUnlocked else { return }
+        if audioDecided {
+            startRecording()
+            return
+        }
+        // First recording: ask for the microphone now, then add it to the running session.
+        preparingAudio = true
+        setControlsEnabled(true)
+        CameraAccess.requestMicrophone(host: host) { [weak self] granted in
+            guard let self = self else { return }
+            guard granted else {
+                self.audioReady(false)
+                return
+            }
+            self.sessionQueue.async {
+                let added = self.addAudio()
+                DispatchQueue.main.async {
+                    self.audioReady(added)
+                }
+            }
+        }
+    }
+
+    private func audioReady(_ added: Bool) {
+        preparingAudio = false
+        audioDecided = true
+        hasAudio = added
+        guard !lockedDown, Vault.shared.isUnlocked else { return }
+        setControlsEnabled(ready)
+        startRecording() // without sound if !added; the REC label then says so
+    }
+
+    private func startRecording() {
+        guard ready, !recording, !lockedDown, let key = try? Vault.shared.currentKey() else { return }
         guard let recorder = try? SegmentRecorder(key: key, wantsAudio: hasAudio) else {
             statusLabel.text = "Recording could not start."
             return
         }
+        recorder.onFailure = { [weak self, weak recorder] in
+            DispatchQueue.main.async {
+                self?.recordingFailed(recorder)
+            }
+        }
         _ = swapRecorder(recorder)
         recording = true
+        // A recording with nobody touching the screen must not be cut short by Auto-Lock.
+        UIApplication.shared.isIdleTimerDisabled = true
         recordStart = Date()
         recordButton.setTitle("Stop", for: .normal)
         flipButton.isEnabled = false
-        statusLabel.text = "REC 0:00"
+        tick()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             self?.tick()
         }
@@ -407,19 +490,14 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
         let total = Int(Date().timeIntervalSince(recordStart))
         let seconds = total % 60
         statusLabel.text = "REC \(total / 60):" + (seconds < 10 ? "0\(seconds)" : "\(seconds)")
+            + (hasAudio ? "" : "\nno sound")
     }
 
     /// Ends the recording and stores it. Also called on lock and when the screen goes away; the
     /// recorder then finishes with its own copy of the data key inside a background task. If iOS
     /// ends that task first, the unfinished video is deleted and the key copy dropped.
     private func stopRecording() {
-        guard recording else { return }
-        recording = false
-        timer?.invalidate()
-        timer = nil
-        recordButton.setTitle("Record", for: .normal)
-        flipButton.isEnabled = ready && !lockedDown
-        guard let recorder = swapRecorder(nil) else { return }
+        guard let recorder = endRecordingUI() else { return }
         statusLabel.text = "Saving video..."
 
         let app = UIApplication.shared
@@ -430,6 +508,16 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
                 app.endBackgroundTask(task)
                 task = .invalid
             }
+        }
+        if task == .invalid && (app.applicationState != .active || !Vault.shared.isUnlocked) {
+            // iOS gave no background time: the app may be suspended before finishing, still holding
+            // the key copy. Drop the key copy and the unfinished video now instead.
+            recorder.expire()
+            sampleQueue.async {
+                recorder.cancel()
+            }
+            recordingEnded(false)
+            return
         }
         sampleQueue.async {
             recorder.finish { stored in
@@ -442,6 +530,29 @@ final class CameraViewController: UIViewController, VaultLockable, AVCapturePhot
                 }
             }
         }
+    }
+
+    /// Resets the recording controls and takes the recorder out of the capture path.
+    /// Returns nil when no recording was running.
+    private func endRecordingUI() -> SegmentRecorder? {
+        guard recording else { return nil }
+        recording = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        timer?.invalidate()
+        timer = nil
+        recordButton.setTitle("Record", for: .normal)
+        flipButton.isEnabled = ready && !lockedDown
+        return swapRecorder(nil)
+    }
+
+    /// The recorder reported a failure while recording: it has already deleted the partial video.
+    private func recordingFailed(_ recorder: SegmentRecorder?) {
+        guard let failed = recorder, recording, currentRecorder() === failed,
+              let removed = endRecordingUI() else { return }
+        sampleQueue.async {
+            removed.cancel() // stops the writer if it is still running; reports nothing again
+        }
+        statusLabel.text = "Recording stopped:\nthe video could not be saved."
     }
 
     private func recordingEnded(_ stored: Bool) {

@@ -40,11 +40,11 @@ Tests: `Tests/VaultCryptoTests.swift` covers the chunk format; `Tests/PVShareTes
 1. **Import** > pick photos / videos (no Photos permission needed for picking) > they are encrypted.
 2. The app then offers to remove the originals. That step asks for Photos access and iOS shows its own delete confirmation. Only items whose import fully succeeded are ever offered. Removed originals go to **Recently Deleted**: open Photos > Recently Deleted and delete them there too.
 3. Tap to view, long-press for **Send to contact** / **Delete**, **Lock** to lock now.
-4. **Camera** > **Photo** or **Record** / **Stop**. Captures appear in the vault only.
+4. **Camera** > **Photo** or **Record** / **Stop**. Captures appear in the vault only. While recording, the screen does not auto-lock. If a recording fails midway (for example the storage is full), it stops at once and says "Recording stopped: the video could not be saved"; nothing partial is kept.
 5. **Share** shows this vault's code as a QR code (also as a `.pvid` file or as text).
    - *Add a contact*: scan the other vault's QR code, paste its text, or open its `.pvid` file. Both of you then read out the safety code; add the contact only if every group matches. Do the same on the other vault with your code.
    - *Send*: long-press an item > **Send to contact** > pick the contact. The app writes a `.pvshare` file and opens the system share sheet for it (AirDrop, Files, a messenger, mail...). The app itself sends nothing over the network.
-   - *Receive*: **Share** > **Open a .pvshare package** > pick the file. The app tells you which contact it came from.
+   - *Receive*: **Share** > **Open a .pvshare package** > pick the file. The app tells you which contact it came from. Keep the Share screen open until it is done: closing it (the app asks first) or locking stops the receive and nothing is added.
 
 ## Permissions (and why)
 | Permission | When asked | Why |
@@ -52,7 +52,7 @@ Tests: `Tests/VaultCryptoTests.swift` covers the chunk format; `Tests/PVShareTes
 | Face ID | first unlock | unlock the vault key |
 | Photos (read/write) | only if you choose "Remove originals" after an import | delete the originals you just imported |
 | Camera (`NSCameraUsageDescription`) | first use of **Camera** or **Scan their QR code** | take photos / videos into the vault; read another vault's QR code |
-| Microphone (`NSMicrophoneUsageDescription`) | first use of **Camera** | sound for videos recorded in the vault. If refused, videos are recorded without sound. |
+| Microphone (`NSMicrophoneUsageDescription`) | first **Record** in **Camera** (not for photos) | sound for videos recorded in the vault. The microphone is only connected from that first recording on. If refused, videos are recorded without sound and the REC label says "no sound". |
 
 There is still no network code in the app: `.pvshare` files travel by whatever channel you choose in the share sheet.
 
@@ -71,8 +71,9 @@ There is still no network code in the app: `.pvshare` files travel by whatever c
 - **Sharing reveals that you shared.** A `.pvshare` file's size is about the item's size, the file and the channel you send it through are visible to that channel, and the package header contains your vault's public signing key (so two packages from you can be linked).
 - **Outgoing package file.** The `.pvshare` ciphertext is written to this app's tmp folder (complete file protection) so the share sheet can read it; it is removed when the sheet finishes and whenever the vault locks. If you leave the app while the share sheet is open, the vault locks and the send is abandoned. Opening a `.pvshare` / `.pvid` file makes the system copy it into the same tmp folder; that copy (ciphertext / public keys) is removed after use.
 - **Opening a package from another app is not wired up.** The `.pvshare` / `.pvid` file types are not registered with iOS, so tapping such a file in Files or a messenger does not open Private Vault. Save it to Files, then use **Share > Open a .pvshare package**.
-- **Recording that is interrupted.** When the vault locks during a recording (you leave the app, a call comes in), the recording is finished and stored: for that, the recorder keeps its own copy of the data key for the moment it takes to write the last segments (normally well under a second) inside an iOS background task. If iOS ends that task first, the unfinished video is deleted and the key copy dropped. A wipe during that moment discards the video.
+- **Recording that is interrupted.** When the vault locks during a recording (you leave the app, a call comes in), the recording is finished and stored: for that, the recorder keeps its own copy of the data key for the moment it takes to write the last segments (normally well under a second) inside an iOS background task. If iOS ends that task first, or grants no background time at all, the unfinished video is deleted and the key copy dropped. A wipe during that moment discards the video.
 - **Camera video format.** Videos recorded in the app are fragmented MP4 (H.264 + AAC), because that is how AVFoundation hands encoded video to an app in memory instead of writing a file. See "Not verified yet": scrubbing in such a video may not work.
+- **Camera photo size.** The camera runs in a video format (so you can switch between photo and video instantly) and photos are taken at the largest still size that format allows. On many iPhones that is the full sensor; on some it is lower than the system Camera app's photos.
 - **Camera frames in memory.** While the camera is open, unencrypted frames are in RAM (as with any camera app), and iOS shows its green / orange indicators.
 - **Temporary import copy.** The system photo picker itself writes a temporary plaintext copy into this app's private tmp folder before the app can read it. The app deletes it right after encrypting, but deleted flash storage is not securely overwritten. The app raises that copy to complete file protection as soon as it gets it. If the app is killed mid-import the copy stays behind until the app is next opened or locked, when it empties its tmp folder.
 - **Live Photos** are imported as the still image only; removing the original also removes its motion part.
@@ -88,7 +89,7 @@ There is still no network code in the app: `.pvshare` files travel by whatever c
 - **Sharing crypto (`PVShare.swift`)**: written against the spec, the JavaScript reference and the test vectors, but `Tests/PVShareTests.swift` has never been run. Run it before trusting interoperability with the Android and PC apps.
 - **Camera video with no plaintext file (`SegmentRecorder.swift`)**: uses `AVAssetWriter(contentType:)` with `outputFileTypeProfile = .mpeg4AppleHLS` and the segment delegate. Unverified: that the settings are accepted, that every segment is delivered before `finishWriting` completes, and above all that the stored file (initialization segment followed by the media segments) **plays through `EncryptedAssetLoader`**, shows a duration, and can be scrubbed. Also unverified: that `AVAssetWriter` in this mode uses no scratch file of its own (Apple documents the segments as delivered in memory; this could not be observed here). If it does not play, do NOT "fix" it by recording to a temporary file; that would put plaintext video on disk.
 - Thumbnails of received videos are made through the same resource loader (`AVAssetImageGenerator`); if that fails the tile is plain grey but the video is stored.
-- Camera screen: orientation handling, front camera, behaviour when access is refused, stopping a recording on lock, the background task.
+- Camera screen: orientation handling, front camera, behaviour when access is refused, stopping a recording on lock, the background task; adding the microphone to the running session on the first Record tap; that `maxPhotoDimensions` gives full-size stills with the `.high` preset and is accepted after flipping cameras; that disabling the idle timer keeps a long recording going; the mid-recording failure message (e.g. by filling the storage).
 - QR: that the generated code (about 190 to 260 characters) scans reliably from another phone or a PC screen; the scanner.
 - Share sheet and file picker: whether they make the app inactive, cleanup of the outgoing file, opening files from iCloud Drive.
 - Swift concurrency diagnostics (code targets Swift 5 language mode; UIKit calls are hopped to the main queue).
