@@ -3,10 +3,12 @@ const { app, BrowserWindow, Menu, ipcMain, powerMonitor, protocol, safeStorage, 
 const electron = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
-const { Vault, IMAGE_EXTS, VIDEO_EXTS } = require('./vault');
+const { Vault, IMAGE_EXTS, VIDEO_EXTS, importFailReason } = require('./vault');
+const { backupLocalState, restoreLocalState } = require('./osstate');
 const { VaultError, UUID_RE, CHUNK } = require('./vaultcrypto');
 
 const SCHEME = 'vault';
+const DEAD_PROXY = 'http://127.0.0.1:1';
 const ORIGIN = `${SCHEME}://app`;
 const INDEX_URL = `${ORIGIN}/ui/index.html`;
 const UI_DIR = path.join(__dirname, '..', 'renderer');
@@ -17,30 +19,51 @@ const UI_FILES = {
 };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-const TEST = !app.isPackaged; // test hooks and the data-dir override exist only in unpackaged runs
+// Development/test mode exists only when started as "electron <path>" (process.defaultApp). The shipped exe
+// can never be started that way (onlyLoadAppFromAsar fuse), and renaming it to electron.exe does not set
+// defaultApp either, so app.isPackaged (which only looks at the executable name) is not what decides this.
+const DEV = process.defaultApp === true && !app.isPackaged;
+const TEST = DEV; // test hooks and the data-dir override
 
 // ---------- process-level hardening (before ready) ----------
 
-// A packaged build refuses to start with switches that open a debugging or code-injection door.
-if (app.isPackaged) {
-  const banned = ['remote-debugging-port', 'remote-debugging-pipe', 'remote-debugging-address', 'inspect', 'inspect-brk',
-    'inspect-port', 'load-extension', 'disable-web-security', 'js-flags', 'no-sandbox', 'renderer-cmd-prefix',
-    'utility-cmd-prefix', 'gpu-launcher', 'enable-logging', 'log-net-log', 'user-data-dir', 'disk-cache-dir'];
-  if (banned.some(s => app.commandLine.hasSwitch(s))) app.exit(1);
+// Outside development mode the app refuses to start with switches that open a debugging or code-injection door.
+if (!DEV) {
+  const banned = ['remote-debugging-port', 'remote-debugging-pipe', 'remote-debugging-address', 'remote-allow-origins',
+    'inspect', 'inspect-brk', 'inspect-port', 'inspect-wait', 'load-extension', 'disable-web-security', 'js-flags', 'no-sandbox',
+    'renderer-cmd-prefix', 'utility-cmd-prefix', 'gpu-launcher', 'enable-logging', 'log-net-log', 'user-data-dir', 'disk-cache-dir',
+    'proxy-server', 'proxy-pac-url', 'host-resolver-rules', 'host-rules', 'force-webrtc-ip-handling-policy'];
+  const hit = banned.find(sw => app.commandLine.hasSwitch(sw));
+  if (hit) {
+    try { process.stderr.write(`Private Vault: refusing to start with --${hit}\n`); } catch { /* no console */ }
+    app.exit(1);
+  }
 } else if (process.env.PRIVATE_VAULT_USER_DATA) {
   app.setPath('userData', path.resolve(process.env.PRIVATE_VAULT_USER_DATA));
 }
 
-if (!app.requestSingleInstanceLock()) app.exit(0);
+const VAULT_ROOT = path.join(app.getPath('userData'), 'vault');
 
-// Full OS sandbox for every renderer. (--no-sandbox is refused in packaged builds; it is only honoured in
-// unpackaged runs, e.g. the test suite running as root on Linux. The window keeps sandbox: true either way.)
+if (!app.requestSingleInstanceLock()) {
+  app.exit(0);
+} else {
+  // Windows: put back Chromium's "Local State" (holds the DPAPI-wrapped key behind safeStorage) if it was
+  // deleted or reset since the last successful unlock. Must happen before Electron loads that file.
+  restoreLocalState(app.getPath('userData'), VAULT_ROOT);
+}
+
+// Full OS sandbox for every renderer. (--no-sandbox is refused outside development mode; it is only honoured
+// there, e.g. the test suite running as root on Linux. The window keeps sandbox: true either way.)
 if (!app.commandLine.hasSwitch('no-sandbox')) app.enableSandbox();
 for (const [k, v] of [
   ['disable-http-cache'], ['disable-gpu-shader-disk-cache'], ['disable-background-networking'],
   ['disable-component-update'], ['disable-domain-reliability'], ['disable-breakpad'], ['no-pings'],
   ['disable-sync'], ['disable-client-side-phishing-detection'], ['disable-default-apps'],
   ['host-resolver-rules', 'MAP * ~NOTFOUND'],           // no DNS: nothing can be resolved even if a request slipped through
+  // WebRTC is not covered by webRequest/CSP: without this, ICE would send STUN/DTLS over UDP to any IP literal.
+  ['force-webrtc-ip-handling-policy', 'disable_non_proxied_udp'],
+  // ...and whatever insists on a proxy (WebRTC TCP/TURN fallback, anything else) gets one that does not exist.
+  ['proxy-server', DEAD_PROXY], ['proxy-bypass-list', '<-loopback>'],
   ['disable-features', 'MediaRouter,Translate,AutofillServerCommunication,OptimizationHints,InterestFeedContentSuggestions,CalculateNativeWinOcclusion'],
 ]) app.commandLine.appendSwitch(k, v);
 
@@ -54,6 +77,8 @@ let win = null;
 let vault = null;
 let ses = null;
 let dialogOpen = false;
+let dialogGen = -1;      // vault.gen when the import picker was opened
+let confirming = false;  // native wipe confirmation is showing
 let importing = false;
 let idleMs = 3 * 60 * 1000;
 let idleTimer = null;
@@ -82,17 +107,34 @@ function resetIdle() {
   if (vault && vault.unlocked) idleTimer = setTimeout(() => lockVault('idle'), idleMs);
 }
 
+function saveOsState() {
+  try { if (vault && vault.unlocked && vault.osLayerActive()) backupLocalState(app.getPath('userData'), VAULT_ROOT); } catch { /* best effort */ }
+}
+
 function lockVault() {
   clearTimeout(idleTimer);
   idleTimer = null;
-  if (!vault || !vault.unlocked) return;
-  vault.lock(); // zeroes the key; every reader / import in flight fails on its next chunk
+  if (!vault) return;
+  const wasUnlocked = vault.unlocked;
+  const pending = vault.busyKdf;      // an unlock/create is deriving the key right now
+  if (wasUnlocked) saveOsState();
+  vault.lock(); // always: zeroes the key and bumps gen, so readers, imports AND an unlock in flight are dropped
+  if (!wasUnlocked && !pending) return;
   stats.locks++;
   for (const r of readers) r.close();
   readers.clear();
   if (ses) ses.clearCache().catch(() => {});
   // Reloading the page drops every decoded image, video buffer and piece of UI state in the renderer.
   if (win && !win.isDestroyed()) win.webContents.reload();
+}
+
+/** After a successful unlock/create: stay unlocked only if the window is actually in front of the user. */
+function settleUnlocked() {
+  if (!win || win.isDestroyed() || win.isMinimized() || !win.isVisible()) { lockVault(); return false; }
+  resetIdle();
+  saveOsState();
+  setTimeout(saveOsState, 20000).unref(); // Chromium may not have written Local State yet on a first run
+  return true;
 }
 
 // ---------- vault:// protocol (UI + decrypt-on-the-fly media with Range support) ----------
@@ -206,11 +248,13 @@ function hardenSession(s, allowApp) {
   s.setDisplayMediaRequestHandler((_req, cb) => cb(null));
   s.on('will-download', (e, item) => { e.preventDefault(); try { item.cancel(); } catch { /* already gone */ } });
   s.setSpellCheckerEnabled(false);
+  s.setProxy({ mode: 'fixed_servers', proxyRules: DEAD_PROXY, proxyBypassRules: '<-loopback>' }).catch(() => {});
   try { s.setSpellCheckerDictionaryDownloadURL('https://invalid.invalid/'); } catch { /* not on macOS */ }
 }
 
 app.on('web-contents-created', (_e, wc) => {
   wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+  wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   wc.on('will-navigate', e => e.preventDefault());
   wc.on('will-frame-navigate', e => e.preventDefault());
   wc.on('will-redirect', e => e.preventDefault());
@@ -240,7 +284,9 @@ function createWindow() {
   });
   win.removeMenu();
   win.setContentProtection(true); // Windows: WDA_EXCLUDEFROMCAPTURE; macOS: NSWindowSharingNone; Linux: no effect
-  const leave = () => { if (!dialogOpen) lockVault(); };
+  // The native import picker can make the window report minimize/hide; that alone must not lock. Once the
+  // vault has been locked for another reason while the picker is up (gen moved on), the exemption is over.
+  const leave = () => { if (!(dialogOpen && vault && vault.gen === dialogGen)) lockVault(); };
   win.on('minimize', leave);
   win.on('hide', leave);
   win.on('closed', () => { lockVault(); win = null; });
@@ -274,13 +320,13 @@ function registerIpc() {
   handle('pv:create', async (...a) => {
     if (a.length !== 1 || !isPassword(a[0])) throw new VaultError('BAD_ARGS', 'bad arguments');
     await vault.create(a[0]);
-    resetIdle();
+    if (!settleUnlocked()) throw new VaultError('LOCKED', 'vault was locked');
     return { ok: true };
   });
   handle('pv:unlock', async (...a) => {
     if (a.length !== 1 || !isPassword(a[0])) throw new VaultError('BAD_ARGS', 'bad arguments');
     const r = await vault.unlock(a[0]);
-    resetIdle();
+    if (r.ok && !settleUnlocked()) return { ok: false, code: 'LOCKED', waitMs: 0 };
     return r;
   });
   handle('pv:lock', (...a) => { noArgs(a); lockVault(); return { ok: true }; });
@@ -300,11 +346,30 @@ function registerIpc() {
   });
   handle('pv:wipe', async (...a) => {
     noArgs(a);
-    for (const r of readers) r.close();
-    readers.clear();
+    if (confirming) throw new VaultError('BUSY', 'already asking');
+    // The confirmation is a native dialog owned by the main process: script in the page cannot answer it.
+    confirming = true;
+    let answer;
+    try {
+      answer = await electron.dialog.showMessageBox(win, {
+        type: 'warning', title: 'Wipe vault', message: 'Wipe the vault?',
+        detail: 'Every photo and video in it is destroyed permanently. This cannot be undone.',
+        buttons: ['Cancel', 'Wipe everything'], defaultId: 0, cancelId: 0, noLink: true,
+      });
+    } finally {
+      confirming = false;
+    }
+    if (!answer || answer.response !== 1) throw new VaultError('CANCELLED', 'wipe cancelled');
     clearTimeout(idleTimer);
-    await vault.wipe();
-    if (ses) ses.clearCache().catch(() => {});
+    vault.lock(); // stops readers and a running import at their next chunk
+    await Promise.all([...readers].map(r => r.close()));
+    readers.clear();
+    for (let i = 0; importing && i < 100; i++) await new Promise(r => setTimeout(r, 50));
+    try {
+      await vault.wipe();
+    } finally {
+      if (ses) await ses.clearCache().catch(() => {});
+    }
     return { ok: true };
   });
   handle('pv:import', async (...a) => {
@@ -313,8 +378,11 @@ function registerIpc() {
     vault.requireKey();
     if (importing || dialogOpen) throw new VaultError('BUSY', 'an import is already running');
     let picked;
-    dialogOpen = true; // the vault does not auto-lock on minimize/hide/idle while the native picker is open
-    clearTimeout(idleTimer);
+    // While the native picker is open, minimize/hide events do not lock (the picker can cause them). The idle
+    // timer keeps running: an abandoned picker ends with a locked vault behind it, and its result is discarded.
+    dialogOpen = true;
+    dialogGen = vault.gen;
+    resetIdle();
     try {
       picked = await electron.dialog.showOpenDialog(win, {
         title: 'Add photos and videos to the vault',
@@ -327,8 +395,10 @@ function registerIpc() {
       });
     } finally {
       dialogOpen = false;
-      resetIdle();
     }
+    // Locked (even if unlocked again since) while the picker was open: this request is dead.
+    if (vault.gen !== dialogGen || !vault.unlocked) throw new VaultError('LOCKED', 'vault was locked');
+    resetIdle();
     const out = { ok: true, imported: 0, removed: 0, failed: [], removeFailed: [] };
     if (!picked || picked.canceled || !Array.isArray(picked.filePaths)) return out;
     const files = picked.filePaths.filter(p => typeof p === 'string').slice(0, 5000);
@@ -337,12 +407,14 @@ function registerIpc() {
       let last = 0;
       for (let i = 0; i < files.length; i++) {
         const name = path.basename(files[i]).slice(0, 255);
-        const progress = (done, total) => {
+        // Called per chunk in every phase (encrypt, verify, remove original): a long import counts as activity
+        // in all of them, so the idle lock cannot cut it off half-way.
+        const progress = (done, total, phase) => {
           const now = Date.now();
           if (now - last < 150) return;
           last = now;
-          resetIdle(); // a long import counts as activity
-          if (win && !win.isDestroyed()) win.webContents.send('pv:import-progress', { index: i, count: files.length, done, total });
+          resetIdle();
+          if (win && !win.isDestroyed()) win.webContents.send('pv:import-progress', { index: i, count: files.length, done, total, phase });
         };
         try {
           const r = await vault.importFile(files[i], removeOriginals, progress);
@@ -351,7 +423,12 @@ function registerIpc() {
           else if (r.removed === false) out.removeFailed.push(name);
         } catch (err) {
           if (err instanceof VaultError && err.code === 'LOCKED') throw err;
-          out.failed.push({ name, reason: err instanceof VaultError ? err.message : 'could not be read' });
+          out.failed.push({ name, reason: importFailReason(err) });
+          if (err && (err.code === 'ENOSPC' || err.code === 'EDQUOT')) { // the rest would fail the same way
+            const rest = files.length - i - 1;
+            if (rest > 0) out.failed.push({ name: `${rest} more`, reason: 'skipped, not enough disk space' });
+            break;
+          }
         }
       }
     } finally {
@@ -372,7 +449,7 @@ app.on('before-quit', () => { if (vault) vault.lock(); });
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
-  vault = new Vault(path.join(app.getPath('userData'), 'vault'), osLayer);
+  vault = new Vault(VAULT_ROOT, osLayer);
   vault.init();
 
   hardenSession(session.defaultSession, false);          // nothing uses it; block it completely
@@ -386,6 +463,8 @@ app.whenReady().then(() => {
   if (TEST) {
     globalThis.__pvTest = {
       stats,
+      dev: DEV,
+      busyKdf: () => vault.busyKdf,
       setIdleMs: ms => { idleMs = ms; resetIdle(); },
       keyRef: () => vault.key,
       state: () => ({ unlocked: vault.unlocked, keyIsNull: vault.key === null, readers: readers.size, dialogOpen }),

@@ -17,6 +17,13 @@
 		EB900FD2D756C09ACB21D2F3 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EBAE144A6FA280A8A4E867 /* Vault.swift */; };
 		1CEF44E3800D9D146D480DE3 /* VaultCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF873E8007D5BC3E33FB79D /* VaultCrypto.swift */; };
 		93F8A9A668BA89E5C6A07FCA /* ViewerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F86B2C7E7AC8B2628BD2F80 /* ViewerViewController.swift */; };
+		CF81DABB3FBBDE8FF91FB53A /* CameraViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CD00EC937BC37265CA5E356 /* CameraViewController.swift */; };
+		E76F5322B306BA4C5D1AFE7D /* OutgoingFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ECA59D7D854B5F3596D740F /* OutgoingFile.swift */; };
+		1F181BB2E17DB52EB07F134F /* PVShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1AA7C13531DA3282D989B96 /* PVShare.swift */; };
+		979008C90D6750DD690BCD06 /* QRScannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466FF5B2E6DC55117BFA3CE3 /* QRScannerViewController.swift */; };
+		F030C138331431845D66C32D /* SegmentRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E22E4F21C04B56E1F202C2C /* SegmentRecorder.swift */; };
+		DECB21388110B9E3AFA22F24 /* ShareStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F1F0CDA038B2FD9AC5FF4C9 /* ShareStore.swift */; };
+		2EB0FADD638EE7BAAC61F4AB /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704D21660F8ADEBF8900986D /* ShareViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +38,14 @@
 		EDF873E8007D5BC3E33FB79D /* VaultCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCrypto.swift; sourceTree = "<group>"; };
 		6F86B2C7E7AC8B2628BD2F80 /* ViewerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerViewController.swift; sourceTree = "<group>"; };
 		B0C600A8921F015A0456F144 /* VaultCryptoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCryptoTests.swift; sourceTree = "<group>"; };
+		9CD00EC937BC37265CA5E356 /* CameraViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraViewController.swift; sourceTree = "<group>"; };
+		0ECA59D7D854B5F3596D740F /* OutgoingFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutgoingFile.swift; sourceTree = "<group>"; };
+		A1AA7C13531DA3282D989B96 /* PVShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PVShare.swift; sourceTree = "<group>"; };
+		466FF5B2E6DC55117BFA3CE3 /* QRScannerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerViewController.swift; sourceTree = "<group>"; };
+		3E22E4F21C04B56E1F202C2C /* SegmentRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentRecorder.swift; sourceTree = "<group>"; };
+		4F1F0CDA038B2FD9AC5FF4C9 /* ShareStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareStore.swift; sourceTree = "<group>"; };
+		704D21660F8ADEBF8900986D /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		778F926BD8B69E85B2B94714 /* PVShareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PVShareTests.swift; sourceTree = "<group>"; };
 		5EE4E9074D8141CC4036F98C /* PrivateVault.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrivateVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -67,6 +82,13 @@
 				D2EBAE144A6FA280A8A4E867 /* Vault.swift */,
 				EDF873E8007D5BC3E33FB79D /* VaultCrypto.swift */,
 				6F86B2C7E7AC8B2628BD2F80 /* ViewerViewController.swift */,
+				9CD00EC937BC37265CA5E356 /* CameraViewController.swift */,
+				0ECA59D7D854B5F3596D740F /* OutgoingFile.swift */,
+				A1AA7C13531DA3282D989B96 /* PVShare.swift */,
+				466FF5B2E6DC55117BFA3CE3 /* QRScannerViewController.swift */,
+				3E22E4F21C04B56E1F202C2C /* SegmentRecorder.swift */,
+				4F1F0CDA038B2FD9AC5FF4C9 /* ShareStore.swift */,
+				704D21660F8ADEBF8900986D /* ShareViewController.swift */,
 			);
 			path = PrivateVault;
 			sourceTree = "<group>";
@@ -75,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				B0C600A8921F015A0456F144 /* VaultCryptoTests.swift */,
+				778F926BD8B69E85B2B94714 /* PVShareTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -165,6 +188,13 @@
 				EB900FD2D756C09ACB21D2F3 /* Vault.swift in Sources */,
 				1CEF44E3800D9D146D480DE3 /* VaultCrypto.swift in Sources */,
 				93F8A9A668BA89E5C6A07FCA /* ViewerViewController.swift in Sources */,
+				CF81DABB3FBBDE8FF91FB53A /* CameraViewController.swift in Sources */,
+				E76F5322B306BA4C5D1AFE7D /* OutgoingFile.swift in Sources */,
+				1F181BB2E17DB52EB07F134F /* PVShare.swift in Sources */,
+				979008C90D6750DD690BCD06 /* QRScannerViewController.swift in Sources */,
+				F030C138331431845D66C32D /* SegmentRecorder.swift in Sources */,
+				DECB21388110B9E3AFA22F24 /* ShareStore.swift in Sources */,
+				2EB0FADD638EE7BAAC61F4AB /* ShareViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -218,7 +248,9 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Private Vault";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Private Vault uses the camera to take photos and videos straight into the encrypted vault, and to scan another vault's code.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Private Vault uses Face ID to unlock your encrypted photos and videos.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Private Vault uses the microphone only to record sound for videos you take inside the vault.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Private Vault needs Photos access only to remove the originals you just imported, when you ask it to.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -243,7 +275,9 @@
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Private Vault";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Private Vault uses the camera to take photos and videos straight into the encrypted vault, and to scan another vault's code.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Private Vault uses Face ID to unlock your encrypted photos and videos.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Private Vault uses the microphone only to record sound for videos you take inside the vault.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Private Vault needs Photos access only to remove the originals you just imported, when you ask it to.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

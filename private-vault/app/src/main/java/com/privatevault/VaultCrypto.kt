@@ -12,6 +12,7 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.nio.file.StandardOpenOption
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
@@ -48,7 +49,9 @@ object VaultCrypto {
     const val KEY = 32
     const val SALT = 16
     const val PBKDF2_ITERS = 600_000
-    /** Largest item that is ever decrypted whole into RAM (images, thumbnails, metadata). */
+    /** Largest image that is accepted into the vault (import, receive): images are decrypted whole into RAM to view them. */
+    const val MAX_IMAGE = 64L shl 20
+    /** Largest file that is ever decrypted whole into RAM. Kept above [MAX_IMAGE] so anything already stored stays readable. */
     const val MAX_IN_MEMORY = 256L shl 20
     private val KMAGIC = "PVK2".toByteArray()
     private const val KHDR = 4 + 1 + SALT + IV
@@ -84,9 +87,12 @@ object VaultCrypto {
         gen.init(spec(false)); return gen.generateKey()
     }
 
-    fun deleteWrapKey() {
-        runCatching { keyStore().deleteEntry(ALIAS) }
-    }
+    /** True when the hardware key is verifiably gone afterwards. */
+    fun deleteWrapKey(): Boolean = runCatching {
+        val ks = keyStore()
+        if (ks.containsAlias(ALIAS)) ks.deleteEntry(ALIAS)
+        !ks.containsAlias(ALIAS)
+    }.getOrDefault(false)
 
     // ---------- Key file: "PVK2" | flag (0 = no passphrase, 1 = passphrase) | salt | iv | ciphertext ----------
 
@@ -209,10 +215,11 @@ object VaultCrypto {
     /**
      * Streams [input] into [out] encrypted and returns the number of plaintext bytes. Plaintext never
      * touches disk. Fails, leaving no file behind, when [cancelled] turns true or more than [maxBytes] arrive.
+     * With [keepPartial] a failure leaves the unfinished "<out>.tmp" for [recoverPartial].
      */
     fun encryptStream(
         key: ByteArray, id: String, input: InputStream, out: File,
-        maxBytes: Long = Long.MAX_VALUE, cancelled: () -> Boolean = { false }
+        maxBytes: Long = Long.MAX_VALUE, cancelled: () -> Boolean = { false }, keepPartial: Boolean = false
     ): Long {
         val sk = SecretKeySpec(key, "AES")
         val tmp = File(out.path + ".tmp")
@@ -247,11 +254,61 @@ object VaultCrypto {
             }
             if (!tmp.renameTo(out)) throw IOException("rename failed")
         } catch (t: Throwable) {
-            tmp.delete()
+            if (!keepPartial) tmp.delete()
             throw t
         }
         syncDir(out.parentFile)
         return total
+    }
+
+    /**
+     * Finishes an unfinished [encryptStream] file [tmp] (a recording cut off by a full disk, a crash or a
+     * killed process) into [out]: everything after the last complete record that authenticates is dropped
+     * and that record is re-encrypted in place as the final one. Needs no extra space. Returns the
+     * plaintext length kept; 0 = nothing could be kept and [tmp] is deleted.
+     */
+    fun recoverPartial(key: ByteArray, id: String, tmp: File, out: File): Long {
+        val sk = SecretKeySpec(key, "AES")
+        var n = 0L
+        runCatching {
+            RandomAccessFile(tmp, "rw").use { raf ->
+                val m = ByteArray(MAGIC.size); raf.readFully(m)
+                if (!m.contentEquals(MAGIC)) return@use
+                n = (raf.length() - MAGIC.size) / REC
+                val rec = ByteArray(REC)
+                while (n > 0) {
+                    val pos = MAGIC.size + (n - 1) * REC
+                    raf.seek(pos); raf.readFully(rec)
+                    fun open(last: Boolean): ByteArray? = try {
+                        Cipher.getInstance(GCM).run {
+                            init(Cipher.DECRYPT_MODE, sk, GCMParameterSpec(128, rec, 0, IV))
+                            updateAAD(aad(id, n - 1, last))
+                            doFinal(rec, IV, REC - IV)
+                        }
+                    } catch (_: GeneralSecurityException) { null }
+                    // Already final: an earlier recovery was interrupted before the rename.
+                    val done = open(true)
+                    val plain = done ?: open(false)
+                    if (plain != null) {
+                        raf.setLength(pos + REC)
+                        if (done == null) {
+                            val iv = ByteArray(IV).also { rng.nextBytes(it) }
+                            val c = Cipher.getInstance(GCM)
+                            c.init(Cipher.ENCRYPT_MODE, sk, GCMParameterSpec(128, iv))
+                            c.updateAAD(aad(id, n - 1, true))
+                            raf.seek(pos); raf.write(iv); raf.write(c.doFinal(plain))
+                        }
+                        plain.fill(0)
+                        raf.fd.sync()
+                        break
+                    }
+                    n-- // torn by power loss: fall back to the record before it
+                }
+            }
+        }.onFailure { n = 0 }
+        if (n == 0L || !tmp.renameTo(out)) { tmp.delete(); return 0 }
+        syncDir(out.parentFile)
+        return n * CHUNK
     }
 
     fun encryptBytes(key: ByteArray, id: String, data: ByteArray, out: File) =

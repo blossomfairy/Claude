@@ -42,7 +42,9 @@ final class ThumbCell: UICollectionViewCell {
     }
 }
 
-/// Thumbnail grid plus Import / Lock / Wipe. There is deliberately no share, export, copy or drag action.
+/// Thumbnail grid plus Import / Camera / Share / Lock / Wipe. There is deliberately no export, copy or
+/// drag action for media. The one thing that can leave is a sealed .pvshare package for a confirmed
+/// contact (see OutgoingFile), offered by long-pressing an item.
 final class GridViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout,
                                 PHPickerViewControllerDelegate {
     weak var host: RootViewController?
@@ -53,6 +55,8 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
     private var importJob: ImportJob?
     /// Result of an import that ended while the vault was locked; shown after the next unlock.
     private var pendingImport: (imported: Int, total: Int, assetIds: [String], stopped: Bool)?
+    /// The package being sealed for a contact, if any; cancelled on lock.
+    private var sealJob: CancelToken?
 
     private let secure = SecureContainerView(frame: .zero)
     private let emptyLabel = UILabel()
@@ -67,10 +71,12 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
         thumbs.countLimit = 300
 
         let importButton = makeButton("Import", #selector(importTapped))
+        let cameraButton = makeButton("Camera", #selector(cameraTapped))
+        let shareButton = makeButton("Share", #selector(shareTapped))
         let lockButton = makeButton("Lock", #selector(lockTapped))
         let wipeButton = makeButton("Wipe", #selector(wipeTapped))
         wipeButton.setTitleColor(.systemRed, for: .normal)
-        let bar = UIStackView(arrangedSubviews: [importButton, lockButton, wipeButton])
+        let bar = UIStackView(arrangedSubviews: [importButton, cameraButton, shareButton, lockButton, wipeButton])
         bar.axis = .horizontal
         bar.distribution = .fillEqually
         bar.translatesAutoresizingMaskIntoConstraints = false
@@ -101,7 +107,7 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
         secure.contentView.addSubview(cv)
         collectionView = cv
 
-        emptyLabel.text = "Vault is empty.\nTap Import to add photos and videos."
+        emptyLabel.text = "Vault is empty.\nTap Import or Camera to add photos and videos."
         emptyLabel.numberOfLines = 0
         emptyLabel.textAlignment = .center
         emptyLabel.textColor = .secondaryLabel
@@ -139,7 +145,7 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
     private func makeButton(_ title: String, _ action: Selector) -> UIButton {
         let b = UIButton(type: .system)
         b.setTitle(title, for: .normal)
-        b.titleLabel?.font = UIFont.systemFont(ofSize: 17)
+        b.titleLabel?.font = UIFont.systemFont(ofSize: 15)
         b.addTarget(self, action: action, for: .touchUpInside)
         return b
     }
@@ -181,6 +187,13 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
 
     /// Called on lock: forget every decoded image and item, and stop a running import.
     func clear() {
+        if let job = sealJob {
+            job.cancel()
+            sealJob = nil
+            if isViewLoaded && importJob == nil {
+                busyLabel.text = idleBusyText()
+            }
+        }
         if importJob != nil {
             cancelImport(discard: false)
         } else {
@@ -267,13 +280,92 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
         presenter().present(viewer, animated: true, completion: nil)
     }
 
-    // MARK: Delete one item
+    // MARK: One item: send to a contact, delete
 
     @objc private func longPressed(_ recognizer: UILongPressGestureRecognizer) {
         guard recognizer.state == .began else { return }
         let point = recognizer.location(in: collectionView)
         guard let indexPath = collectionView.indexPathForItem(at: point), indexPath.item < items.count else { return }
-        let id = items[indexPath.item].id
+        let item = items[indexPath.item]
+        let alert = UIAlertController(title: nil, message: "This item", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Send to contact...", style: .default, handler: { _ in
+            self.chooseContact(for: item)
+        }))
+        alert.addAction(UIAlertAction(title: "Delete...", style: .destructive, handler: { _ in
+            self.confirmDelete(item.id)
+        }))
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+        presenter().present(alert, animated: true, completion: nil)
+    }
+
+    private func chooseContact(for item: VaultItem) {
+        guard sealJob == nil else {
+            showMessage("A package is still being prepared.")
+            return
+        }
+        // The end of an import empties tmp, which is where the outgoing package is written.
+        guard importJob == nil else {
+            showMessage("An import is still running. Send the item when it has finished.")
+            return
+        }
+        io.async {
+            let contacts = (try? ShareStore.contacts()) ?? []
+            DispatchQueue.main.async {
+                guard Vault.shared.isUnlocked else { return }
+                if contacts.isEmpty {
+                    self.showMessage("No contacts yet. Open Share, add the other vault's code and compare the safety code first.")
+                    return
+                }
+                let alert = UIAlertController(
+                    title: "Send to",
+                    message: "Only that contact's vault can open the package. Once sent it cannot be taken back.",
+                    preferredStyle: .alert)
+                for contact in contacts.sorted(by: { $0.name.lowercased() < $1.name.lowercased() }) {
+                    let title = contact.name.isEmpty ? "Unnamed vault" : contact.name
+                    alert.addAction(UIAlertAction(title: title, style: .default, handler: { _ in
+                        self.send(item, to: contact)
+                    }))
+                }
+                alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+                self.presenter().present(alert, animated: true, completion: nil)
+            }
+        }
+    }
+
+    /// Seals the item into a .pvshare package for one contact, then hands exactly that ciphertext
+    /// file to the system share sheet. `ShareSheet.present` only accepts an `OutgoingFile`.
+    private func send(_ item: VaultItem, to contact: ShareContact) {
+        guard sealJob == nil, importJob == nil, Vault.shared.isUnlocked else { return }
+        let token = CancelToken()
+        sealJob = token
+        busyLabel.text = "Encrypting a package for this contact..."
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = Result { try OutgoingFile.sealedPackage(item: item, for: contact,
+                                                                 shouldContinue: { !token.isCancelled }) }
+            DispatchQueue.main.async {
+                if self.sealJob === token {
+                    self.sealJob = nil
+                    self.busyLabel.text = self.idleBusyText()
+                }
+                switch result {
+                case .success(let file):
+                    // Locked meanwhile: tmp was (or will be) emptied; never show a sheet over the lock screen.
+                    guard !token.isCancelled, Vault.shared.isUnlocked,
+                          FileManager.default.fileExists(atPath: file.url.path) else {
+                        file.remove()
+                        return
+                    }
+                    ShareSheet.present(file, from: self.presenter(), host: self.host, done: {})
+                case .failure(let error):
+                    if !token.isCancelled {
+                        self.showMessage("The package could not be made. " + error.localizedDescription)
+                    }
+                }
+            }
+        }
+    }
+
+    private func confirmDelete(_ id: String) {
         let alert = UIAlertController(title: nil, message: "Permanently delete this item from the vault?",
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
@@ -287,6 +379,30 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
             }
         }))
         presenter().present(alert, animated: true, completion: nil)
+    }
+
+    // MARK: Camera / sharing screens
+
+    @objc private func cameraTapped() {
+        guard Vault.shared.isUnlocked else { return }
+        let camera = CameraViewController()
+        camera.host = host
+        camera.onVaultChanged = { [weak self] in
+            self?.reload()
+        }
+        camera.modalPresentationStyle = .fullScreen
+        presenter().present(camera, animated: true, completion: nil)
+    }
+
+    @objc private func shareTapped() {
+        guard Vault.shared.isUnlocked else { return }
+        let share = ShareViewController()
+        share.host = host
+        share.onVaultChanged = { [weak self] in
+            self?.reload()
+        }
+        share.modalPresentationStyle = .fullScreen
+        presenter().present(share, animated: true, completion: nil)
     }
 
     // MARK: Lock / wipe
@@ -304,6 +420,10 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
     @objc private func importTapped() {
         guard importJob == nil else {
             showMessage("An import is still running.")
+            return
+        }
+        guard sealJob == nil else {
+            showMessage("A package is still being prepared.")
             return
         }
         var config = PHPickerConfiguration(photoLibrary: PHPhotoLibrary.shared())

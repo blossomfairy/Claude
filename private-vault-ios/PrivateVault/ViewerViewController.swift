@@ -14,7 +14,7 @@ final class PlayerView: UIView {
 }
 
 /// Shows one item. Decrypts in memory only; there is no share, export, open-in, copy or AirPlay action.
-final class ViewerViewController: UIViewController, UIScrollViewDelegate {
+final class ViewerViewController: UIViewController, UIScrollViewDelegate, VaultLockable {
     private let item: VaultItem
     private let secure = SecureContainerView(frame: .zero)
     private let messageLabel = UILabel()

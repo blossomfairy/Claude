@@ -1,6 +1,30 @@
 import UIKit
 import CryptoKit
 
+/// A presented screen that must drop everything decrypted (and stop any camera use) the moment the
+/// vault locks, whether or not the dismissal that follows succeeds.
+protocol VaultLockable: AnyObject {
+    func lockDown()
+}
+
+/// Thread-safe "stop now" flag for a background sharing job; cancelled on lock.
+final class CancelToken {
+    private let lock = NSLock()
+    private var cancelled = false
+
+    func cancel() {
+        lock.lock()
+        cancelled = true
+        lock.unlock()
+    }
+
+    var isCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cancelled
+    }
+}
+
 /// Owns the lock screen, the privacy cover, authentication and the auto-lock rules.
 final class RootViewController: UIViewController {
     private let lockView = UIView()
@@ -14,7 +38,8 @@ final class RootViewController: UIViewController {
     /// Unlock automatically on launch and when returning from the background (not after a mere
     /// interruption, so a cancelled Face ID sheet does not immediately pop up again).
     private var autoAuthPending = true
-    /// True while this app is showing the photo picker or a Photos permission / deletion dialog.
+    /// True while this app is showing a system picker (photos, files), the share sheet for an
+    /// outgoing package, or a permission / deletion dialog (Photos, camera, microphone).
     var suppressAutoLock = false
 
     override func viewDidLoad() {
@@ -187,10 +212,11 @@ final class RootViewController: UIViewController {
     /// Drops the data key and every decoded image, closes anything presented, shows the lock screen.
     func lockNow() {
         Vault.shared.lockVault()
-        // Blank every open viewer first, so nothing stays decrypted even if the dismissal is dropped.
+        // Blank every open screen first (viewer, camera, sharing), so nothing stays decrypted and
+        // no camera keeps running even if the dismissal is dropped.
         var shown = presentedViewController
         while let controller = shown {
-            (controller as? ViewerViewController)?.lockDown()
+            (controller as? VaultLockable)?.lockDown()
             shown = controller.presentedViewController
         }
         dismissPresented()

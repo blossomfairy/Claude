@@ -43,7 +43,9 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
-// Zero third-party dependencies: Android framework + Kotlin stdlib only.
+// Android framework + Kotlin stdlib, plus exactly one library: ZXing core (pure Java, offline, no Play
+// Services) to draw and read the QR vault code. It uses no reflection on the QR paths, so the default
+// R8 rules are enough; R8 strips the other barcode formats.
 
 dependencies {
     implementation("com.google.zxing:core:3.5.3")

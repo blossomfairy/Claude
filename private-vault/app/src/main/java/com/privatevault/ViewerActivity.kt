@@ -4,6 +4,8 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.ImageDecoder
+import android.graphics.SurfaceTexture
+import android.media.AudioAttributes
 import android.media.MediaDataSource
 import android.media.MediaPlayer
 import android.os.Bundle
@@ -11,9 +13,13 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.SurfaceHolder
+import android.view.Surface
 import android.view.SurfaceView
+import android.view.TextureView
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.MediaController
@@ -28,7 +34,9 @@ class ViewerActivity : Activity() {
     private var player: MediaPlayer? = null
     private var reader: VaultCrypto.EncryptedReader? = null
     private var controller: MediaController? = null
-    private var surface: SurfaceView? = null
+    private var surface: View? = null
+    private var texSurface: Surface? = null
+    private var rot = 0
     private var surfaceCb: SurfaceHolder.Callback? = null
     private var image: ImageView? = null
     private var videoW = 0
@@ -36,11 +44,14 @@ class ViewerActivity : Activity() {
     private var visible = false
 
     private val idle = Runnable { onIdle() }
+    // The vault locked (also while this screen is stopped): drop what was decrypted and close.
+    private val onLock = Runnable { if (!Vault.isUnlocked) { image?.setImageDrawable(null); finish() } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent.getStringExtra("id")
         if (!Vault.isUnlocked || id == null) { finish(); return }
+        Vault.addLockListener(onLock)
         // The root takes the system-bar and cutout insets as padding; content and video controls live inside it.
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -63,7 +74,11 @@ class ViewerActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (!Vault.isUnlocked) finish() else armIdle()
+        if (!Vault.isUnlocked) return finish()
+        armIdle()
+        // A running import, send or receive is aborted by a lock, and screen-off locks.
+        if (Importer.running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else if (!mp(false) { it.isPlaying }) window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onStop() {
@@ -83,7 +98,7 @@ class ViewerActivity : Activity() {
     }
 
     private fun onIdle() {
-        if (mp(false) { it.isPlaying }) return armIdle()
+        if (mp(false) { it.isPlaying } || Importer.running) return armIdle()
         Vault.lock(); finish()
     }
 
@@ -144,13 +159,24 @@ class ViewerActivity : Activity() {
             return fail("This video is missing or damaged.")
         }
         reader = r
-        val sv = SurfaceView(this).also { surface = it }
-        sv.setSecure(true) // explicit, not only inherited from the FLAG_SECURE window
-        frame.addView(sv, FrameLayout.LayoutParams(
+        // In-app recordings (MPEG-2 TS) cannot carry their rotation, so it is stored with the item and applied
+        // here. A SurfaceView cannot be rotated; those items use a TextureView inside the same secure window.
+        rot = intent.getIntExtra("rot", 0).let { if (it == 90 || it == 180 || it == 270) it else 0 }
+        val sv = if (rot == 0) SurfaceView(this).apply { setSecure(true) } // explicit, not only inherited from the FLAG_SECURE window
+            else null
+        val tv = if (rot != 0) TextureView(this).apply { rotation = rot.toFloat() } else null
+        surface = sv ?: tv
+        frame.addView(surface, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER))
         val mc = MediaController(this).also { controller = it }
         val p = MediaPlayer().also { player = it }
         try {
+            // Other apps (screen recorders, MediaProjection holders) must not capture the soundtrack.
+            p.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+                .setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE)
+                .build())
             p.setDataSource(object : MediaDataSource() {
                 override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int) =
                     r.readAt(position, buffer, offset, size)
@@ -166,7 +192,26 @@ class ViewerActivity : Activity() {
             // Reads the field: after onDestroy it is null, so a released player is never touched.
             override fun surfaceDestroyed(h: SurfaceHolder) { mp(Unit) { it.setDisplay(null) } }
         }.also { surfaceCb = it }
-        sv.holder.addCallback(cb)
+        sv?.holder?.addCallback(cb)
+        tv?.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
+                val s = Surface(st).also { texSurface = it }
+                mp(Unit) { it.setSurface(s) }
+            }
+            override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) {}
+            override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
+                mp(Unit) { it.setSurface(null) }
+                texSurface?.release(); texSurface = null
+                return true
+            }
+            override fun onSurfaceTextureUpdated(st: SurfaceTexture) {}
+        }
+        // The display timeout must not cut a video short: screen-off locks the vault and closes this screen.
+        fun keepOn(on: Boolean) {
+            if (on || Importer.running) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        p.setOnCompletionListener { keepOn(false) }
         // Refit after rotation, split-screen resize or inset changes: the new size is only known after layout.
         frame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> frame.post { fit(frame) } }
         p.setOnPreparedListener {
@@ -174,8 +219,8 @@ class ViewerActivity : Activity() {
             videoW = it.videoWidth; videoH = it.videoHeight
             fit(frame)
             mc.setMediaPlayer(object : MediaController.MediaPlayerControl {
-                override fun start() = mp(Unit) { m -> m.start() }
-                override fun pause() = mp(Unit) { m -> m.pause() }
+                override fun start() { mp(Unit) { m -> m.start() }; keepOn(true) }
+                override fun pause() { mp(Unit) { m -> m.pause() }; keepOn(false) }
                 override fun getDuration() = mp(0) { m -> m.duration }
                 override fun getCurrentPosition() = mp(0) { m -> m.currentPosition }
                 override fun seekTo(pos: Int) = mp(Unit) { m -> m.seekTo(pos) }
@@ -187,7 +232,7 @@ class ViewerActivity : Activity() {
                 override fun getAudioSessionId() = mp(0) { m -> m.audioSessionId }
             })
             mc.setAnchorView(frame)
-            if (visible) { mp(Unit) { m -> m.start() }; mc.show() }
+            if (visible) { mp(Unit) { m -> m.start() }; keepOn(true); mc.show() }
         }
         p.setOnErrorListener { _, _, _ -> fail("This video cannot be played on this device."); true }
         frame.setOnClickListener { if (mc.isShowing) mc.hide() else if (visible) mc.show() }
@@ -198,7 +243,9 @@ class ViewerActivity : Activity() {
         val sv = surface ?: return
         val w = frame.width; val h = frame.height
         if (videoW <= 0 || videoH <= 0 || w <= 0 || h <= 0) return
-        val scale = minOf(w.toFloat() / videoW, h.toFloat() / videoH)
+        // Turned by 90 or 270 degrees, the picture occupies height x width on screen.
+        val side = rot == 90 || rot == 270
+        val scale = if (side) minOf(w.toFloat() / videoH, h.toFloat() / videoW) else minOf(w.toFloat() / videoW, h.toFloat() / videoH)
         val nw = (videoW * scale).toInt(); val nh = (videoH * scale).toInt()
         val lp = sv.layoutParams
         if (lp.width != nw || lp.height != nh) sv.layoutParams = FrameLayout.LayoutParams(nw, nh, Gravity.CENTER)
@@ -208,10 +255,12 @@ class ViewerActivity : Activity() {
         super.onDestroy()
         ui.removeCallbacksAndMessages(null)
         controller?.hide(); controller = null
-        surfaceCb?.let { surface?.holder?.removeCallback(it) }
+        Vault.removeLockListener(onLock)
+        surfaceCb?.let { (surface as? SurfaceView)?.holder?.removeCallback(it) }
         val p = player
         player = null // from here every wrapper and callback sees "no player"
         p?.release()
+        texSurface?.release(); texSurface = null
         reader?.close(); reader = null
         image?.setImageDrawable(null)
         io.shutdownNow()

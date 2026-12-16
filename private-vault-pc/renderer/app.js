@@ -63,7 +63,11 @@
     const r = await pv.create(a);
     busy = false; $('setup-go').disabled = false;
     $('setup-pw').value = ''; $('setup-pw2').value = '';
-    if (!r.ok) { err.textContent = r.message || 'Could not create the vault.'; return; }
+    if (!r.ok) {
+      if (r.code === 'LOCKED') { await start(); return; } // created, but a lock request arrived meanwhile
+      err.textContent = r.message || 'Could not create the vault.';
+      return;
+    }
     err.textContent = '';
     await openVault();
   });
@@ -81,6 +85,7 @@
     if (r.ok) { err.textContent = ''; await openVault(); return; }
     if (r.code === 'WRONG_PASSWORD') err.textContent = 'Wrong password. ' + fmtWait(r.waitMs);
     else if (r.code === 'WAIT') err.textContent = 'Too many wrong attempts. ' + fmtWait(r.waitMs);
+    else if (r.code === 'LOCKED') err.textContent = 'The vault was locked again. Enter your password.';
     else err.textContent = r.message || 'Could not unlock.';
     $('unlock-pw').focus();
   });
@@ -88,9 +93,15 @@
   async function wipe() {
     const ok = await confirmBox('Wipe the vault? Every photo and video in it is destroyed permanently. This cannot be undone. Type WIPE to confirm.', 'Wipe everything', 'WIPE');
     if (!ok) return;
-    await pv.wipe();
+    const r = await pv.wipe(); // the main process asks once more in a native dialog the page cannot click
+    if (!r.ok && (r.code === 'CANCELLED' || r.code === 'BUSY')) return;
     clearUi();
     await start();
+    if (!r.ok) {
+      document.body.dataset.wipe = 'incomplete';
+      await confirmBox(r.code === 'WIPE_INCOMPLETE' ? r.message
+        : 'The wipe did not finish: some files could not be deleted. Restart the app and wipe again.', 'OK');
+    }
   }
   $('unlock-wipe').addEventListener('click', wipe);
   $('btn-wipe').addEventListener('click', wipe);
@@ -219,7 +230,8 @@
   $('chk-remove').addEventListener('change', () => { $('remove-note').hidden = !$('chk-remove').checked; });
   pv.onImportProgress(p => {
     const pct = p.total ? Math.floor((p.done / p.total) * 100) : 0;
-    setStatus(`Encrypting ${p.index + 1} of ${p.count} (${pct}%)…`);
+    const verb = p.phase === 'verify' ? 'Verifying' : p.phase === 'remove' ? 'Removing original' : 'Encrypting';
+    setStatus(`${verb} ${p.index + 1} of ${p.count} (${pct}%)…`);
   });
 
   $('btn-import').addEventListener('click', async () => {

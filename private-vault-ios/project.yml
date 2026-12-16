@@ -28,6 +28,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Private Vault
+        INFOPLIST_KEY_NSCameraUsageDescription: Private Vault uses the camera to take photos and videos straight into the encrypted vault, and to scan another vault's code.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Private Vault uses the microphone only to record sound for videos you take inside the vault.
         INFOPLIST_KEY_NSFaceIDUsageDescription: Private Vault uses Face ID to unlock your encrypted photos and videos.
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Private Vault needs Photos access only to remove the originals you just imported, when you ask it to.
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

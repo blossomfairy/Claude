@@ -5,7 +5,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const dgram = require('node:dgram');
 const http = require('node:http');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -125,6 +127,11 @@ async function unlock(pw = PASSWORD) {
   await page.fill('#unlock-pw', pw);
   await page.click('#unlock-go');
 }
+/** The wipe confirmation is a native dialog in the main process; tests answer it here (0 = Cancel, 1 = Wipe). */
+async function stubWipeConfirm(response) {
+  await main(({ dialog }, r) => { globalThis.__wipeAsked = 0; dialog.showMessageBox = async () => { globalThis.__wipeAsked++; return { response: r }; }; }, response);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function stubDialog(paths) {
   await main(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: p }); }, paths);
 }
@@ -162,6 +169,7 @@ test.after(async () => {
 test('uses the temp data dir and starts on the setup screen', async () => {
   assert.equal(await main(({ app }) => app.getPath('userData')), userData);
   assert.equal(await main(({ app }) => app.isPackaged), false);
+  assert.equal(await main(() => globalThis.__pvTest.dev), true);
   await screen('setup');
   assert.match(await page.textContent('#setup-rule'), /At least 10 characters/);
 });
@@ -255,6 +263,48 @@ test('network is blocked for the page and for the main process', async () => {
   assert.equal(serverHits, 0, 'no request may reach the local test server');
 });
 
+test('SEC-1: WebRTC cannot send UDP (STUN/ICE) or open TCP to an IP-literal peer', async () => {
+  const sock = dgram.createSocket('udp4');
+  let udp = 0, tcp = 0;
+  sock.on('message', () => { udp++; });
+  await new Promise(r => sock.bind(0, '0.0.0.0', r));
+  const srv = net.createServer(c => { tcp++; c.on('error', () => {}); c.destroy(); });
+  await new Promise(r => srv.listen(0, '0.0.0.0', r));
+  const ips = Object.values(os.networkInterfaces()).flat().filter(i => i.family === 'IPv4').map(i => i.address);
+  assert.ok(ips.length > 0);
+  try {
+    const policy = await main(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getWebRTCIPHandlingPolicy());
+    assert.equal(policy, 'disable_non_proxied_udp');
+    const res = await page.evaluate(async ({ ips, port, tport }) => {
+      if (typeof RTCPeerConnection === 'undefined') return { state: 'absent', local: 0 };
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: `turn:${ips[ips.length - 1]}:${tport}?transport=tcp`, username: 'u', credential: 'p' }] });
+      pc.createDataChannel('x');
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      const mid = (/a=mid:(\S+)/.exec(offer.sdp) || [])[1] || '0';
+      let n = 1;
+      const cands = ips.map(ip => `a=candidate:${n++} 1 udp 2122260223 ${ip} ${port} typ host\r\n` +
+        `a=candidate:${n++} 1 tcp 1518280447 ${ip} ${tport} typ host tcptype passive\r\n`).join('');
+      const sdp = 'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE ' + mid + '\r\n' +
+        'm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:abcd\r\na=ice-pwd:abcdefghijklmnopqrstuvwx\r\n' +
+        'a=fingerprint:sha-256 ' + Array(32).fill('AB').join(':') + '\r\na=setup:passive\r\na=mid:' + mid + '\r\na=sctp-port:5000\r\n' + cands;
+      await pc.setRemoteDescription({ type: 'answer', sdp });
+      await new Promise(r => setTimeout(r, 4000));
+      const out = { state: pc.iceConnectionState, local: (pc.localDescription.sdp.match(/a=candidate.*/g) || []).length };
+      pc.close();
+      return out;
+    }, { ips, port: sock.address().port, tport: srv.address().port });
+    console.log(`NOTE: WebRTC attempt: ice=${res.state}, local candidates=${res.local}, UDP packets received=${udp}, TCP connections=${tcp}`);
+    assert.equal(udp, 0, 'no STUN/ICE packet may leave the app');
+    assert.equal(tcp, 0, 'no TCP connection may leave the app');
+    assert.equal(res.local, 0, 'no local ICE candidates may be gathered');
+    assert.notEqual(res.state, 'connected');
+  } finally {
+    sock.close();
+    srv.close();
+  }
+});
+
 test('import encrypts files and builds thumbnails', async () => {
   const files = [pngPath, heicPath, ...(haveVideo ? [mp4Path] : []), path.join(srcDir, 'missing.png'), __filename];
   await stubDialog(files);
@@ -264,7 +314,7 @@ test('import encrypts files and builds thumbnails', async () => {
   await waitCount(n);
   const status = await page.textContent('#status');
   assert.match(status, new RegExp(`Added ${n}\\.`));
-  assert.match(status, /missing\.png/);
+  assert.match(status, /missing\.png \(file not found\)/); // F4: the real cause, not a generic "could not be read"
   assert.match(status, /e2e\.test\.js \(not a supported photo or video file\)/);
   // originals untouched when the box is not ticked
   assert.ok(fs.existsSync(pngPath) && fs.readFileSync(pngPath).equals(pngBytes));
@@ -456,6 +506,27 @@ test('wrong password is rejected with a growing delay; right password unlocks', 
   assert.ok(!fs.existsSync(path.join(userData, 'vault', 'attempts.json')));
 });
 
+test('SEC-5: a lock event that arrives while the password is being checked is not lost', async () => {
+  await page.click('#btn-lock');
+  await screen('unlock');
+  const locks = await main(() => globalThis.__pvTest.stats.locks);
+  const pending = page.evaluate(p => window.pv.unlock(p), PASSWORD).catch(() => 'page reloaded');
+  const wasBusy = await main(async ({ powerMonitor }) => {
+    for (let i = 0; i < 200 && !globalThis.__pvTest.busyKdf(); i++) await new Promise(r => setTimeout(r, 5));
+    const busy = globalThis.__pvTest.busyKdf();
+    powerMonitor.emit('lock-screen'); // Win+L right after pressing Enter
+    return busy;
+  });
+  assert.equal(wasBusy, true, 'the lock event must land during the key derivation');
+  const r = await pending;
+  assert.ok(r === 'page reloaded' || (r.ok === false && r.code === 'LOCKED'), JSON.stringify(r));
+  await sleep(1500); // longer than the key derivation
+  assert.deepEqual(await vaultState(), { unlocked: false, keyIsNull: true, readers: 0, dialogOpen: false });
+  assert.equal(await main(() => globalThis.__pvTest.stats.locks), locks + 1);
+  await unlock();
+  await waitCount(haveVideo ? 3 : 2);
+});
+
 test('auto-lock: minimize, idle timeout, OS lock screen, suspend — but not while the import dialog is open', async () => {
   // the native picker is open: minimize/hide must not lock
   await main(({ dialog, BrowserWindow }) => {
@@ -493,6 +564,33 @@ test('auto-lock: minimize, idle timeout, OS lock screen, suspend — but not whi
   await screen('unlock');
   await unlock();
   await waitCount(haveVideo ? 3 : 2);
+});
+
+test('SEC-4: the idle lock also fires behind an open import dialog, and that dialog can no longer import', async () => {
+  const n = haveVideo ? 3 : 2;
+  const before = fs.readdirSync(itemsDir).length;
+  await main(({ dialog }, p) => {
+    globalThis.__closeDialog = null;
+    dialog.showOpenDialog = () => new Promise(res => { globalThis.__closeDialog = () => res({ canceled: false, filePaths: [p] }); });
+  }, pngPath);
+  await page.click('#btn-import');
+  await page.waitForFunction(() => document.querySelector('#status').textContent === 'Choose files…');
+  await main(async () => { while (!globalThis.__closeDialog) await new Promise(r => setTimeout(r, 20)); globalThis.__pvTest.setIdleMs(400); });
+  await screen('unlock'); // locked although the picker is still open
+  assert.deepEqual(await vaultState(), { unlocked: false, keyIsNull: true, readers: 0, dialogOpen: true });
+  await main(() => globalThis.__pvTest.setIdleMs(180000));
+  // unlocked again with the stale picker still up: minimize must lock again (the exemption ended with the lock)
+  await unlock(); await waitCount(n);
+  await main(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].emit('minimize'); });
+  await screen('unlock');
+  assert.equal((await vaultState()).keyIsNull, true);
+  await unlock(); await waitCount(n);
+  // someone now picks a file in the stale dialog: nothing may be imported
+  await main(() => globalThis.__closeDialog());
+  await main(async () => { while (globalThis.__pvTest.state().dialogOpen) await new Promise(r => setTimeout(r, 20)); });
+  await sleep(700);
+  assert.equal(fs.readdirSync(itemsDir).length, before, 'stale dialog result must be discarded');
+  assert.deepEqual(await vaultState(), { unlocked: true, keyIsNull: false, readers: 0, dialogOpen: false });
 });
 
 test('remove originals: only after a verified import, and the file is really gone', async () => {
@@ -545,7 +643,30 @@ test('a copied vault file under another id is rejected (no swapping items)', asy
   assert.ok(Buffer.from((await vaultFetch(`/media/${a.id}`)).body, 'base64').equals(pngBytes));
 });
 
-test('wipe needs the confirmation word, then destroys key and data', async () => {
+test('SEC-8: wipe is confirmed by the main process; the page alone cannot wipe', async () => {
+  const key = path.join(userData, 'vault', 'key.json');
+  const before = fs.readdirSync(itemsDir).length;
+  await stubWipeConfirm(0); // the person at the PC presses Cancel in the native dialog
+  const direct = await page.evaluate(() => window.pv.wipe());
+  assert.deepEqual([direct.ok, direct.code], [false, 'CANCELLED']);
+  assert.equal(await main(() => globalThis.__wipeAsked), 1, 'the native confirmation must have been shown');
+  assert.equal((await page.evaluate(() => window.pv.wipe('WIPE').catch(() => 'threw'))).ok, false);
+  assert.ok(fs.existsSync(key));
+  assert.equal(fs.readdirSync(itemsDir).length, before);
+  // through the UI, with Cancel in the native dialog: still nothing happens and the vault stays open
+  await page.click('#btn-wipe');
+  await page.fill('#modal-input', 'WIPE');
+  await page.click('#modal-ok');
+  await page.waitForFunction(() => document.querySelector('#modal').hidden);
+  await sleep(300);
+  assert.ok(fs.existsSync(key));
+  assert.equal(fs.readdirSync(itemsDir).length, before);
+  assert.equal((await vaultState()).unlocked, true);
+  assert.equal(await page.$$eval('.tile', e => e.length), before / 3);
+});
+
+test('wipe needs the confirmation word and the native confirmation, then destroys key and data', async () => {
+  await stubWipeConfirm(1);
   await page.click('#btn-wipe');
   assert.equal(await page.isDisabled('#modal-ok'), true);
   await page.fill('#modal-input', 'wipe');
@@ -553,6 +674,7 @@ test('wipe needs the confirmation word, then destroys key and data', async () =>
   await page.fill('#modal-input', 'WIPE');
   await page.click('#modal-ok');
   await screen('setup');
+  assert.equal(await main(() => globalThis.__wipeAsked), 1);
   assert.ok(!fs.existsSync(path.join(userData, 'vault', 'key.json')));
   assert.deepEqual(fs.readdirSync(itemsDir), []);
   assert.deepEqual(await vaultState(), { unlocked: false, keyIsNull: true, readers: 0, dialogOpen: false });
@@ -576,3 +698,31 @@ test('after quitting: nothing readable left in the data dir', async () => {
   assert.deepEqual(scanForPlaintext().hits, []);
   assert.equal(serverHits, 0);
 });
+
+test('SEC-2: a packaged-style copy whose exe is named "electron" still refuses debug switches and the data-dir override',
+  { skip: process.platform !== 'linux' && 'builds a Linux-style tree' }, () => {
+    // Same layout as a shipped build (app under resources/, no path argument => process.defaultApp unset), but
+    // the binary keeps the name "electron", which makes app.isPackaged false. Hardening must not depend on that.
+    const exe = require(path.join(APP_DIR, 'node_modules', 'electron'));
+    const dist = path.dirname(exe);
+    const tree = path.join(work, 'renamed');
+    fs.mkdirSync(path.join(tree, 'resources'), { recursive: true });
+    for (const name of fs.readdirSync(dist)) {
+      if (name === 'resources') continue; // leaves out default_app.asar
+      if (name === path.basename(exe)) { fs.copyFileSync(exe, path.join(tree, name)); fs.chmodSync(path.join(tree, name), 0o755); }
+      else fs.symlinkSync(path.join(dist, name), path.join(tree, name));
+    }
+    fs.symlinkSync(APP_DIR, path.join(tree, 'resources', 'app'));
+    const override = path.join(work, 'renamed-userdata');
+    const run = extra => spawnSync(path.join(tree, path.basename(exe)), ['--no-sandbox', ...extra], {
+      encoding: 'utf8', timeout: 60000,
+      env: { ...process.env, PRIVATE_VAULT_USER_DATA: override, XDG_CONFIG_HOME: path.join(work, 'renamed-config') },
+    });
+    const a = run(['--remote-debugging-port=0']);
+    assert.equal(a.status, 1, `exit ${a.status} ${a.signal || ''} ${a.stderr}`);
+    assert.match(a.stderr, /Private Vault: refusing to start with --remote-debugging-port/);
+    const b = run([]); // --no-sandbox alone is refused as well (only development mode may drop the sandbox)
+    assert.equal(b.status, 1, `exit ${b.status} ${b.signal || ''} ${b.stderr}`);
+    assert.match(b.stderr, /Private Vault: refusing to start with --no-sandbox/);
+    assert.ok(!fs.existsSync(override), 'PRIVATE_VAULT_USER_DATA must be ignored outside development mode');
+  });

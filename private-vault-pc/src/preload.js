@@ -14,7 +14,9 @@ const id = v => {
 const num = v => (Number.isFinite(v) ? Number(v) : 0);
 let progressCb = null;
 ipcRenderer.on('pv:import-progress', (_e, d) => {
-  if (progressCb && d && typeof d === 'object') progressCb({ index: num(d.index), count: num(d.count), done: num(d.done), total: num(d.total) });
+  if (!progressCb || !d || typeof d !== 'object') return;
+  const phase = ['encrypt', 'verify', 'remove'].includes(d.phase) ? d.phase : 'encrypt';
+  progressCb({ index: num(d.index), count: num(d.count), done: num(d.done), total: num(d.total), phase });
 });
 
 contextBridge.exposeInMainWorld('pv', Object.freeze({

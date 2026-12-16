@@ -7,6 +7,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const fsp = fs.promises;
+const path = require('node:path');
 
 const CHUNK = 1 << 20;
 const IV = 12;
@@ -197,12 +198,18 @@ async function decryptAll(key, id, kind, filePath, maxSize = 64 * CHUNK) {
   }
 }
 
-/** Re-reads and authenticates every chunk; returns plaintext { size, sha256 }. */
-async function verifyFile(key, id, kind, filePath) {
+/** Re-reads and authenticates every chunk; returns plaintext { size, sha256 }. onProgress(doneBytes, totalBytes). */
+async function verifyFile(key, id, kind, filePath, onProgress = () => {}) {
   const r = await Reader.open(key, id, kind, filePath);
   try {
     const hash = crypto.createHash('sha256');
-    for (let i = 0; i < r.chunkCount; i++) hash.update(await r.chunk(i));
+    let done = 0;
+    for (let i = 0; i < r.chunkCount; i++) {
+      const c = await r.chunk(i);
+      hash.update(c);
+      done += c.length;
+      onProgress(done, r.size);
+    }
     return { size: r.size, sha256: hash.digest('hex') };
   } finally {
     await r.close();
@@ -271,17 +278,20 @@ function parseKeyFile(obj) {
   return { kdf: { N: k.N, r: k.r, p: k.p, salt: k.salt }, salt, layers: obj.layers.slice(), wrapped: Buffer.from(obj.wrapped, 'base64') };
 }
 
+const OS_LAYER_MSG = 'The operating-system key layer could not be opened. This vault was created under another computer or ' +
+  'user account, or the app data folder next to the vault (the "Local State" file on Windows) was deleted, reset or not restored.';
+
 /** Returns the data key, or throws WRONG_PASSWORD / OS_LAYER / BAD_KEYFILE. */
 async function openKeyFile(obj, password, osLayer) {
   const f = parseKeyFile(obj);
   if (typeof password !== 'string' || [...password].length > MAX_PASSWORD) throw new VaultError('WRONG_PASSWORD');
   let blob = f.wrapped;
   if (f.layers.includes('os')) {
-    if (!osLayer) throw new VaultError('OS_LAYER', 'this vault is tied to another computer or user account');
+    if (!osLayer) throw new VaultError('OS_LAYER', OS_LAYER_MSG);
     try {
       blob = Buffer.from(osLayer.decrypt(blob));
     } catch {
-      throw new VaultError('OS_LAYER', 'this vault is tied to another computer or user account');
+      throw new VaultError('OS_LAYER', OS_LAYER_MSG);
     }
   }
   if (blob.length !== IV + 32 + TAG) throw new VaultError('BAD_KEYFILE', 'key file is damaged');
@@ -309,14 +319,34 @@ async function writeFileAtomic(filePath, data) {
     await fh.close();
   }
   await fsp.rename(tmp, filePath);
+  await syncDir(path.dirname(filePath));
+}
+
+/** Best effort: flush a directory entry change (rename/create) to disk. Not supported on Windows. */
+async function syncDir(dir) {
   try {
-    const dh = await fsp.open(require('node:path').dirname(filePath), 'r');
+    const dh = await fsp.open(dir, 'r');
     try { await dh.sync(); } finally { await dh.close(); }
-  } catch { /* not supported on Windows */ }
+  } catch { /* Windows cannot open a directory this way */ }
+}
+
+/**
+ * Makes already-renamed files durable: re-open + fsync each one (FlushFileBuffers on Windows), then fsync
+ * their directory. Used before an original is destroyed, so a power cut cannot lose both copies.
+ * Throws if a file cannot be flushed.
+ */
+async function makeDurable(files) {
+  const dirs = new Set();
+  for (const f of files) {
+    const fh = await fsp.open(f, 'r+');
+    try { await fh.sync(); } finally { await fh.close(); }
+    dirs.add(path.dirname(f));
+  }
+  for (const d of dirs) await syncDir(d);
 }
 
 module.exports = {
   CHUNK, IV, TAG, REC, MAGIC, UUID_RE, SCRYPT, MIN_PASSWORD, VaultError,
   encryptStream, encryptBytes, decryptAll, verifyFile, Reader, layout,
-  checkPassword, createKeyFile, openKeyFile, parseKeyFile, writeFileAtomic,
+  checkPassword, createKeyFile, openKeyFile, parseKeyFile, writeFileAtomic, syncDir, makeDurable,
 };
