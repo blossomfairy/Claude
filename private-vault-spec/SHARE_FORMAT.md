@@ -40,7 +40,9 @@ A contact is stored (encrypted) only after the user confirms the codes match on 
                            info = "PVS1-KEY" || ephPub || recipientAgreePub || senderSignPub, L = 32 )
 
     plaintext = u32 metaLen || meta_json_utf8 || media bytes        metaLen <= 65536
-    meta      = {"mime": string, "name": string, "added": integer ms since epoch}
+    meta      = {"mime": string, "name": string, "added": integer ms since epoch, "rot"?: integer}
+    rot       = optional, clockwise degrees to turn the decoded media for upright display;
+                one of 0, 90, 180, 270. Absent means 0.
 
     body: plaintext split into 1 MiB (1048576-byte) chunks; the final chunk (which may be full,
     and is the only chunk allowed to be shorter) is flagged last. There is always >= 1 chunk.
@@ -59,10 +61,16 @@ private key is discarded after writing.
 5. Every chunk authenticates with its index and last flag; a short non-final record, a missing
    final record, or trailing bytes are errors.
 6. `mime` must start with `image/` or `video/`; `name` is display-only (never used as a path).
+   `rot` is display-only: a value that is not exactly the JSON integer 0, 90, 180 or 270
+   (wrong type, other number, fraction) is treated as 0, never as an error. Other unknown keys
+   are ignored. Store the effective rotation with the item and apply it when showing it.
 7. Decrypt straight into the vault's own encrypted storage. Plaintext never touches disk.
    On any failure the partially written item is deleted.
 
 ## 5. Rules for every app
+- Senders put `rot` in `meta` whenever the stored item has a non-zero display rotation (for
+  example a video recorded in portrait whose frames are stored landscape), and omit it when 0.
+  Re-sharing a received item carries its effective rotation along.
 - Only `.pvshare` (ciphertext) and identity strings (public keys) may ever leave a vault.
 - The app itself still has no network access; the user moves the package by any channel.
 - A received item cannot be revoked by the sender. Replaying a package only re-imports the same item.

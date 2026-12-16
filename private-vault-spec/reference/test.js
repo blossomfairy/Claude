@@ -16,7 +16,8 @@ test('safety code is symmetric and pair-specific', () => {
 })
 test('valid packages open', () => {
   for (const p of V.packagesValid) { const r = P.open({ file: Buffer.from(p.fileB64, 'base64'), recipientAgree: bob, isTrustedSender: trusted })
-    assert.deepEqual(r.meta, p.meta); assert.equal(r.media.toString('hex'), p.mediaHex) }
+    assert.deepEqual(r.meta, p.meta); assert.equal(r.media.toString('hex'), p.mediaHex)
+    assert.equal(P.displayRotation(r.meta), p.rotation, p.name) }
 })
 test('invalid packages rejected', () => {
   for (const p of V.packagesInvalid) assert.throws(() => P.open({ file: Buffer.from(p.fileB64, 'base64'), recipientAgree: bob, isTrustedSender: trusted }), p.name)

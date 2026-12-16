@@ -27,6 +27,12 @@ const pkgEmpty = P.seal({ senderSign: alice.sign, recipientAgreePub: bob.agree.p
   meta: { mime: 'video/mp4', name: '', added: 0 }, media: Buffer.alloc(0), opts: opts('b') })
 const tampered = Buffer.from(pkg); tampered[tampered.length - 20] ^= 1
 const badSig = Buffer.from(pkg); badSig[P.HEADER_LEN + 2 + 10] ^= 1
+const metaRot = { mime: 'video/mp2t', name: 'portrait.ts', added: 1765000000000, rot: 90 }
+const pkgRot = P.seal({ senderSign: alice.sign, recipientAgreePub: bob.agree.pub, meta: metaRot, media, opts: opts('f') })
+const metaBadRot = { mime: 'image/jpeg', name: 'odd.jpg', added: 1765000000000, rot: 45 }
+const pkgBadRot = P.seal({ senderSign: alice.sign, recipientAgreePub: bob.agree.pub, meta: metaBadRot, media, opts: opts('g') })
+const metaStrRot = { mime: 'image/jpeg', name: 'str.jpg', added: 1765000000000, rot: '90' }
+const pkgStrRot = P.seal({ senderSign: alice.sign, recipientAgreePub: bob.agree.pub, meta: metaStrRot, media, opts: opts('h') })
 const truncated = pkg.subarray(0, pkg.length - 1)
 const trailing = Buffer.concat([pkg, Buffer.from([0])])
 
@@ -54,8 +60,11 @@ const out = {
     return { ephPubHex: hex(o.eph.pub), sharedHex: hex(shared), saltHex: hex(o.salt),
       keyHex: hex(Buffer.from(crypto.hkdfSync('sha256', shared, o.salt, info, 32))) } })(),
   packagesValid: [
-    { name: 'small', fileB64: b64(pkg), meta, mediaHex: hex(media) },
-    { name: 'empty-media', fileB64: b64(pkgEmpty), meta: { mime: 'video/mp4', name: '', added: 0 }, mediaHex: '' },
+    { name: 'small', fileB64: b64(pkg), meta, mediaHex: hex(media), rotation: 0 },
+    { name: 'empty-media', fileB64: b64(pkgEmpty), meta: { mime: 'video/mp4', name: '', added: 0 }, mediaHex: '', rotation: 0 },
+    { name: 'rotated-90', fileB64: b64(pkgRot), meta: metaRot, mediaHex: hex(media), rotation: 90 },
+    { name: 'rot-invalid-number', fileB64: b64(pkgBadRot), meta: metaBadRot, mediaHex: hex(media), rotation: 0 },
+    { name: 'rot-invalid-string', fileB64: b64(pkgStrRot), meta: metaStrRot, mediaHex: hex(media), rotation: 0 },
   ],
   packagesInvalid: [
     { name: 'tampered-ciphertext', fileB64: b64(tampered) },

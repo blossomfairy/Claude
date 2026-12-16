@@ -61,6 +61,11 @@ function deriveKey(shared, salt, ephPub, recipAgreePub, senderSignPub) {
 }
 
 // opts.eph / opts.salt / opts.nonce(i) exist only so test vectors can be reproduced.
+function displayRotation(meta) {
+  const r = meta && meta.rot
+  return r === 0 || r === 90 || r === 180 || r === 270 ? r : 0
+}
+
 function seal({ senderSign, recipientAgreePub, meta, media, opts = {} }) {
   const eph = opts.eph || newKeyPair()
   const salt = opts.salt || crypto.randomBytes(32)
@@ -117,4 +122,4 @@ function open({ file, recipientAgree, isTrustedSender }) {
   return { meta, media: pt.subarray(4 + ml), senderSignPub: Buffer.from(senderSignPub) }
 }
 
-module.exports = { CHUNK, HEADER_LEN, newKeyPair, privToKeyObject, pubToKeyObject, ecdh, encodeIdentity, decodeIdentity, safetyCode, seal, open }
+module.exports = { displayRotation, CHUNK, HEADER_LEN, newKeyPair, privToKeyObject, pubToKeyObject, ecdh, encodeIdentity, decodeIdentity, safetyCode, seal, open }
