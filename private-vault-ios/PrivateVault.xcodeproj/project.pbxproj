@@ -1,0 +1,287 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		EE2F2A1D5AB81F7470436286 /* EncryptedAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBABB7ECB85DE7D5F5180499 /* EncryptedAssetLoader.swift */; };
+		2C0215E2627A70A4A156ABA5 /* GridViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2200DA921FE1C54059804CF6 /* GridViewController.swift */; };
+		CE11614665F07ED6698D3F01 /* ImportJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C078F36A46FE13F4E15E2FB /* ImportJob.swift */; };
+		6FD2FAA37933D656DB917A03 /* KeyVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D07BF5935B1189E3A2AA69 /* KeyVault.swift */; };
+		4A00666E09C28B6F852DF04C /* PrivateVaultApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57EB5EA3C24368BB5B7B95C /* PrivateVaultApp.swift */; };
+		069328A42871F0A036215105 /* RootViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D0035854DFD55542D65E96 /* RootViewController.swift */; };
+		D67CD6DDE2C84C50E4A41C51 /* SecureContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1698D850C86DAC1EB0DF04F5 /* SecureContainerView.swift */; };
+		EB900FD2D756C09ACB21D2F3 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EBAE144A6FA280A8A4E867 /* Vault.swift */; };
+		1CEF44E3800D9D146D480DE3 /* VaultCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF873E8007D5BC3E33FB79D /* VaultCrypto.swift */; };
+		93F8A9A668BA89E5C6A07FCA /* ViewerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F86B2C7E7AC8B2628BD2F80 /* ViewerViewController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		EBABB7ECB85DE7D5F5180499 /* EncryptedAssetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedAssetLoader.swift; sourceTree = "<group>"; };
+		2200DA921FE1C54059804CF6 /* GridViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridViewController.swift; sourceTree = "<group>"; };
+		5C078F36A46FE13F4E15E2FB /* ImportJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportJob.swift; sourceTree = "<group>"; };
+		A1D07BF5935B1189E3A2AA69 /* KeyVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyVault.swift; sourceTree = "<group>"; };
+		F57EB5EA3C24368BB5B7B95C /* PrivateVaultApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateVaultApp.swift; sourceTree = "<group>"; };
+		41D0035854DFD55542D65E96 /* RootViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootViewController.swift; sourceTree = "<group>"; };
+		1698D850C86DAC1EB0DF04F5 /* SecureContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureContainerView.swift; sourceTree = "<group>"; };
+		D2EBAE144A6FA280A8A4E867 /* Vault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
+		EDF873E8007D5BC3E33FB79D /* VaultCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCrypto.swift; sourceTree = "<group>"; };
+		6F86B2C7E7AC8B2628BD2F80 /* ViewerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerViewController.swift; sourceTree = "<group>"; };
+		B0C600A8921F015A0456F144 /* VaultCryptoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultCryptoTests.swift; sourceTree = "<group>"; };
+		5EE4E9074D8141CC4036F98C /* PrivateVault.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrivateVault.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		69FB847B59B83F76EB2B372F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A8DD889F271BF637F6579E9B = {
+			isa = PBXGroup;
+			children = (
+				B6CF474D8EE4566164D808A6 /* PrivateVault */,
+				4EBB372B9CE0555B93874D2C /* Tests */,
+				A9E8ECBF56350E9BA8AF7D51 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B6CF474D8EE4566164D808A6 /* PrivateVault */ = {
+			isa = PBXGroup;
+			children = (
+				EBABB7ECB85DE7D5F5180499 /* EncryptedAssetLoader.swift */,
+				2200DA921FE1C54059804CF6 /* GridViewController.swift */,
+				5C078F36A46FE13F4E15E2FB /* ImportJob.swift */,
+				A1D07BF5935B1189E3A2AA69 /* KeyVault.swift */,
+				F57EB5EA3C24368BB5B7B95C /* PrivateVaultApp.swift */,
+				41D0035854DFD55542D65E96 /* RootViewController.swift */,
+				1698D850C86DAC1EB0DF04F5 /* SecureContainerView.swift */,
+				D2EBAE144A6FA280A8A4E867 /* Vault.swift */,
+				EDF873E8007D5BC3E33FB79D /* VaultCrypto.swift */,
+				6F86B2C7E7AC8B2628BD2F80 /* ViewerViewController.swift */,
+			);
+			path = PrivateVault;
+			sourceTree = "<group>";
+		};
+		4EBB372B9CE0555B93874D2C /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B0C600A8921F015A0456F144 /* VaultCryptoTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		A9E8ECBF56350E9BA8AF7D51 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5EE4E9074D8141CC4036F98C /* PrivateVault.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		DBE2ABF4379C47CA78982408 /* PrivateVault */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E01BF32DDD3EFBB64BE12E4E /* Build configuration list for PBXNativeTarget "PrivateVault" */;
+			buildPhases = (
+				BD5C1D8CF38F05F103DD3EAB /* Sources */,
+				69FB847B59B83F76EB2B372F /* Frameworks */,
+				E50B07BD4C46F35F77612862 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PrivateVault;
+			productName = PrivateVault;
+			productReference = 5EE4E9074D8141CC4036F98C /* PrivateVault.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		30B226F1DC4C937705819194 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					DBE2ABF4379C47CA78982408 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 60129E666F809494DDF6DF61 /* Build configuration list for PBXProject "PrivateVault" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A8DD889F271BF637F6579E9B;
+			productRefGroup = A9E8ECBF56350E9BA8AF7D51 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DBE2ABF4379C47CA78982408 /* PrivateVault */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E50B07BD4C46F35F77612862 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BD5C1D8CF38F05F103DD3EAB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE2F2A1D5AB81F7470436286 /* EncryptedAssetLoader.swift in Sources */,
+				2C0215E2627A70A4A156ABA5 /* GridViewController.swift in Sources */,
+				CE11614665F07ED6698D3F01 /* ImportJob.swift in Sources */,
+				6FD2FAA37933D656DB917A03 /* KeyVault.swift in Sources */,
+				4A00666E09C28B6F852DF04C /* PrivateVaultApp.swift in Sources */,
+				069328A42871F0A036215105 /* RootViewController.swift in Sources */,
+				D67CD6DDE2C84C50E4A41C51 /* SecureContainerView.swift in Sources */,
+				EB900FD2D756C09ACB21D2F3 /* Vault.swift in Sources */,
+				1CEF44E3800D9D146D480DE3 /* VaultCrypto.swift in Sources */,
+				93F8A9A668BA89E5C6A07FCA /* ViewerViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CDDF130A7BABE036900BCC4E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		09EFAEBBE7C40811FAEB3833 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A5DDDE6F7A9843409A1B81EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Private Vault";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Private Vault uses Face ID to unlock your encrypted photos and videos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Private Vault needs Photos access only to remove the originals you just imported, when you ask it to.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.privatevault.PrivateVault;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		2A5083B542C0BF49AB784101 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Private Vault";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Private Vault uses Face ID to unlock your encrypted photos and videos.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Private Vault needs Photos access only to remove the originals you just imported, when you ask it to.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.privatevault.PrivateVault;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		60129E666F809494DDF6DF61 /* Build configuration list for PBXProject "PrivateVault" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CDDF130A7BABE036900BCC4E /* Debug */,
+				09EFAEBBE7C40811FAEB3833 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E01BF32DDD3EFBB64BE12E4E /* Build configuration list for PBXNativeTarget "PrivateVault" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5DDDE6F7A9843409A1B81EA /* Debug */,
+				2A5083B542C0BF49AB784101 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 30B226F1DC4C937705819194 /* Project object */;
+}
