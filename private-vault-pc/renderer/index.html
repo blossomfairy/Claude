@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Private Vault</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="screen-loading" class="center"><p>Loading…</p></main>
+
+<main id="screen-setup" class="center" hidden>
+  <form id="setup-form" class="card" autocomplete="off">
+    <h1>Create your vault</h1>
+    <p>Choose a password. Everything you add is encrypted with it on this PC.</p>
+    <label for="setup-pw">Password</label>
+    <input id="setup-pw" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024" required>
+    <label for="setup-pw2">Repeat password</label>
+    <input id="setup-pw2" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024" required>
+    <p id="setup-rule" class="hint">At least 10 characters. A few random words work well.</p>
+    <p class="warn">There is no password reset. If you forget this password, the vault cannot be opened by anyone.</p>
+    <p id="setup-os" class="hint" hidden>This vault will also be tied to your user account on this computer: a copy of its folder cannot be opened anywhere else, even with the password.</p>
+    <p id="setup-error" class="error" role="alert"></p>
+    <button id="setup-go" type="submit" class="primary">Create vault</button>
+  </form>
+</main>
+
+<main id="screen-unlock" class="center" hidden>
+  <form id="unlock-form" class="card" autocomplete="off">
+    <h1>Private Vault</h1>
+    <p>Locked. Enter your password.</p>
+    <label for="unlock-pw">Password</label>
+    <input id="unlock-pw" type="password" autocomplete="off" spellcheck="false" maxlength="1024" required>
+    <p id="unlock-error" class="error" role="alert"></p>
+    <button id="unlock-go" type="submit" class="primary">Unlock</button>
+    <button id="unlock-wipe" type="button" class="link danger">Wipe vault…</button>
+  </form>
+</main>
+
+<main id="screen-vault" hidden>
+  <header class="bar">
+    <button id="btn-import" type="button" class="primary">Add photos / videos</button>
+    <label class="check" title="Originals are overwritten and deleted after the encrypted copy is verified. SSDs and cloud-synced folders (OneDrive) may still keep copies.">
+      <input id="chk-remove" type="checkbox"> Remove originals after import
+    </label>
+    <span id="status" class="status" role="status"></span>
+    <span class="spacer"></span>
+    <button id="btn-wipe" type="button" class="danger">Wipe vault…</button>
+    <button id="btn-lock" type="button">Lock</button>
+  </header>
+  <p id="remove-note" class="note" hidden>Originals will be overwritten and deleted (not sent to the Recycle Bin) once each encrypted copy has been re-read and verified. This is best effort: SSDs, backups and cloud-synced folders such as OneDrive can still hold older copies. Delete those yourself.</p>
+  <p id="empty" class="empty" hidden>The vault is empty. Add photos or videos to encrypt them.</p>
+  <section id="grid" class="grid" aria-label="Vault items"></section>
+</main>
+
+<div id="viewer" class="overlay" hidden>
+  <header class="bar">
+    <span id="viewer-name" class="name"></span>
+    <span class="spacer"></span>
+    <button id="viewer-delete" type="button" class="danger">Delete</button>
+    <button id="viewer-close" type="button">Close</button>
+  </header>
+  <div id="viewer-stage" class="stage"></div>
+</div>
+
+<div id="modal" class="overlay modal" hidden>
+  <div class="card" role="dialog" aria-modal="true">
+    <p id="modal-text"></p>
+    <input id="modal-input" type="text" autocomplete="off" spellcheck="false" hidden>
+    <div class="row">
+      <button id="modal-cancel" type="button">Cancel</button>
+      <button id="modal-ok" type="button" class="danger">OK</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
