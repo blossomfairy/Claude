@@ -15,7 +15,7 @@ const TAG = 16;
 const REC = IV + CHUNK + TAG;
 const MAGIC = Buffer.from('PVD1');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const KINDS = new Set(['bin', 'thm', 'meta']);
+const KINDS = new Set(['bin', 'thm', 'meta', 'idk']); // idk: sharing identity keys + contacts
 const SCRYPT = { N: 1 << 17, r: 8, p: 1 };
 const MIN_PASSWORD = 10;
 const MAX_PASSWORD = 1024;
@@ -216,6 +216,41 @@ async function verifyFile(key, id, kind, filePath, onProgress = () => {}) {
   }
 }
 
+/**
+ * Rewrites bytes inside one plaintext chunk of an encrypted file in place: decrypt, change, re-seal under a
+ * fresh nonce (same length), write back, flush. Used to fill in a recorded video's duration once it is known.
+ */
+async function patchChunk(key, id, kind, filePath, index, offset, bytes) {
+  aad(id, kind, 0, true);
+  const fh = await fsp.open(filePath, 'r+');
+  try {
+    const { chunkCount, size } = layout((await fh.stat()).size);
+    if (!Number.isInteger(index) || index < 0 || index >= chunkCount) throw new VaultError('RANGE', 'chunk out of range');
+    const plainLen = index === chunkCount - 1 ? size - index * CHUNK : CHUNK;
+    if (!Number.isInteger(offset) || offset < 0 || offset + bytes.length > plainLen) throw new VaultError('RANGE', 'patch out of range');
+    const pos = MAGIC.length + index * REC;
+    const rec = Buffer.alloc(IV + plainLen + TAG);
+    const { bytesRead } = await fh.read(rec, 0, rec.length, pos);
+    if (bytesRead !== rec.length) throw new VaultError('CORRUPT', 'file truncated');
+    const last = index === chunkCount - 1;
+    const plain = openChunk(key, id, kind, index, last, rec);
+    try {
+      Buffer.from(bytes).copy(plain, offset);
+      await writeAllAt(fh, sealChunk(key, id, kind, index, last, plain), pos);
+    } finally {
+      plain.fill(0);
+    }
+    await fh.sync();
+  } finally {
+    await fh.close();
+  }
+}
+
+async function writeAllAt(fh, buf, pos) {
+  let off = 0;
+  while (off < buf.length) off += (await fh.write(buf, off, buf.length - off, pos + off)).bytesWritten;
+}
+
 // ---------- key file ----------
 
 function checkPassword(password) {
@@ -347,6 +382,6 @@ async function makeDurable(files) {
 
 module.exports = {
   CHUNK, IV, TAG, REC, MAGIC, UUID_RE, SCRYPT, MIN_PASSWORD, VaultError,
-  encryptStream, encryptBytes, decryptAll, verifyFile, Reader, layout,
+  encryptStream, encryptBytes, decryptAll, verifyFile, Reader, layout, patchChunk,
   checkPassword, createKeyFile, openKeyFile, parseKeyFile, writeFileAtomic, syncDir, makeDurable,
 };

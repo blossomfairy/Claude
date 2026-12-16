@@ -187,7 +187,9 @@ test('renderer has no Node access and only the narrow bridge', async () => {
   assert.equal(r.global, 'undefined');
   assert.equal(r.ipc, 'undefined');
   assert.equal(r.url, 'vault://app/ui/index.html');
-  assert.deepEqual(r.pv, ['activity', 'create', 'importMedia', 'list', 'lock', 'onImportProgress', 'remove', 'setThumb', 'state', 'unlock', 'wipe']);
+  assert.deepEqual(r.pv, ['activity', 'addContact', 'cameraClose', 'cameraOpen', 'contacts', 'create', 'identity', 'importMedia',
+    'list', 'lock', 'onImportProgress', 'onShareProgress', 'openIdentity', 'photo', 'previewContact', 'recAbort', 'recChunk', 'recStart', 'recStop',
+    'receive', 'remove', 'removeContact', 'saveIdentity', 'send', 'setName', 'setThumb', 'state', 'unlock', 'wipe']);
   const prefs = await main(({ BrowserWindow, Menu }) => {
     const w = BrowserWindow.getAllWindows()[0];
     const p = w.webContents.getLastWebPreferences();
@@ -724,5 +726,9 @@ test('SEC-2: a packaged-style copy whose exe is named "electron" still refuses d
     const b = run([]); // --no-sandbox alone is refused as well (only development mode may drop the sandbox)
     assert.equal(b.status, 1, `exit ${b.status} ${b.signal || ''} ${b.stderr}`);
     assert.match(b.stderr, /Private Vault: refusing to start with --no-sandbox/);
+    // a fake-capture switch would grant camera/microphone without Electron's permission handler being asked
+    const c = run(['--use-fake-ui-for-media-stream']);
+    assert.equal(c.status, 1, `exit ${c.status} ${c.signal || ''} ${c.stderr}`);
+    assert.match(c.stderr, /Private Vault: refusing to start with .*--use-fake-ui-for-media-stream/);
     assert.ok(!fs.existsSync(override), 'PRIVATE_VAULT_USER_DATA must be ignored outside development mode');
   });

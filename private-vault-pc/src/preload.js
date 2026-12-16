@@ -12,7 +12,25 @@ const id = v => {
   return v;
 };
 const num = v => (Number.isFinite(v) ? Number(v) : 0);
+const text = (v, max) => {
+  if (typeof v !== 'string' || v.length > max) throw new TypeError('bad text argument');
+  return v;
+};
+const optPassword = v => (v === null || v === undefined ? null : password(v));
+const contact = v => {
+  if (typeof v !== 'string' || !/^[0-9a-f]{32}$/.test(v)) throw new TypeError('bad contact argument');
+  return v;
+};
+const bytes = (v, max) => {
+  if (!(v instanceof Uint8Array) || v.length > max) throw new TypeError('bad data argument');
+  return v;
+};
 let progressCb = null;
+let shareProgressCb = null;
+ipcRenderer.on('pv:share-progress', (_e, d) => {
+  if (!shareProgressCb || !d || typeof d !== 'object') return;
+  shareProgressCb({ done: num(d.done), total: num(d.total), phase: d.phase === 'open' ? 'open' : 'seal' });
+});
 ipcRenderer.on('pv:import-progress', (_e, d) => {
   if (!progressCb || !d || typeof d !== 'object') return;
   const phase = ['encrypt', 'verify', 'remove'].includes(d.phase) ? d.phase : 'encrypt';
@@ -38,4 +56,31 @@ contextBridge.exposeInMainWorld('pv', Object.freeze({
   remove: itemId => ipcRenderer.invoke('pv:remove', id(itemId)),
   wipe: () => ipcRenderer.invoke('pv:wipe'),
   onImportProgress: cb => { progressCb = typeof cb === 'function' ? cb : null; },
+  // sharing (packages and vault codes only ever leave through the native save dialog)
+  identity: () => ipcRenderer.invoke('pv:identity'),
+  setName: name => ipcRenderer.invoke('pv:setName', text(name, 256)),
+  saveIdentity: () => ipcRenderer.invoke('pv:saveIdentity'),
+  openIdentity: () => ipcRenderer.invoke('pv:openIdentity'),
+  previewContact: s => ipcRenderer.invoke('pv:previewContact', text(s, 4096)),
+  // token: from previewContact (the main process remembers which code it showed); password: once per unlock
+  addContact: (token, label, pw) => ipcRenderer.invoke('pv:addContact', text(token, 64), text(label, 256), optPassword(pw)),
+  contacts: () => ipcRenderer.invoke('pv:contacts'),
+  removeContact: c => ipcRenderer.invoke('pv:removeContact', contact(c)),
+  send: (itemId, c, pw) => ipcRenderer.invoke('pv:send', id(itemId), contact(c), optPassword(pw)),
+  receive: () => ipcRenderer.invoke('pv:receive'),
+  onShareProgress: cb => { shareProgressCb = typeof cb === 'function' ? cb : null; },
+  // camera (permission exists only between cameraOpen and cameraClose, while unlocked)
+  cameraOpen: () => ipcRenderer.invoke('pv:cameraOpen'),
+  cameraClose: () => ipcRenderer.invoke('pv:cameraClose'),
+  photo: jpeg => ipcRenderer.invoke('pv:photo', bytes(jpeg, 64 * 1024 * 1024)),
+  recStart: withAudio => {
+    if (typeof withAudio !== 'boolean') throw new TypeError('bad argument');
+    return ipcRenderer.invoke('pv:recStart', withAudio);
+  },
+  recChunk: (rid, seq, data) => {
+    if (!Number.isSafeInteger(seq) || seq < 0) throw new TypeError('bad argument');
+    return ipcRenderer.invoke('pv:recChunk', text(rid, 64), seq, bytes(data, 16 * 1024 * 1024));
+  },
+  recStop: (rid, ms) => ipcRenderer.invoke('pv:recStop', text(rid, 64), num(ms)),
+  recAbort: rid => ipcRenderer.invoke('pv:recAbort', text(rid, 64)),
 }));

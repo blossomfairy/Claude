@@ -259,3 +259,19 @@ test('SEC-6: the OS-layer error names the Local State cause', async () => {
   await assert.rejects(vc.openKeyFile(keyFile, PASSWORD, layer), e => e.code === 'OS_LAYER' && /Local State/.test(e.message));
   await assert.rejects(vc.openKeyFile(keyFile, PASSWORD, null), e => e.code === 'OS_LAYER');
 });
+
+test('verifyPassword (sharing re-check): right/wrong while open, same delay as unlock, never while locked', async () => {
+  const v = new Vault(fresh());
+  v.init();
+  await v.create(PASSWORD);
+  assert.deepEqual(await v.verifyPassword(PASSWORD), { ok: true });
+  const w = await v.verifyPassword('wrong password 123');
+  assert.equal(w.code, 'WRONG_PASSWORD');
+  assert.equal((await v.verifyPassword(PASSWORD)).code, 'WAIT', 'a wrong re-check delays further guesses');
+  assert.ok(v.waitMs() > 0 && v.unlocked, 'the vault stays open');
+  await sleep(1050);
+  assert.deepEqual(await v.verifyPassword(PASSWORD), { ok: true });
+  assert.equal(v.waitMs(), 0, 'the right password clears the delay');
+  v.lock();
+  await assert.rejects(v.verifyPassword(PASSWORD), { code: 'LOCKED' });
+});

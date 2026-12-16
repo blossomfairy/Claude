@@ -1,11 +1,14 @@
 'use strict';
 const { app, BrowserWindow, Menu, ipcMain, powerMonitor, protocol, safeStorage, session } = require('electron');
 const electron = require('electron');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Vault, IMAGE_EXTS, VIDEO_EXTS, importFailReason } = require('./vault');
 const { backupLocalState, restoreLocalState } = require('./osstate');
+const { isInside } = require('./pathguard');
 const { VaultError, UUID_RE, CHUNK } = require('./vaultcrypto');
+const { ShareStore } = require('./contacts');
 
 const SCHEME = 'vault';
 const DEAD_PROXY = 'http://127.0.0.1:1';
@@ -17,6 +20,9 @@ const UI_FILES = {
   'app.js': 'text/javascript; charset=utf-8',
   'style.css': 'text/css; charset=utf-8',
 };
+// Vendored QR libraries (see vendor/VENDORED.md), served from the app's own origin like the UI files.
+const VENDOR_DIR = path.join(__dirname, '..', 'vendor');
+const VENDOR_FILES = { 'qrcode.js': ['qrcode-generator', 'qrcode.js'], 'jsQR.js': ['jsqr', 'jsQR.js'] };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; " +
   "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 // Development/test mode exists only when started as "electron <path>" (process.defaultApp). The shipped exe
@@ -32,10 +38,12 @@ if (!DEV) {
   const banned = ['remote-debugging-port', 'remote-debugging-pipe', 'remote-debugging-address', 'remote-allow-origins',
     'inspect', 'inspect-brk', 'inspect-port', 'inspect-wait', 'load-extension', 'disable-web-security', 'js-flags', 'no-sandbox',
     'renderer-cmd-prefix', 'utility-cmd-prefix', 'gpu-launcher', 'enable-logging', 'log-net-log', 'user-data-dir', 'disk-cache-dir',
-    'proxy-server', 'proxy-pac-url', 'host-resolver-rules', 'host-rules', 'force-webrtc-ip-handling-policy'];
-  const hit = banned.find(sw => app.commandLine.hasSwitch(sw));
-  if (hit) {
-    try { process.stderr.write(`Private Vault: refusing to start with --${hit}\n`); } catch { /* no console */ }
+    'proxy-server', 'proxy-pac-url', 'host-resolver-rules', 'host-rules', 'force-webrtc-ip-handling-policy',
+    // Fake capture switches: the first one even skips Electron's permission handler (camera/microphone without asking).
+    'use-fake-ui-for-media-stream', 'use-fake-device-for-media-stream', 'use-file-for-fake-video-capture', 'use-file-for-fake-audio-capture'];
+  const hits = banned.filter(sw => app.commandLine.hasSwitch(sw));
+  if (hits.length) {
+    try { process.stderr.write(`Private Vault: refusing to start with ${hits.map(h => '--' + h).join(' ')}\n`); } catch { /* no console */ }
     app.exit(1);
   }
 } else if (process.env.PRIVATE_VAULT_USER_DATA) {
@@ -75,6 +83,7 @@ protocol.registerSchemesAsPrivileged([
 
 let win = null;
 let vault = null;
+let share = null;
 let ses = null;
 let dialogOpen = false;
 let dialogGen = -1;      // vault.gen when the import picker was opened
@@ -83,7 +92,17 @@ let importing = false;
 let idleMs = 3 * 60 * 1000;
 let idleTimer = null;
 const readers = new Set();
-const stats = { range206: 0, full200: 0, locks: 0 };
+const stats = { range206: 0, full200: 0, locks: 0, permissions: [] };
+// The camera may be used only while the camera (or QR scan) screen is open and the vault is unlocked; the
+// microphone only while a recording with sound is running.
+const camera = { open: false, audio: false };
+let recording = null; // { rid, seq, rec, inFlight }
+// Sharing decisions belong to the main process, not the page: a contact can be added only from the code that was
+// last previewed (one-time token, the safety code computed here), and adding a contact or sending an item needs
+// the vault password once per unlock plus a native confirmation that names the contact and its safety code.
+let pendingContact = null; // { token, idString, name, safetyCode, gen }
+let shareAuthGen = -1;     // vault.gen in which the password was re-entered for sharing
+const MAX_REC_PIECE = 16 * 1024 * 1024;
 
 function osLayer() {
   try {
@@ -111,9 +130,18 @@ function saveOsState() {
   try { if (vault && vault.unlocked && vault.osLayerActive()) backupLocalState(app.getPath('userData'), VAULT_ROOT); } catch { /* best effort */ }
 }
 
+function closeCamera() {
+  camera.open = false;
+  camera.audio = false;
+  recording = null; // vault.lock() / rec.abort() discard what was written
+}
+
 function lockVault() {
   clearTimeout(idleTimer);
   idleTimer = null;
+  closeCamera();
+  pendingContact = null;
+  shareAuthGen = -1;
   if (!vault) return;
   const wasUnlocked = vault.unlocked;
   const pending = vault.busyKdf;      // an unlock/create is deriving the key right now
@@ -198,6 +226,12 @@ async function serve(request) {
     });
   }
 
+  if (area === 'vendor') {
+    if (!Object.hasOwn(VENDOR_FILES, name)) return plain(404);
+    const body = await fs.promises.readFile(path.join(VENDOR_DIR, ...VENDOR_FILES[name]));
+    return new Response(body, { status: 200, headers: { ...NO_STORE, 'Content-Type': 'text/javascript; charset=utf-8' } });
+  }
+
   if (area !== 'media' && area !== 'thumb') return plain(404);
   if (!UUID_RE.test(name)) return plain(400);
   if (!vault.unlocked) return plain(403);
@@ -238,11 +272,27 @@ async function serve(request) {
 
 // ---------- session + window hardening ----------
 
+/** The only permission ever granted: camera (and microphone while recording with sound) for the app's own page. */
+function mediaAllowed(wc, perm, details) {
+  if (perm !== 'media' || !details || details.isMainFrame !== true) return false;
+  if (!win || win.isDestroyed() || wc !== win.webContents || wc.getURL() !== INDEX_URL) return false;
+  if (details.requestingUrl !== INDEX_URL) return false;
+  if (!vault || !vault.unlocked || !camera.open || !win.isVisible() || win.isMinimized()) return false;
+  const types = Array.isArray(details.mediaTypes) ? details.mediaTypes : [];
+  return types.length > 0 && types.every(t => t === 'video' || (t === 'audio' && camera.audio));
+}
+
 function hardenSession(s, allowApp) {
   s.webRequest.onBeforeRequest((details, cb) => {
     cb({ cancel: !(allowApp && details.url.startsWith(ORIGIN + '/')) }); // only the app's own scheme, nothing else, ever
   });
-  s.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+  s.setPermissionRequestHandler((wc, perm, cb, details) => {
+    const ok = allowApp && mediaAllowed(wc, perm, details);
+    if (TEST && stats.permissions.length < 200) {
+      stats.permissions.push({ perm, types: (details && details.mediaTypes) || [], ok });
+    }
+    cb(ok);
+  });
   s.setPermissionCheckHandler(() => false);
   s.setDevicePermissionHandler(() => false);
   s.setDisplayMediaRequestHandler((_req, cb) => cb(null));
@@ -256,6 +306,7 @@ app.on('web-contents-created', (_e, wc) => {
   wc.setWindowOpenHandler(() => ({ action: 'deny' }));
   wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   wc.on('will-navigate', e => e.preventDefault());
+  wc.on('did-start-loading', closeCamera); // a reload (every lock does one) ends camera access
   wc.on('will-frame-navigate', e => e.preventDefault());
   wc.on('will-redirect', e => e.preventDefault());
   wc.on('will-attach-webview', e => e.preventDefault());
@@ -361,8 +412,10 @@ function registerIpc() {
     }
     if (!answer || answer.response !== 1) throw new VaultError('CANCELLED', 'wipe cancelled');
     clearTimeout(idleTimer);
-    vault.lock(); // stops readers and a running import at their next chunk
+    vault.lock(); // stops readers, a running import and a recording at their next chunk
+    closeCamera();
     await Promise.all([...readers].map(r => r.close()));
+    await vault.settle();
     readers.clear();
     for (let i = 0; importing && i < 100; i++) await new Promise(r => setTimeout(r, 50));
     try {
@@ -437,6 +490,268 @@ function registerIpc() {
     }
     return out;
   });
+
+  // ---------- sharing ----------
+  const str = (v, max) => { if (typeof v !== 'string' || v.length > max) throw new VaultError('BAD_ARGS', 'bad arguments'); return v; };
+  const contactArg = v => { if (typeof v !== 'string' || !/^[0-9a-f]{32}$/.test(v)) throw new VaultError('BAD_ARGS', 'bad arguments'); return v; };
+  const one = (a, check) => { if (a.length !== 1) throw new VaultError('BAD_ARGS', 'bad arguments'); return check(a[0]); };
+
+  handle('pv:identity', async (...a) => {
+    noArgs(a);
+    const r = await share.identity();
+    return { ok: true, string: r.string, name: r.name, isDefaultName: r.isDefaultName, changed: r.changed, warning: r.warning };
+  });
+  handle('pv:setName', async (...a) => { await share.setName(one(a, v => str(v, 256))); return { ok: true }; });
+  handle('pv:saveIdentity', async (...a) => {
+    noArgs(a);
+    const { string } = await share.identity();
+    const r = await picker(() => electron.dialog.showSaveDialog(win, {
+      title: 'Save my vault code', defaultPath: 'my-vault-code.pvid', filters: [{ name: 'Vault code', extensions: ['pvid'] }],
+      properties: ['dontAddToRecent', 'showOverwriteConfirmation'],
+    }));
+    if (!r || r.canceled || typeof r.filePath !== 'string' || !r.filePath) return { ok: false, code: 'CANCELLED' };
+    const file = withExt(r.filePath, '.pvid');
+    await fs.promises.writeFile(file, string + '\n', { mode: 0o644 });
+    return { ok: true };
+  });
+  handle('pv:openIdentity', async (...a) => {
+    noArgs(a);
+    vault.requireKey();
+    const r = await picker(() => electron.dialog.showOpenDialog(win, {
+      title: 'Open a vault code', properties: ['openFile', 'dontAddToRecent'], filters: [{ name: 'Vault code', extensions: ['pvid', 'txt'] }],
+    }));
+    if (!r || r.canceled || !Array.isArray(r.filePaths) || typeof r.filePaths[0] !== 'string') return { ok: false, code: 'CANCELLED' };
+    const fh = await fs.promises.open(r.filePaths[0], 'r');
+    try {
+      const buf = Buffer.alloc(1024);
+      const { bytesRead } = await fh.read(buf, 0, buf.length, 0);
+      return { ok: true, string: buf.subarray(0, bytesRead).toString('utf8').trim().slice(0, 400) };
+    } finally {
+      await fh.close();
+    }
+  });
+  handle('pv:previewContact', async (...a) => {
+    const idString = one(a, v => str(v, 4096)).trim();
+    pendingContact = null;
+    const r = await share.preview(idString);
+    if (r.known) return { ok: true, name: r.name, safetyCode: r.safetyCode, known: true };
+    pendingContact = { token: crypto.randomUUID(), idString, name: r.name, safetyCode: r.safetyCode, gen: vault.gen };
+    return { ok: true, name: r.name, safetyCode: r.safetyCode, known: false, token: pendingContact.token };
+  });
+  handle('pv:addContact', async (...a) => {
+    if (a.length !== 3) throw new VaultError('BAD_ARGS', 'bad arguments');
+    const token = str(a[0], 64), labelIn = str(a[1], 256), password = pwArg(a[2]);
+    const p = pendingContact;
+    if (!p || p.token !== token || p.gen !== vault.gen) throw new VaultError('NO_PREVIEW', 'Check the vault code again first.');
+    await requireShareAuth(password);
+    const label = await share.labelFor(labelIn, p.name);
+    if (pendingContact !== p) throw new VaultError('NO_PREVIEW', 'Check the vault code again first.');
+    pendingContact = null; // single use, whatever the answer
+    const yes = await nativeConfirm({
+      title: 'Add contact', message: `Add "${label}" as a trusted contact?`,
+      detail: `Name in their vault code: ${p.name || '(none)'}\n\nSafety code:\n${p.safetyCode}\n\n` +
+        'Add only if the other person\'s screen shows exactly this safety code, compared in person or on a voice call you trust. ' +
+        'Packages from this vault will then be accepted, and you can send items to it.',
+      buttons: ['Cancel', 'Add contact'],
+    });
+    if (!yes) return { ok: false, code: 'CANCELLED', message: 'The contact was not added.' };
+    return { ok: true, contact: await share.addContact(p.idString, label, p.safetyCode) };
+  });
+  handle('pv:contacts', async (...a) => { noArgs(a); return { ok: true, contacts: await share.contacts() }; });
+  handle('pv:removeContact', async (...a) => { await share.removeContact(one(a, contactArg)); return { ok: true }; });
+  handle('pv:send', async (...a) => {
+    if (a.length !== 3 || typeof a[0] !== 'string' || !UUID_RE.test(a[0])) throw new VaultError('BAD_ARGS', 'bad arguments');
+    const itemId = a[0];
+    const contact = await share.findContact(contactArg(a[1]));
+    const password = pwArg(a[2]);
+    const meta = await vault.itemMeta(itemId);
+    await requireShareAuth(password);
+    const code = await share.safetyCodeFor(contact);
+    const yes = await nativeConfirm({
+      title: 'Send to contact', message: `Send "${String(meta.name).slice(0, 120)}" to ${contact.name}?`,
+      detail: `Contact: ${contact.name}${contact.codeName && contact.codeName !== contact.name ? ` (name in their code: ${contact.codeName})` : ''}\n` +
+        `Safety code: ${code}\n\n` +
+        'Next you choose where to save an encrypted package that only this contact\'s vault can open. ' +
+        'Once it has been sent you cannot take it back, and the recipient can keep or photograph it.',
+      buttons: ['Cancel', 'Continue'],
+    });
+    if (!yes) return { ok: false, code: 'CANCELLED' };
+    const r = await picker(() => electron.dialog.showSaveDialog(win, {
+      title: `Save the encrypted package for ${contact.name}`, defaultPath: 'vault-item.pvshare',
+      filters: [{ name: 'Private Vault package', extensions: ['pvshare'] }], properties: ['dontAddToRecent', 'showOverwriteConfirmation'],
+    }));
+    if (!r || r.canceled || typeof r.filePath !== 'string' || !r.filePath) return { ok: false, code: 'CANCELLED' };
+    const file = withExt(r.filePath, '.pvshare');
+    return busy(async () => {
+      const out = await share.send(itemId, contact, file, progressTo('pv:share-progress', 'seal'));
+      return { ok: true, size: out.size, to: contact.name };
+    });
+  });
+  handle('pv:receive', async (...a) => {
+    noArgs(a);
+    vault.requireKey();
+    const r = await picker(() => electron.dialog.showOpenDialog(win, {
+      title: 'Receive a Private Vault package', properties: ['openFile', 'dontAddToRecent'],
+      filters: [{ name: 'Private Vault package', extensions: ['pvshare'] }],
+    }));
+    if (!r || r.canceled || !Array.isArray(r.filePaths) || typeof r.filePaths[0] !== 'string') return { ok: false, code: 'CANCELLED' };
+    return busy(async () => {
+      const out = await share.receive(r.filePaths[0], progressTo('pv:share-progress', 'open'));
+      return { ok: true, id: out.id, name: out.name.slice(0, 255), from: out.from };
+    });
+  });
+
+  // ---------- camera ----------
+  handle('pv:cameraOpen', (...a) => { noArgs(a); vault.requireKey(); camera.open = true; camera.audio = false; resetIdle(); return { ok: true }; });
+  handle('pv:cameraClose', (...a) => {
+    noArgs(a);
+    if (recording) recording.rec.abort();
+    closeCamera();
+    return { ok: true };
+  });
+  handle('pv:photo', async (...a) => {
+    const bytes = one(a, v => v);
+    if (!(bytes instanceof Uint8Array) || bytes.length < 4 || bytes.length > MAX_PHOTO || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+      throw new VaultError('BAD_ARGS', 'bad photo');
+    }
+    vault.requireKey();
+    if (!camera.open) throw new VaultError('CAMERA_CLOSED', 'the camera is not open');
+    const buf = Buffer.from(bytes);
+    try {
+      const id = await vault.storeStream([buf], () => ({ mime: 'image/jpeg', name: `Photo ${stamp()}.jpg`, added: Date.now() }));
+      resetIdle();
+      return { ok: true, id };
+    } finally {
+      buf.fill(0);
+    }
+  });
+  handle('pv:recStart', (...a) => {
+    const withAudio = one(a, v => { if (typeof v !== 'boolean') throw new VaultError('BAD_ARGS', 'bad arguments'); return v; });
+    vault.requireKey();
+    if (!camera.open) throw new VaultError('CAMERA_CLOSED', 'the camera is not open');
+    if (recording) throw new VaultError('BUSY', 'already recording');
+    const rec = vault.beginRecording({ mime: 'video/webm', name: `Video ${stamp()}.webm` });
+    recording = { rid: crypto.randomUUID(), seq: 0, rec };
+    camera.audio = withAudio;
+    resetIdle();
+    return { ok: true, rid: recording.rid };
+  });
+  const recArg = rid => {
+    if (!recording || typeof rid !== 'string' || rid !== recording.rid) throw new VaultError('NO_RECORDING', 'no such recording');
+    return recording;
+  };
+  handle('pv:recChunk', async (...a) => {
+    if (a.length !== 3 || !Number.isSafeInteger(a[1]) || !(a[2] instanceof Uint8Array)) throw new VaultError('BAD_ARGS', 'bad arguments');
+    const r = recArg(a[0]);
+    // One piece at a time: a page that fires pieces without waiting would otherwise queue them all in memory.
+    if (a[1] !== r.seq || r.inFlight || a[2].length > MAX_REC_PIECE) {
+      r.rec.abort();
+      recording = null;
+      throw new VaultError('ORDER', 'recording data arrived out of order');
+    }
+    r.seq++;
+    r.inFlight = true;
+    resetIdle(); // a running recording is activity: the idle lock must not cut it off
+    try {
+      await r.rec.push(a[2]);
+    } finally {
+      r.inFlight = false;
+    }
+    return { ok: true };
+  });
+  handle('pv:recStop', async (...a) => {
+    if (a.length !== 2 || typeof a[1] !== 'number' || !Number.isFinite(a[1]) || a[1] < 0) throw new VaultError('BAD_ARGS', 'bad arguments');
+    const r = recArg(a[0]);
+    recording = null;
+    camera.audio = false;
+    const out = await r.rec.finish(a[1]);
+    resetIdle();
+    return { ok: true, id: out.id, durationKnown: out.durationKnown };
+  });
+  handle('pv:recAbort', async (...a) => {
+    const r = one(a, recArg);
+    recording = null;
+    camera.audio = false;
+    await r.rec.abort();
+    return { ok: true };
+  });
+}
+
+const MAX_PHOTO = 64 * 1024 * 1024;
+const pwArg = v => { if (v === null) return null; if (!isPassword(v)) throw new VaultError('BAD_ARGS', 'bad arguments'); return v; };
+/** Sharing needs the vault password once per unlock: someone at an unlocked PC cannot add a contact or send. */
+async function requireShareAuth(password) {
+  vault.requireKey();
+  if (shareAuthGen === vault.gen) return;
+  if (password === null) throw new VaultError('NEED_PASSWORD', 'Enter your vault password to allow sharing until the vault locks.');
+  const gen = vault.gen;
+  const r = await vault.verifyPassword(password);
+  if (!r.ok) {
+    if (r.code === 'LOCKED') throw new VaultError('LOCKED', 'vault was locked');
+    throw new VaultError('WRONG_PASSWORD', `Wrong password.${r.waitMs > 0 ? ` Try again in ${Math.ceil(r.waitMs / 1000)} s.` : ''}`);
+  }
+  if (vault.gen !== gen) throw new VaultError('LOCKED', 'vault was locked');
+  shareAuthGen = gen;
+  resetIdle();
+}
+/** A yes/no question asked in a native dialog owned by this process: script in the page cannot answer it. */
+async function nativeConfirm(opts) {
+  if (confirming) throw new VaultError('BUSY', 'already asking');
+  confirming = true;
+  const gen = vault.gen;
+  let answer;
+  try {
+    answer = await electron.dialog.showMessageBox(win, { type: 'question', defaultId: 0, cancelId: 0, noLink: true, ...opts });
+  } finally {
+    confirming = false;
+  }
+  if (vault.gen !== gen || !vault.unlocked) throw new VaultError('LOCKED', 'vault was locked');
+  resetIdle();
+  return !!answer && answer.response === 1;
+}
+const pad2 = x => String(x).padStart(2, '0');
+function stamp(d = new Date()) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}.${pad2(d.getMinutes())}.${pad2(d.getSeconds())}`;
+}
+function withExt(p, ext) {
+  const file = p.toLowerCase().endsWith(ext) ? p : p + ext;
+  if (isInside(app.getPath('userData'), file) || isInside(VAULT_ROOT, file)) throw new VaultError('BAD_FILE', 'Choose a folder outside the app data folder.');
+  return file;
+}
+/**
+ * Runs a native file dialog. While it is open, minimize/hide do not lock (the dialog can cause them), but the
+ * idle timer keeps running; if the vault was locked in the meantime the result is discarded.
+ */
+async function picker(show) {
+  vault.requireKey();
+  if (importing || dialogOpen) throw new VaultError('BUSY', 'another operation is running');
+  dialogOpen = true;
+  dialogGen = vault.gen;
+  resetIdle();
+  let r;
+  try {
+    r = await show();
+  } finally {
+    dialogOpen = false;
+  }
+  if (vault.gen !== dialogGen || !vault.unlocked) throw new VaultError('LOCKED', 'vault was locked');
+  resetIdle();
+  return r;
+}
+async function busy(fn) {
+  if (importing) throw new VaultError('BUSY', 'another operation is running');
+  importing = true;
+  try { return await fn(); } finally { importing = false; resetIdle(); }
+}
+function progressTo(channel, phase) {
+  let last = 0;
+  return (done, total) => {
+    const now = Date.now();
+    if (now - last < 150) return;
+    last = now;
+    resetIdle();
+    if (win && !win.isDestroyed()) win.webContents.send(channel, { done, total, phase });
+  };
 }
 
 // ---------- start ----------
@@ -451,6 +766,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   vault = new Vault(VAULT_ROOT, osLayer);
   vault.init();
+  share = new ShareStore(vault);
 
   hardenSession(session.defaultSession, false);          // nothing uses it; block it completely
   ses = session.fromPartition('vault', { cache: false }); // no "persist:" prefix => in-memory only
@@ -468,6 +784,7 @@ app.whenReady().then(() => {
       setIdleMs: ms => { idleMs = ms; resetIdle(); },
       keyRef: () => vault.key,
       state: () => ({ unlocked: vault.unlocked, keyIsNull: vault.key === null, readers: readers.size, dialogOpen }),
+      camera: () => ({ ...camera, recording: !!recording, vaultRecordings: vault.recordings.size }),
     };
   }
 

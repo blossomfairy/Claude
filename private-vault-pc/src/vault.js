@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const fsp = fs.promises;
 const path = require('node:path');
 const vc = require('./vaultcrypto');
+const { WebmFixer } = require('./webm');
 const { VaultError, UUID_RE, CHUNK } = vc;
 
 // ext -> [mime, isVideo]. Formats Chromium cannot decode still import; they get a placeholder tile.
@@ -16,7 +17,8 @@ const TYPES = {
 };
 const IMAGE_EXTS = Object.keys(TYPES).filter(e => TYPES[e].startsWith('image/'));
 const VIDEO_EXTS = Object.keys(TYPES).filter(e => TYPES[e].startsWith('video/'));
-const MIMES = new Set(Object.values(TYPES));
+const MIMES = new Set([...Object.values(TYPES), 'video/quicktime']); // quicktime: may arrive from an iPhone vault
+const MAX_RECORD_PIECE = 16 * 1024 * 1024; // one MediaRecorder timeslice (1 s) is far smaller
 const MAX_THUMB = 400 * 1024;
 const MAX_META = 64 * 1024;
 const MAX_DELAY_MS = 5 * 60 * 1000;
@@ -38,6 +40,8 @@ class Vault {
     this.gen = 0;          // bumped on every lock; long operations compare it to detect a lock
     this.busyKdf = false;
     this.getKey = () => this.requireKey();
+    this.lockHooks = [];          // called synchronously by lock() (e.g. the sharing store zeroes its keys)
+    this.recordings = new Set();  // camera recordings being written; a lock aborts and discards them
   }
 
   init() {
@@ -53,6 +57,8 @@ class Vault {
         try { fs.rmSync(path.join(this.items, f), { recursive: true, force: true }); } catch { /* retried on the next start */ }
       }
       try { fs.rmSync(this.attemptsPath, { force: true }); } catch { /* same */ }
+      try { fs.rmSync(path.join(this.root, 'share.pvd'), { force: true }); } catch { /* same */ }
+      try { fs.rmSync(path.join(this.root, 'share.ver'), { force: true }); } catch { /* same */ }
     }
     const names = new Set(fs.readdirSync(this.items));
     for (const f of names) {
@@ -74,6 +80,13 @@ class Vault {
     if (this.key) this.key.fill(0);
     this.key = null;
     this.gen++;
+    for (const h of this.lockHooks) { try { h(); } catch { /* a hook must never stop the lock */ } }
+    for (const r of this.recordings) r.abort();
+  }
+
+  /** Resolves once every recording that was running has been finished or discarded. */
+  async settle() {
+    await Promise.allSettled([...this.recordings].map(r => r.settled));
   }
 
   // ---------- password ----------
@@ -129,12 +142,43 @@ class Vault {
       this.key = dataKey;
       return { ok: true };
     } catch (e) {
-      if (e instanceof SyntaxError) throw new VaultError('BAD_KEYFILE', 'key file is damaged');
-      if (!(e instanceof VaultError) || e.code !== 'WRONG_PASSWORD') throw e;
-      const fails = this.readAttempts().fails + 1;
-      const delay = Math.min(1000 * 2 ** Math.min(fails - 1, 20), MAX_DELAY_MS);
-      await vc.writeFileAtomic(this.attemptsPath, JSON.stringify({ fails, notBefore: Date.now() + delay }));
-      return { ok: false, code: 'WRONG_PASSWORD', waitMs: delay };
+      return this.failedAttempt(e);
+    } finally {
+      this.busyKdf = false;
+    }
+  }
+
+  async failedAttempt(e) {
+    if (e instanceof SyntaxError) throw new VaultError('BAD_KEYFILE', 'key file is damaged');
+    if (!(e instanceof VaultError) || e.code !== 'WRONG_PASSWORD') throw e;
+    const fails = this.readAttempts().fails + 1;
+    const delay = Math.min(1000 * 2 ** Math.min(fails - 1, 20), MAX_DELAY_MS);
+    await vc.writeFileAtomic(this.attemptsPath, JSON.stringify({ fails, notBefore: Date.now() + delay }));
+    return { ok: false, code: 'WRONG_PASSWORD', waitMs: delay };
+  }
+
+  /**
+   * Re-checks the password while the vault is open (before sharing is allowed). Same delay after wrong attempts
+   * as unlock(), so it is no faster way to guess. Returns { ok: true } or { ok: false, code, waitMs }.
+   */
+  async verifyPassword(password) {
+    this.requireKey();
+    if (this.busyKdf) throw new VaultError('BUSY', 'busy');
+    const wait = this.waitMs();
+    if (wait > 0) return { ok: false, code: 'WAIT', waitMs: wait };
+    this.busyKdf = true;
+    const gen = this.gen;
+    try {
+      const keyFile = JSON.parse(await fsp.readFile(this.keyPath, 'utf8'));
+      const k = await vc.openKeyFile(keyFile, password, this.getOsLayer());
+      const same = this.gen === gen && !!this.key && k.length === this.key.length && crypto.timingSafeEqual(k, this.key);
+      k.fill(0);
+      if (this.gen !== gen || !this.key) return { ok: false, code: 'LOCKED', waitMs: 0 };
+      if (!same) throw new VaultError('WRONG_PASSWORD');
+      await fsp.rm(this.attemptsPath, { force: true });
+      return { ok: true };
+    } catch (e) {
+      return this.failedAttempt(e);
     } finally {
       this.busyKdf = false;
     }
@@ -244,6 +288,129 @@ class Vault {
     }
   }
 
+  async itemMeta(id) {
+    const m = JSON.parse((await vc.decryptAll(this.getKey, checkId(id), 'meta', this.file(id, 'meta'), MAX_META)).toString('utf8'));
+    return { name: String(m.name || ''), mime: String(m.mime || 'application/octet-stream'), added: Number(m.added) || 0, size: Number(m.size) || 0 };
+  }
+
+  /**
+   * Stores a new item from an async iterable of plaintext Buffers (camera photo, received package).
+   * Same guarantees as importFile: encrypted while streaming, re-read and authenticated, metadata written last,
+   * and on any failure (including a lock) nothing of the item is left. getMeta() is called only after the
+   * source has been fully consumed and verified, so a source may decide its metadata (or fail) at its end.
+   */
+  async storeStream(source, getMeta, onProgress = () => {}) {
+    this.requireKey();
+    const gen = this.gen;
+    const alive = () => { if (this.gen !== gen || !this.key) throw new VaultError('LOCKED', 'vault was locked'); };
+    const id = crypto.randomUUID();
+    const bin = this.file(id, 'bin');
+    const metaFile = this.file(id, 'meta');
+    try {
+      const enc = await vc.encryptStream(this.getKey, id, 'bin', source, bin);
+      alive();
+      const check = await vc.verifyFile(this.getKey, id, 'bin', bin, (d, t) => { alive(); onProgress(d, t); });
+      if (check.size !== enc.size || check.sha256 !== enc.sha256) throw new VaultError('VERIFY', 'verification failed');
+      alive();
+      const m = getMeta();
+      const meta = { name: String(m.name || '').slice(0, 255), mime: String(m.mime), size: enc.size, added: Number.isFinite(m.added) ? m.added : Date.now() };
+      await vc.encryptBytes(this.getKey, id, 'meta', Buffer.from(JSON.stringify(meta), 'utf8'), metaFile);
+      alive();
+      return id;
+    } catch (e) {
+      await this.discard(id);
+      throw e;
+    }
+  }
+
+  async discard(id) {
+    for (const k of ['meta', 'bin', 'thm']) await fsp.rm(this.file(id, k), { force: true }).catch(() => {});
+    await fsp.rm(this.file(id, 'bin') + '.tmp', { force: true }).catch(() => {});
+  }
+
+  /**
+   * Starts a camera recording that is encrypted as it arrives. Returns { id, push(buf), finish(fallbackMs), abort(), settled }.
+   * Pieces must be pushed in order. The item becomes visible only when finish() completes; abort(), a lock, a wipe
+   * or any error discards everything written so far. A WebM's duration is filled in at the end (see webm.js).
+   */
+  beginRecording({ mime, name }) {
+    this.requireKey();
+    if (mime !== 'video/webm') throw new VaultError('BAD_TYPE', 'unsupported recording type');
+    const gen = this.gen;
+    const alive = () => { if (this.gen !== gen || !this.key) throw new VaultError('LOCKED', 'vault was locked'); };
+    const id = crypto.randomUUID();
+    const bin = this.file(id, 'bin');
+    const pipe = new Pipe();
+    const fixer = new WebmFixer();
+    const started = Date.now();
+    let state = 'open';
+    let finishing = null;
+    let resolveSettled;
+    const writing = vc.encryptStream(this.getKey, id, 'bin', pipe, bin);
+    writing.catch(e => pipe.fail(e)); // e.g. disk full: later pushes fail instead of waiting for space forever
+    const rec = {
+      id,
+      settled: new Promise(r => { resolveSettled = r; }),
+      push: async buf => {
+        if (state !== 'open') throw new VaultError('CLOSED', 'recording is not running');
+        alive();
+        if (!(buf instanceof Uint8Array) || buf.length > MAX_RECORD_PIECE) throw new VaultError('BAD_ARGS', 'bad recording data');
+        const out = fixer.push(Buffer.from(buf));
+        if (out.length) await pipe.push(out);
+      },
+      finish: fallbackMs => {
+        if (state !== 'open') return Promise.reject(new VaultError('CLOSED', 'recording is not running'));
+        state = 'finishing';
+        finishing = (async () => {
+          try {
+            const rest = fixer.end();
+            if (rest.length) pipe.push(rest).catch(() => {});
+            pipe.end();
+            const enc = await writing;
+            alive();
+            const off = fixer.durationOffset;
+            const ms = Number.isFinite(fallbackMs) ? fallbackMs : Date.now() - started;
+            const d = off !== null && off + 8 <= Math.min(enc.size, CHUNK) ? fixer.duration(ms) : null;
+            if (d) {
+              const b = Buffer.alloc(8);
+              b.writeDoubleBE(d);
+              await vc.patchChunk(this.getKey, id, 'bin', bin, 0, off, b);
+              alive();
+            }
+            const check = await vc.verifyFile(this.getKey, id, 'bin', bin, () => alive());
+            if (check.size !== enc.size || (!d && check.sha256 !== enc.sha256)) throw new VaultError('VERIFY', 'verification failed');
+            alive();
+            const meta = { name: String(name).slice(0, 255), mime, size: enc.size, added: Date.now() };
+            await vc.encryptBytes(this.getKey, id, 'meta', Buffer.from(JSON.stringify(meta), 'utf8'), this.file(id, 'meta'));
+            alive();
+            return { id, size: enc.size, durationKnown: !!d };
+          } catch (e) {
+            await this.discard(id);
+            throw e;
+          } finally {
+            state = 'done';
+            this.recordings.delete(rec);
+            resolveSettled();
+          }
+        })();
+        return finishing;
+      },
+      abort: async () => {
+        if (state === 'done') return;
+        if (state === 'finishing') { pipe.fail(new VaultError('CANCELLED', 'recording discarded')); await finishing.catch(() => {}); return; }
+        state = 'aborting';
+        pipe.fail(new VaultError('CANCELLED', 'recording discarded'));
+        await writing.catch(() => {});
+        await this.discard(id);
+        state = 'done';
+        this.recordings.delete(rec);
+        resolveSettled();
+      },
+    };
+    this.recordings.add(rec);
+    return rec;
+  }
+
   /** bytes: JPEG thumbnail made by the renderer, or null = "this item cannot be previewed". */
   async setThumb(id, bytes) {
     this.requireKey();
@@ -294,6 +461,51 @@ class Vault {
       throw new VaultError('WIPE_INCOMPLETE', this.exists
         ? 'The key file could not be deleted. Close other programs, restart the app and wipe again.'
         : 'The key was destroyed, but some encrypted files could not be deleted. Restart the app to finish removing them.');
+    }
+  }
+}
+
+/** In-order byte queue between an IPC producer and encryptStream, with back-pressure. */
+class Pipe {
+  constructor(limit = 8 * CHUNK) {
+    this.q = [];
+    this.bytes = 0;
+    this.limit = limit;
+    this.ended = false;
+    this.err = null;
+    this.wake = null;
+    this.space = [];
+  }
+  push(b) {
+    if (this.err) return Promise.reject(this.err);
+    this.q.push(b);
+    this.bytes += b.length;
+    this.signal();
+    if (this.bytes <= this.limit) return Promise.resolve();
+    return new Promise(r => this.space.push(r));
+  }
+  end() { this.ended = true; this.signal(); }
+  fail(e) {
+    if (!this.err) this.err = e;
+    for (const b of this.q) b.fill(0);
+    this.q = [];
+    this.bytes = 0;
+    this.signal();
+    for (const r of this.space.splice(0)) r();
+  }
+  signal() { const w = this.wake; this.wake = null; if (w) w(); }
+  async *[Symbol.asyncIterator]() {
+    for (;;) {
+      if (this.err) throw this.err;
+      if (this.q.length) {
+        const b = this.q.shift();
+        this.bytes -= b.length;
+        if (this.bytes <= this.limit) for (const r of this.space.splice(0)) r();
+        yield b;
+        continue;
+      }
+      if (this.ended) return;
+      await new Promise(r => { this.wake = r; });
     }
   }
 }
@@ -398,4 +610,4 @@ function importFailReason(err) {
   }
 }
 
-module.exports = { Vault, TYPES, IMAGE_EXTS, VIDEO_EXTS, checkId, destroyFile, destroyOriginal, importFailReason };
+module.exports = { Vault, Pipe, TYPES, IMAGE_EXTS, VIDEO_EXTS, checkId, destroyFile, destroyOriginal, importFailReason };

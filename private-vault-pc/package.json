@@ -9,10 +9,11 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/crypto.test.js test/vault.test.js",
-    "test:e2e": "node --test --test-timeout=300000 test/e2e.test.js",
+    "test": "node --test test/crypto.test.js test/vault.test.js test/pvshare.test.js test/share-store.test.js test/vendor.test.js",
+    "test:e2e": "node --test --test-concurrency=1 --test-timeout=300000 test/e2e.test.js test/e2e-share.test.js",
     "dist:win": "electron-builder --win portable zip --x64",
-    "dist:dir": "electron-builder --win dir --x64"
+    "dist:dir": "electron-builder --win dir --x64",
+    "test:electron": "node test/electron-runtime.js"
   },
   "build": {
     "appId": "com.privatevault.pc",
@@ -21,6 +22,8 @@
     "files": [
       "src/**/*",
       "renderer/**/*",
+      "vendor/**/*.js",
+      "vendor/**/LICENSE",
       "package.json"
     ],
     "directories": {
