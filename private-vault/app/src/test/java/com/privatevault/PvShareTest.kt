@@ -45,7 +45,7 @@ class PvShareTest {
         assertEquals(2, list(v["identity"]).size)
         assertEquals(4, list(v["identityInvalid"]).size)
         assertEquals(3, list(v["safetyCode"]).size)
-        assertEquals(2, list(v["packagesValid"]).size)
+        assertEquals(5, list(v["packagesValid"]).size)
         assertEquals(7, list(v["packagesInvalid"]).size)
     }
 
@@ -105,6 +105,52 @@ class PvShareTest {
         assertEquals((m["added"] as Number).toLong(), o.meta.added)
         assertEquals(e["mediaHex"], hex(media))
         assertArrayEquals(alice.pub, o.senderSignPub)
+        assertEquals(e["name"] as String, (e["rotation"] as Long).toInt(), o.meta.rot)
+    }
+
+    @Test fun rotationIsOnlyTheIntegers0To270() {
+        for (r in listOf(0L, 90L, 180L, 270L)) assertEquals(r.toInt(), PvShare.displayRotation(r))
+        for (bad in listOf<Any?>(null, "90", 45L, 90.5, -90L, 360L, 90.0001, Double.NaN, Double.POSITIVE_INFINITY, 1e30, true, false, listOf(90L), mapOf("a" to 90L)))
+            assertEquals(bad.toString(), 0, PvShare.displayRotation(bad))
+        for (json in listOf("90.5", "9.05e1", "\"90\"", "null", "true", "-90", "-90.0", "45", "450", "1e300", "90000000000000000090"))
+            assertEquals(json, 0, PvShare.displayRotation(obj(PvShare.Json.parse("{\"rot\":$json}"))["rot"]))
+        // Same answer as the reference (JS numbers): 90.0, 9e1 and 900e-1 are the number 90.
+        for ((json, r) in listOf("90.0" to 90, "9e1" to 90, "900e-1" to 90, "1.8e2" to 180, "270.000" to 270, "0.0" to 0))
+            assertEquals(json, r, PvShare.displayRotation(obj(PvShare.Json.parse("{\"rot\":$json}"))["rot"]))
+    }
+
+    /** Item metadata is read with org.json: older items have no "rot" (opt gives null), newer ones an Int. */
+    @Test fun storedItemRotationIsBackwardCompatible() {
+        assertEquals(0, PvShare.displayRotation(null))
+        assertEquals(90, PvShare.displayRotation(90))
+        assertEquals(270, PvShare.displayRotation(270))
+        assertEquals(0, PvShare.displayRotation(45))
+        assertEquals(0, PvShare.displayRotation("180"))
+    }
+
+    @Test fun sealIncludesRotOnlyWhenNonZero() {
+        assertEquals("{\"mime\":\"video/mp2t\",\"name\":\"a\",\"added\":5}", PvShare.metaJson(PvShare.Meta("video/mp2t", "a", 5L)))
+        assertEquals("{\"mime\":\"video/mp2t\",\"name\":\"a\",\"added\":5,\"rot\":90}", PvShare.metaJson(PvShare.Meta("video/mp2t", "a", 5L, 90)))
+        assertEquals("{\"mime\":\"video/mp2t\",\"name\":\"a\",\"added\":5}", PvShare.metaJson(PvShare.Meta("video/mp2t", "a", 5L, 45)))
+        for (r in listOf(0, 90, 180, 270)) {
+            val pkg = seal(byteArrayOf(1, 2, 3), PvShare.Meta("video/mp2t", "p.ts", 7L, r))
+            assertEquals(r, openAll(pkg).first.meta.rot)
+        }
+    }
+
+    /** A received item is stored with its effective rotation; sharing it on carries that rotation. */
+    @Test fun reShareKeepsRotation() {
+        fun vector(name: String) = file(list(v["packagesValid"]).map(::obj).first { it["name"] == name })
+        val carol = PvShare.newKeyPair()
+        val (got, bytes) = openAll(vector("rotated-90"))
+        val again = ByteArrayOutputStream().also { PvShare.seal(alice, carol.pub, got.meta, bytes.inputStream(), it) }.toByteArray()
+        val (o, media) = openAll(again, carol)
+        assertEquals(90, o.meta.rot)
+        assertArrayEquals(bytes, media)
+        // An invalid rotation arrives as 0 and is therefore not passed on.
+        val odd = openAll(vector("rot-invalid-number")).first.meta
+        assertEquals(0, odd.rot)
+        assertFalse(PvShare.metaJson(odd).contains("rot"))
     }
 
     @Test fun invalidPackagesAreRejected() = list(v["packagesInvalid"]).forEach {
@@ -202,10 +248,11 @@ class PvShareTest {
             const h = s => Buffer.from(s, 'hex')
             const r = P.open({ file: fs.readFileSync(process.argv[2]), recipientAgree: { priv: h(process.argv[3]), pub: h(process.argv[4]) },
               isTrustedSender: p => p.equals(h(process.argv[5])) })
-            console.log(JSON.stringify({ meta: r.meta, len: r.media.length, sha: crypto.createHash('sha256').update(r.media).digest('hex') }))
+            console.log(JSON.stringify({ meta: r.meta, rot: P.displayRotation(r.meta), len: r.media.length, sha: crypto.createHash('sha256').update(r.media).digest('hex') }))
         """.trimIndent()
-        val meta = PvShare.Meta("image/jpeg", "café \"q\" \\   😀.jpg", 1797379200000L)
-        for (n in listOf(0, 777, PvShare.CHUNK, 2 * PvShare.CHUNK + 4321)) {
+        val base = PvShare.Meta("image/jpeg", "café \"q\" \\   😀.jpg", 1797379200000L)
+        for ((n, rot) in listOf(0, 777, PvShare.CHUNK, 2 * PvShare.CHUNK + 4321).zip(listOf(0, 90, 180, 270))) {
+            val meta = PvShare.Meta(base.mime, base.name, base.added, rot)
             val media = Random.nextBytes(n)
             val f = File.createTempFile("kotlin", ".pvshare")
             try {
@@ -220,6 +267,8 @@ class PvShareTest {
                 assertEquals(hex(MessageDigest.getInstance("SHA-256").digest(media)), r["sha"])
                 val m = obj(r["meta"])
                 assertEquals(meta.mime, m["mime"]); assertEquals(meta.name, m["name"]); assertEquals(meta.added, m["added"])
+                assertEquals(rot.toLong(), r["rot"])
+                assertEquals(rot != 0, m.containsKey("rot"))
             } finally { f.delete() }
         }
     }

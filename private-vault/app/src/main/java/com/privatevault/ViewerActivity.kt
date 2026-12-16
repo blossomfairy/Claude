@@ -4,6 +4,7 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.media.AudioAttributes
 import android.media.MediaDataSource
@@ -64,6 +65,8 @@ class ViewerActivity : Activity() {
         val frame = FrameLayout(this)
         root.addView(frame, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        // Extra clockwise turn stored with the item (in-app recordings, received packages), on top of EXIF/MP4 rotation.
+        rot = intent.getIntExtra("rot", 0).let { if (it == 90 || it == 180 || it == 270) it else 0 }
         if (intent.getStringExtra("mime").orEmpty().startsWith("video/")) showVideo(frame, id) else showImage(frame, id)
     }
 
@@ -134,20 +137,30 @@ class ViewerActivity : Activity() {
     /**
      * ImageDecoder applies the EXIF orientation. The sample size keeps the bitmap within about two
      * screens of pixels and 4096 px per side, so huge photos and panoramas neither exhaust memory nor
-     * exceed what a canvas can draw.
+     * exceed what a canvas can draw. The display rotation is applied inside the same out-of-memory retry
+     * (decoded in software so turning it needs no extra hardware-to-software copy).
      */
     private fun decode(bytes: ByteArray, maxPixels: Long): Bitmap {
         var extra = 1
-        while (true) try {
-            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { d, info, _ ->
-                val w = info.size.width.toLong(); val h = info.size.height.toLong()
-                var s = extra
-                while ((w / s) * (h / s) > maxPixels || maxOf(w, h) / s > 4096) s *= 2
-                d.setTargetSampleSize(s)
+        while (true) {
+            var b: Bitmap? = null
+            try {
+                val d0 = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { d, info, _ ->
+                    val w = info.size.width.toLong(); val h = info.size.height.toLong()
+                    var s = extra
+                    while ((w / s) * (h / s) > maxPixels || maxOf(w, h) / s > 4096) s *= 2
+                    d.setTargetSampleSize(s)
+                    if (rot != 0) d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                }
+                b = d0
+                if (rot == 0) return d0
+                return Bitmap.createBitmap(d0, 0, 0, d0.width, d0.height, Matrix().apply { setRotate(rot.toFloat()) }, true)
+                    .also { if (it !== d0) d0.recycle() }
+            } catch (e: OutOfMemoryError) {
+                b?.recycle()
+                if (extra >= 64) throw e
+                extra *= 2
             }
-        } catch (e: OutOfMemoryError) {
-            if (extra >= 64) throw e
-            extra *= 2
         }
     }
 
@@ -161,7 +174,6 @@ class ViewerActivity : Activity() {
         reader = r
         // In-app recordings (MPEG-2 TS) cannot carry their rotation, so it is stored with the item and applied
         // here. A SurfaceView cannot be rotated; those items use a TextureView inside the same secure window.
-        rot = intent.getIntExtra("rot", 0).let { if (it == 90 || it == 180 || it == 270) it else 0 }
         val sv = if (rot == 0) SurfaceView(this).apply { setSecure(true) } // explicit, not only inherited from the FLAG_SECURE window
             else null
         val tv = if (rot != 0) TextureView(this).apply { rotation = rot.toFloat() } else null

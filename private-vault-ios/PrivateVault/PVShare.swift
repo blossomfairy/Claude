@@ -216,6 +216,8 @@ enum PVShare {
         let name: String
         /// Milliseconds since 1970.
         let added: Int64
+        /// Display-only: clockwise degrees (0, 90, 180, 270) to turn the decoded media upright.
+        var rot: Int = 0
 
         var isVideo: Bool { return mime.hasPrefix("video/") }
 
@@ -223,13 +225,25 @@ enum PVShare {
             let mime: String
             let name: String
             let added: Int64
+            /// nil is left out of the JSON: "rot" is only sent when non-zero.
+            let rot: Int?
         }
 
         func json() throws -> Data {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.withoutEscapingSlashes]
-            return try encoder.encode(Wire(mime: mime, name: name, added: added))
+            let r = [90, 180, 270].contains(rot) ? rot : 0
+            return try encoder.encode(Wire(mime: mime, name: name, added: added, rot: r == 0 ? nil : r))
         }
+    }
+
+    /// The effective display rotation of a meta "rot" value: a JSON number whose value is exactly
+    /// 0, 90, 180 or 270 (so 90, 90.0 and 9e1 all give 90, as in the reference and other apps);
+    /// anything else (missing, string, bool, other or fractional value) is 0, never an error.
+    static func displayRotation(_ value: Any?) -> Int {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return 0 }
+        let d = number.doubleValue
+        return [0, 90, 180, 270].first { Double($0) == d } ?? 0
     }
 
     /// Stream-encrypts one media item for one recipient. `media(n)` returns up to n bytes, empty at
@@ -414,7 +428,7 @@ enum PVShare {
             }
             let name = (dict["name"] as? String) ?? ""
             let added = (dict["added"] as? NSNumber)?.int64Value ?? 0
-            return Meta(mime: mime, name: name, added: added)
+            return Meta(mime: mime, name: name, added: added, rot: PVShare.displayRotation(dict["rot"]))
         }
     }
 }

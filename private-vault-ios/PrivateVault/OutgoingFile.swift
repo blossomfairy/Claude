@@ -38,7 +38,8 @@ struct OutgoingFile {
         if !mime.hasPrefix(item.isVideo ? "video/" : "image/") {
             mime = fallback
         }
-        let meta = PVShare.Meta(mime: mime, name: item.name, added: Int64(item.added * 1000))
+        // A received item's display rotation goes along (included in the package only when non-zero).
+        let meta = PVShare.Meta(mime: mime, name: item.name, added: Int64(item.added * 1000), rot: item.rotation)
 
         let fm = FileManager.default
         let url = try newURL(fileExtension: "pvshare")

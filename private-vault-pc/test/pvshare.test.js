@@ -59,11 +59,13 @@ test('kdf vector: ECDH shared secret and HKDF key', () => {
   assert.equal(key.toString('hex'), V.kdf.keyHex);
 });
 
-test('every valid package vector opens with the exact meta and media', async () => {
-  assert.equal(V.packagesValid.length, 2);
+test('every valid package vector opens with the exact meta, effective rotation and media', async () => {
+  assert.deepEqual(V.packagesValid.map(p => p.name), ['small', 'empty-media', 'rotated-90', 'rot-invalid-number', 'rot-invalid-string']);
   for (const p of V.packagesValid) {
     const r = await bobOpen(Buffer.from(p.fileB64, 'base64'));
-    assert.deepEqual(r.meta, p.meta, p.name);
+    assert.deepEqual(r.meta, { mime: p.meta.mime, name: p.meta.name, added: p.meta.added, rot: p.rotation }, p.name);
+    assert.equal(P.displayRotation(p.meta), p.rotation, p.name);
+    assert.equal(REF.displayRotation(p.meta), p.rotation, p.name);
     assert.equal(r.media.toString('hex'), p.mediaHex, p.name);
     assert.ok(r.senderSignPub.equals(alice.sign.pub));
   }
@@ -150,7 +152,7 @@ test('multi-chunk streaming round trips (including exact chunk boundaries) and t
     await rfh.close();
     assert.equal(got, n);
     assert.equal(h.digest('hex'), crypto.createHash('sha256').update(media).digest('hex'));
-    assert.deepEqual(out.meta, meta);
+    assert.deepEqual(out.meta, { ...meta, rot: 0 });
     const whole = fs.readFileSync(file);
     await assert.rejects(bobOpen(whole.subarray(0, whole.length - (12 + 16 + 5))), { code: 'CORRUPT' }, `truncated ${n}`);
     await assert.rejects(bobOpen(Buffer.concat([whole, Buffer.alloc(1)])), { code: 'CORRUPT' }, `trailing ${n}`);
@@ -186,7 +188,7 @@ test('interop: packages sealed by the app open with the reference, and the other
     assert.ok(r.media.equals(media));
     const theirs = REF.seal({ senderSign: alice.sign, recipientAgreePub: bob.agree.pub, meta, media });
     const o = await bobOpen(theirs);
-    assert.deepEqual(o.meta, meta);
+    assert.deepEqual(o.meta, { ...meta, rot: 0 });
     assert.ok(o.media.equals(media));
     // the reference rejects a tampered package of ours, and we reject a tampered one of theirs
     const t1 = Buffer.from(ours); t1[t1.length - 1] ^= 1;
@@ -213,4 +215,20 @@ test('the sender never needs the recipient private key and the ephemeral key is 
   assert.ok(!a.includes(media), 'no plaintext in the package');
   assert.ok(!a.includes(Buffer.from('"mime"')), 'meta is encrypted');
   await assert.rejects(P.sealBuffer({ senderSign: alice.sign, recipientAgreePub: Buffer.alloc(65, 4), meta, media }), { code: 'BAD_KEY' });
+});
+
+test('rot: only the JSON integers 0/90/180/270 count, anything else is 0 and never an error; it round-trips', async () => {
+  for (const [rot, want] of [[0, 0], [90, 90], [180, 180], [270, 270], ['90', 0], [45, 0], [90.5, 0], [null, 0], [true, 0], [false, 0],
+    [-90, 0], [360, 0], [[90], 0], [{}, 0], [undefined, 0]]) {
+    assert.equal(P.displayRotation({ rot }), want, JSON.stringify(rot));
+    const meta = { mime: 'video/mp4', name: 'r', added: 5, ...(rot === undefined ? {} : { rot }) };
+    const media = crypto.randomBytes(100);
+    const o = await bobOpen(REF.seal({ senderSign: alice.sign, recipientAgreePub: bob.agree.pub, meta, media }));
+    assert.deepEqual(o.meta, { mime: 'video/mp4', name: 'r', added: 5, rot: want }, JSON.stringify(rot));
+    assert.ok(o.media.equals(media));
+  }
+  assert.equal(P.displayRotation(null), 0);
+  // the app's packages carry rot to the reference unchanged
+  const ours = await P.sealBuffer({ senderSign: alice.sign, recipientAgreePub: bob.agree.pub, meta: { mime: 'image/png', name: 'p', added: 1, rot: 270 }, media: Buffer.from('x') });
+  assert.equal(REF.open({ file: ours, recipientAgree: bob.agree, isTrustedSender: trustAlice }).meta.rot, 270);
 });

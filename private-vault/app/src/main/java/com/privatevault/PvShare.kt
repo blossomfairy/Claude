@@ -59,7 +59,18 @@ object PvShare {
         val id: ByteArray get() = agreePub + signPub
     }
 
-    class Meta(val mime: String, val name: String, val added: Long)
+    /** [rot] = clockwise degrees to turn the decoded media for upright display (0, 90, 180 or 270). */
+    class Meta(val mime: String, val name: String, val added: Long, val rot: Int = 0)
+
+    /**
+     * Only the numbers 0, 90, 180 and 270 count (a parsed JSON integer is a Long here, an Int in org.json);
+     * anything else (string, fraction, 45, null, absent) is 0, never an error. Like the reference (JS numbers),
+     * 90.0 and 9e1 are the number 90; Json.number() gives a Double for them.
+     */
+    fun displayRotation(v: Any?): Int {
+        val n = when (v) { is Long -> v; is Int -> v.toLong(); is Double -> if (v % 1.0 == 0.0) v.toLong() else return 0; else -> return 0 }
+        return if (n == 90L || n == 180L || n == 270L) n.toInt() else 0
+    }
 
     /** [media] delivers the plaintext; it returns end-of-stream only after every record has authenticated. */
     class Opened(val meta: Meta, val senderSignPub: ByteArray, val media: InputStream)
@@ -292,7 +303,8 @@ object PvShare {
             val mime = map?.get("mime") as? String
             if (mime == null || !(mime.startsWith("image/") || mime.startsWith("video/")))
                 throw ShareException("The package does not contain a photo or video")
-            val meta = Meta(mime, map["name"] as? String ?: "", (map["added"] as? Number)?.toLong() ?: 0L)
+            val meta = Meta(mime, map["name"] as? String ?: "", (map["added"] as? Number)?.toLong() ?: 0L,
+                displayRotation(map["rot"]))
             return Opened(meta, senderSignPub, body)
         } catch (t: Throwable) {
             body.close()
@@ -353,7 +365,8 @@ object PvShare {
 
     // ---------- Minimal JSON (org.json is not available on a plain JVM) ----------
 
-    fun metaJson(m: Meta) = "{\"mime\":" + Json.quote(m.mime) + ",\"name\":" + Json.quote(m.name) + ",\"added\":" + m.added + "}"
+    fun metaJson(m: Meta) = "{\"mime\":" + Json.quote(m.mime) + ",\"name\":" + Json.quote(m.name) + ",\"added\":" + m.added +
+        displayRotation(m.rot).let { if (it != 0) ",\"rot\":" + it else "" } + "}"
 
     object Json {
         fun quote(s: String) = buildString {

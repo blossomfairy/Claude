@@ -276,7 +276,7 @@ class ShareStore {
         }
       })();
       const write = async b => { let o = 0; while (o < b.length) o += (await fh.write(b, o, b.length - o)).bytesWritten; };
-      await P.sealStream({ senderSign: st.sign, recipientAgreePub: contact.agreePub, meta: { mime: meta.mime, name: meta.name, added: meta.added }, source, write });
+      await P.sealStream({ senderSign: st.sign, recipientAgreePub: contact.agreePub, meta: { mime: meta.mime, name: meta.name, added: meta.added, ...(meta.rot ? { rot: meta.rot } : {}) }, source, write });
       alive();
       await fh.sync();
       await fh.close();
@@ -310,7 +310,7 @@ class ShareStore {
       });
       const out = {};
       const id = await this.vault.storeStream(P.openBody(reader, hdr, out),
-        () => ({ name: out.meta.name || 'Received item', mime: out.meta.mime, added: Date.now() }), onProgress);
+        () => ({ name: out.meta.name || 'Received item', mime: out.meta.mime, added: Date.now(), rot: out.meta.rot }), onProgress);
       return { id, name: out.meta.name, from: sender.name };
     } finally {
       await fh.close().catch(() => {});

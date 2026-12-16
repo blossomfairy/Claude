@@ -52,13 +52,28 @@ final class PVShareTests: XCTestCase {
     private static let kdfSaltHex = "234752ee8cc644aec293d3a21b56754db3edb585654278c4ffd6ee80cab975fb"
     private static let kdfKeyHex = "37e31c6600b0e03961520f203eb6289333ba5f5bd2365f47a14bb4155323c3d7"
 
-    private static let validPackages: [(name: String, fileB64: String, mime: String, itemName: String, added: Int64, mediaHex: String)] = [
+    /// `rotation` is the expected effective display rotation (an invalid "rot" counts as 0).
+    private static let validPackages: [(name: String, fileB64: String, mime: String, itemName: String, added: Int64, mediaHex: String, rotation: Int)] = [
         (name: "small",
          fileB64: "UFZTMQQiC2dcz2NtjFFOW8eoT6QYZv2obReskq+e3fvT8T0AykFoluv5zILpKH5QzbJXNWMWbsD6cdtDyI4DybpzHjUrBMFpq6jmnM+p8o+yA0ncxpWXoBafjUmmT62nEph3ZlAIli0wdiMJZI0WOMETZVLf3k1xbNgkVqwSUvVaBXmZAVxjc9aR/SJIUsEhFGxP5gvrzQl3mp2UOBUxVCsL3/3PaiNHUu6MxkSuwpPTohtWdU2z7bWFZUJ4xP/W7oDKuXX7AEcwRQIgXv+IdrWP4WyrjyebOjMuVq3tLq3/Oy7SgUXn8BSPLb8CIQDQZk+oybUgh/uO/A6QYJ9WciBUzX+4XBAxB9FkoTDdnqC78A6Rhnboci21raIJ3ctsbRveQZj/BZQSgQFx6YEGhFKnLIIpo928QcAmA24rlAvvlKLO1JOwkyIPUw+U0FqoSsWKMCPRccfhvk3vYbkZbFasG7l0lK988F4ZhMF6uwtZobFJHLc3GQ1ilwBg2d+oz72eAbdtavzvUzsB6krBS7F6o7UMHUa7nySgiTo=",
-         mime: "image/png", itemName: "holiday été.png", added: 1797379200000, mediaHex: "89504e470d0a1a0a2d707269766174652d7661756c742d746573742d766563746f722d6d656469612d"),
+         mime: "image/png", itemName: "holiday été.png", added: 1797379200000, mediaHex: "89504e470d0a1a0a2d707269766174652d7661756c742d746573742d766563746f722d6d656469612d",
+         rotation: 0),
         (name: "empty-media",
          fileB64: "UFZTMQSrFuyIgsgFu0SJfwXbiiscInbMBsPRNiXLJ3Veg5dTpffID+oV/kHNCUBdrHRKntaII3y3m4SzAmFo6JeeeUogBMFpq6jmnM+p8o+yA0ncxpWXoBafjUmmT62nEph3ZlAIli0wdiMJZI0WOMETZVLf3k1xbNgkVqwSUvVaBXmZAVxjc9aR/SJIUsEhFGxP5gvrzQl3mp2UOBUxVCsL3/3PasVW4ik2jr8PUoj/ccO7z4tdsc39xJTTaLIW99YXNHFrAEcwRQIgZI4nUNzxrMfHR/LEqzS71H3/AORFpU7tD9cBkuUbRQsCIQCxcSNM+7aYVvpJ20LWlnRuT/WXImp50p5hrLx83Kd0mj2vUVE5NKg1cYsgslvEfnHxw9krpykm4Ed19ZPcTdcfq5ePCDW6bpTKbDYfhD30Oyp8zK7ejls9Pd0R430UYGusqSXgdzH5Mg==",
-         mime: "video/mp4", itemName: "", added: 0, mediaHex: ""),
+         mime: "video/mp4", itemName: "", added: 0, mediaHex: "",
+         rotation: 0),
+        (name: "rotated-90",
+         fileB64: "UFZTMQRpSCUcTu8ZYxarkVBnwXuECRFjbk4b3NvnWJz4l9OiRb7RSX62xgHnp9FTWj5GV37X1mL6BxEOeV4AYGPLdhj9BMFpq6jmnM+p8o+yA0ncxpWXoBafjUmmT62nEph3ZlAIli0wdiMJZI0WOMETZVLf3k1xbNgkVqwSUvVaBXmZAVxjc9aR/SJIUsEhFGxP5gvrzQl3mp2UOBUxVCsL3/3PajMmDMM57DUGK4Dx+jamUUsMMF7Rk8C8yhzSrffzIp0WAEYwRAIgZSggKi/Vf5xPNVuMFfPlfA6g8QfrHwLSADQRPMGgHbkCICOAUSdTHlOEnTyDAi4X0yJNLzPUcc7+ACPr/c6SoV+5MepSMeFMQdXssuHn/MrXv2A55bhqBMEFT7jX7sbvxBEYauEFlcmcVe9+So0OlAqITFLVIKm4/futU5IstAJnf+iMc9ohbKnGl/Laik2gATe3uwA3w9IpIi+rbqOsMTlI2CdhCvUZCCLoxJEp4HGYtJFpyuqom2IREDsTaKYSjUoO2L2uUrrVx4MxJp8oKEX8I7g=",
+         mime: "video/mp2t", itemName: "portrait.ts", added: 1765000000000, mediaHex: "89504e470d0a1a0a2d707269766174652d7661756c742d746573742d766563746f722d6d656469612d",
+         rotation: 90),
+        (name: "rot-invalid-number",
+         fileB64: "UFZTMQSguBZDuEoCmMFE+OouhDDgAI5XgxBkgk8pzhSRpvZJuUJVcTRkP97nvcWGIqAqmzyo2P9Cgbl1dhp6szygHJ/nBMFpq6jmnM+p8o+yA0ncxpWXoBafjUmmT62nEph3ZlAIli0wdiMJZI0WOMETZVLf3k1xbNgkVqwSUvVaBXmZAVxjc9aR/SJIUsEhFGxP5gvrzQl3mp2UOBUxVCsL3/3PaujN3VXeKRCcgC25L5xliFmpb8GaHYqg0L9qmSwsMYEyAEgwRgIhAPAxC/eJNuTOGfybjLHcAbdGDuefn8Wgr8E4CMhRMDOhAiEAvME9JC5fYN8YCi1+6m5nvOqrS4+wgLdjAdqrDh/bbK74Oq9yHegh5XBv5x6fZj7sLofQjpSW5+7jZCnvXOz+qelvIFoCmJjJPGJelemJ53TklWFtY8TSaugGDBpiDwOdzAsnJwDyhfS2T6bYay0c891IDZ7BSTzPmjCyjRglPvIftBGaNORUVSjuIzGSZXbdU2FkkYCjCwegNMzb1jzQr9UKZetz8RkKUeJ/BLmX",
+         mime: "image/jpeg", itemName: "odd.jpg", added: 1765000000000, mediaHex: "89504e470d0a1a0a2d707269766174652d7661756c742d746573742d766563746f722d6d656469612d",
+         rotation: 0),
+        (name: "rot-invalid-string",
+         fileB64: "UFZTMQRoWkaUSTDtQ426qlIR/4yerQMRnWvJqH2QfM3OfcGFwwt4Lus0rtzHDuNKpX9PgJlzs8gEBo0FOptlDCpe5IY8BMFpq6jmnM+p8o+yA0ncxpWXoBafjUmmT62nEph3ZlAIli0wdiMJZI0WOMETZVLf3k1xbNgkVqwSUvVaBXmZAVxjc9aR/SJIUsEhFGxP5gvrzQl3mp2UOBUxVCsL3/3Pan1zQ/LzWdeSENpOIg1vQMj5C4rgJj/BXHII0bg6B/CeAEYwRAIgPJfq2jN4oGMrMAVCVi2GEEom9uzl+BmkJErAwU3kLhUCIEZIqshjW9MHQmOEejftt3nIH4YxE/RGMbIoYewiJxeonwHNPHcen66508cw9d+2JmGttVMYoH2Z3xCt4qGN9qYVTmFKnFAmekYMf/psywiG5Oav+sffPlrR+GIZkZ545LP6qcASsWseEyOsJrcpY48CO/VbaWvnUtAfUd82zL+xyPq5Xbxc5YOho9YjlGxcKTcTN/EaY1cswxv6hv/xCPHyUFbU8nSgVW7XG7k7yL7K",
+         mime: "image/jpeg", itemName: "str.jpg", added: 1765000000000, mediaHex: "89504e470d0a1a0a2d707269766174652d7661756c742d746573742d766563746f722d6d656469612d",
+         rotation: 0),
     ]
 
     private static let invalidPackages: [(name: String, fileB64: String)] = [
@@ -242,7 +257,9 @@ final class PVShareTests: XCTestCase {
         for v in PVShareTests.validPackages {
             let file = Data(base64Encoded: v.fileB64)!
             let got = try unseal(file)
-            XCTAssertEqual(got.meta, PVShare.Meta(mime: v.mime, name: v.itemName, added: v.added), v.name)
+            XCTAssertEqual(got.meta, PVShare.Meta(mime: v.mime, name: v.itemName, added: v.added, rot: v.rotation),
+                           v.name)
+            XCTAssertEqual(got.meta.rot, v.rotation, v.name)
             XCTAssertEqual(got.media, hex(v.mediaHex), v.name)
             XCTAssertEqual(got.sender, hex(PVShareTests.keys["alice"]!.signPub), v.name)
             // Reading in tiny pieces gives the same bytes.
@@ -330,6 +347,75 @@ final class PVShareTests: XCTestCase {
         let sigLen = (Int(big[PVShare.headerLength]) << 8) | Int(big[PVShare.headerLength + 1])
         let firstRecordEnd = PVShare.headerLength + 2 + sigLen + PVShare.recordSize
         assertFails(Data(big.prefix(firstRecordEnd)), .truncated, "final record dropped")
+    }
+
+    // MARK: Display rotation
+
+    func testDisplayRotationValues() {
+        for r in [0, 90, 180, 270] {
+            XCTAssertEqual(PVShare.displayRotation(NSNumber(value: r)), r)
+        }
+        // Whole-number forms of the same value count, as in the reference implementation.
+        XCTAssertEqual(PVShare.displayRotation(NSNumber(value: 90.0)), 90)
+        XCTAssertEqual(PVShare.displayRotation(NSNumber(value: Float(270))), 270)
+        // Any other value: treated as 0, never an error.
+        let invalid: [Any?] = [nil, NSNumber(value: 45), NSNumber(value: 90.5), NSNumber(value: -90),
+                               NSNumber(value: 360), "90", NSNull(), NSNumber(value: true), [90]]
+        for value in invalid {
+            XCTAssertEqual(PVShare.displayRotation(value), 0, "\(String(describing: value))")
+        }
+    }
+
+    func testInvalidRotInMetaJsonIsZero() throws {
+        for (body, want) in [("90.0", 90), ("9e1", 90), ("270.0", 270), ("1.8e2", 180)] {
+            let json = "{\"rot\":\(body)}"
+            let object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]
+            XCTAssertEqual(PVShare.displayRotation(object["rot"]), want, body)
+        }
+        let bodies = ["45", "90.5", "9.05e1", "-90", "-90.0", "\"90\"", "null", "true", "false", "[90]", "{}"]
+        for body in bodies {
+            let json = "{\"mime\":\"image/jpeg\",\"name\":\"x\",\"added\":1,\"rot\":\(body)}"
+            let object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]
+            XCTAssertEqual(PVShare.displayRotation(object["rot"]), 0, body)
+        }
+        let ok = try JSONSerialization.jsonObject(with: Data("{\"rot\":270}".utf8)) as! [String: Any]
+        XCTAssertEqual(PVShare.displayRotation(ok["rot"]), 270)
+    }
+
+    func testSealIncludesRotOnlyWhenNonZero() throws {
+        let plain = try PVShare.Meta(mime: "video/mp4", name: "a", added: 1).json()
+        XCTAssertNil((try JSONSerialization.jsonObject(with: plain) as! [String: Any])["rot"])
+        let invalid = try PVShare.Meta(mime: "video/mp4", name: "a", added: 1, rot: 45).json()
+        XCTAssertNil((try JSONSerialization.jsonObject(with: invalid) as! [String: Any])["rot"])
+        for r in [90, 180, 270] {
+            let data = try PVShare.Meta(mime: "video/mp4", name: "a", added: 1, rot: r).json()
+            XCTAssertEqual((try JSONSerialization.jsonObject(with: data) as! [String: Any])["rot"] as? Int, r)
+            // Round trip through a sealed package.
+            let meta = PVShare.Meta(mime: "video/mp4", name: "a", added: 1, rot: r)
+            XCTAssertEqual(try unseal(try seal(Data([1, 2]), meta: meta)).meta.rot, r)
+        }
+        let zero = PVShare.Meta(mime: "image/jpeg", name: "", added: 0, rot: 0)
+        XCTAssertEqual(try unseal(try seal(Data([1]), meta: zero)).meta.rot, 0)
+    }
+
+    func testReshareCarriesRotation() throws {
+        // bob receives the rotated vector from alice, then sends it on to alice the way the app does
+        // (OutgoingFile builds the meta from the stored item, rotation included).
+        let v = PVShareTests.validPackages.first { $0.name == "rotated-90" }!
+        let received = try unseal(Data(base64Encoded: v.fileB64)!)
+        XCTAssertEqual(received.meta.rot, 90)
+        let onward = PVShare.Meta(mime: received.meta.mime, name: received.meta.name,
+                                  added: received.meta.added, rot: received.meta.rot)
+        let file = try seal(received.media, meta: onward, from: "bob", to: "alice")
+        let got = try unseal(file, as: "alice", trusted: ["bob"])
+        XCTAssertEqual(got.meta.rot, 90)
+        XCTAssertEqual(got.media, received.media)
+        // An invalid rot received as 0 is not passed on.
+        let w = PVShareTests.validPackages.first { $0.name == "rot-invalid-number" }!
+        let odd = try unseal(Data(base64Encoded: w.fileB64)!)
+        let oddJson = try PVShare.Meta(mime: odd.meta.mime, name: odd.meta.name, added: odd.meta.added,
+                                       rot: odd.meta.rot).json()
+        XCTAssertNil((try JSONSerialization.jsonObject(with: oddJson) as! [String: Any])["rot"])
     }
 
     func testSealRejectsNonMedia() {

@@ -168,6 +168,21 @@ async function receive(v, file) {
   return shareMsg(v);
 }
 
+/** A third vault (Carol) whose keys the test holds: the spec's vector key "alice". It seals packages for B. */
+const VEC = JSON.parse(fs.readFileSync(path.join(APP_DIR, '..', 'private-vault-spec', 'vectors', 'vectors.json'), 'utf8'));
+const carol = { agreePub: Buffer.from(VEC.keys.alice.agree.pubHex, 'hex'),
+  sign: { priv: Buffer.from(VEC.keys.alice.sign.privHex, 'hex'), pub: Buffer.from(VEC.keys.alice.sign.pubHex, 'hex') } };
+const sealFromCarol = (meta, media, file) => fs.writeFileSync(file,
+  REF.seal({ senderSign: carol.sign, recipientAgreePub: REF.decodeIdentity(idB).agreePub, meta, media }));
+/** How a media element is shown: data-rot, the turn of its computed transform, its on-screen box and its container's. */
+const shown = (v, sel, container) => v.page.$eval(sel, (el, container) => {
+  const m = new DOMMatrix(getComputedStyle(el).transform);
+  const r = el.getBoundingClientRect(), c = el.closest(container).getBoundingClientRect();
+  return { rot: el.dataset.rot || null, deg: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360,
+    w: r.width, h: r.height, inside: r.left >= c.left - 1 && r.top >= c.top - 1 && r.right <= c.right + 1 && r.bottom <= c.bottom + 1,
+    cw: c.width, ch: c.height };
+}, container);
+
 let server, serverHits = 0, serverUrl;
 test.before(async () => {
   server = http.createServer((_q, s) => { serverHits++; s.end('reached'); });
@@ -375,6 +390,71 @@ test('a tampered package is rejected and leaves nothing behind', async () => {
   await B.page.click('#share-close');
 });
 
+test('rot: a received rotated photo shows turned (grid and viewer, fitted); invalid rot is 0; re-share carries rot', async () => {
+  const B = V.B, A = V.A;
+  await openSharing(B);
+  await B.page.fill('#add-text', REF.encodeIdentity(carol.agreePub, carol.sign.pub, 'Carol'));
+  await B.page.click('#add-check');
+  await B.page.waitForSelector('#add-confirm:not([hidden])');
+  await stubAsk(B, 1);
+  await B.page.click('#add-yes');
+  await passwordIfAsked(B, 'body[data-contacts="2"]');
+  const n0 = (await B.page.evaluate(() => window.pv.list())).items.length;
+  // a wide photo: turned 90 degrees it only fits the window if its box is fitted with width and height swapped
+  const wideMarker = `PVMARK-ROT-${crypto.randomBytes(16).toString('hex')}`;
+  const wide = makePng(1600, 400, wideMarker);
+  markers.push(['rotated png marker', Buffer.from(wideMarker)]);
+  const cases = [['rot90.png', 90, 90, wide], ['rot45.png', 45, 0, pngBytes], ['rotstr.png', '90', 0, pngBytes]];
+  for (const [name, rot, , media] of cases) {
+    const f = path.join(outDir, name + '.pvshare');
+    sealFromCarol({ mime: 'image/png', name, added: 1765000000000, rot }, media, f);
+    assert.equal(await receive(B, f), `Received "${name}" from Carol. It is now in your vault.`);
+  }
+  await B.page.click('#share-close');
+  await waitCount(B, n0 + 3);
+  const items = (await B.page.evaluate(() => window.pv.list())).items;
+  for (const [name, , want] of cases) assert.equal(items.find(i => i.name === name).rot, want, name);
+  // grid: the turned thumbnail covers its tile exactly; the others are not turned
+  const t90 = await shown(B, '.tile[title="rot90.png"] img', '.tile');
+  assert.equal(t90.rot, '90');
+  assert.equal(t90.deg, 90);
+  assert.ok(Math.abs(t90.w - t90.cw) <= 3 && Math.abs(t90.h - t90.ch) <= 3, JSON.stringify(t90)); // content box of the bordered tile
+  for (const name of ['rot45.png', 'rotstr.png']) {
+    const t = await shown(B, `.tile[title="${name}"] img`, '.tile');
+    assert.deepEqual([t.rot, t.deg], [null, 0], name);
+  }
+  // viewer: turned, taller than wide (the photo is 4:1 wide), and inside the stage
+  await B.page.click('.tile[title="rot90.png"]');
+  await B.page.waitForFunction(() => { const i = document.querySelector('img#viewer-media'); return i && i.complete && i.naturalWidth === 1600; });
+  const v90 = await shown(B, '#viewer-media', '#viewer-stage');
+  assert.equal(v90.rot, '90');
+  assert.equal(v90.deg, 90);
+  assert.ok(v90.h > 3.5 * v90.w && v90.inside, JSON.stringify(v90));
+  assert.ok(v90.h > 0.8 * v90.ch || v90.h >= 1599, 'uses the stage height: ' + JSON.stringify(v90));
+  // re-share B -> A: the package carries rot, A stores and shows it turned
+  const out = path.join(outDir, 'reshare-rot90');
+  await stubSave(B, out);
+  await stubAsk(B, 1);
+  await B.page.evaluate(() => { delete document.body.dataset.sent; });
+  await B.page.click('#viewer-send');
+  await B.page.waitForSelector('#picker:not([hidden])');
+  await B.page.click(`#picker-list button:has-text("${nameA}")`);
+  await passwordIfAsked(B, 'body[data-sent]');
+  assert.equal(await B.page.getAttribute('body', 'data-sent'), 'ok', await B.page.textContent('#status'));
+  await B.page.click('#viewer-close');
+  const nA = (await A.page.evaluate(() => window.pv.list())).items.length;
+  await openSharing(A);
+  assert.equal(await receive(A, out + '.pvshare'), `Received "rot90.png" from ${nameB}. It is now in your vault.`);
+  await A.page.click('#share-close');
+  await waitCount(A, nA + 1);
+  assert.equal((await A.page.evaluate(() => window.pv.list())).items.find(i => i.name === 'rot90.png').rot, 90);
+  await A.page.click('.tile[title="rot90.png"]');
+  await A.page.waitForFunction(() => { const i = document.querySelector('img#viewer-media'); return i && i.complete && i.naturalWidth === 1600; });
+  const a90 = await shown(A, '#viewer-media', '#viewer-stage');
+  assert.deepEqual([a90.rot, a90.deg, a90.inside], ['90', 90, true], JSON.stringify(a90));
+  await A.page.click('#viewer-close');
+});
+
 test('F1/F2: only the code whose safety code was shown can be added, and only by someone who knows the password', async () => {
   const B = V.B;
   await openSharing(B);
@@ -570,6 +650,7 @@ test('camera: take a photo and record videos (with and without sound) straight i
   assert.ok(photo, JSON.stringify(items));
   assert.equal(videos.length, 2);
   assert.equal(photo.mime, 'image/jpeg');
+  assert.deepEqual([photo.rot, ...videos.map(v => v.rot)], [0, 0, 0], 'webcam media is stored upright (no rotation)');
   assert.equal(photo.thumb, 'ok');
   for (const v of videos) { assert.equal(v.mime, 'video/webm'); assert.equal(v.thumb, 'ok', `thumbnail for ${v.name}`); }
   // photo plaintext and video plaintext become markers for the disk scans
@@ -613,6 +694,50 @@ test('recorded WebM plays in the vault:// player with a real duration and can se
     assert.equal(r.err, null);
     await page.click('#viewer-close');
   }
+});
+
+test('rot: a received portrait video (rot 90) plays turned and fitted in the viewer', async () => {
+  const B = V.B, { page } = B;
+  const src = (await page.evaluate(() => window.pv.list())).items.find(i => /^Video .*\.webm$/.test(i.name));
+  const webm = Buffer.from((await vaultFetch(B, `/media/${src.id}`)).body, 'base64');
+  const n0 = (await page.evaluate(() => window.pv.list())).items.length;
+  const f = path.join(outDir, 'portrait.pvshare');
+  sealFromCarol({ mime: 'video/webm', name: 'Portrait.webm', added: 1765000000000, rot: 90 }, webm, f);
+  await openSharing(B);
+  assert.equal(await receive(B, f), 'Received "Portrait.webm" from Carol. It is now in your vault.');
+  await page.click('#share-close');
+  await waitCount(B, n0 + 1);
+  const it = (await page.evaluate(() => window.pv.list())).items.find(i => i.name === 'Portrait.webm');
+  assert.deepEqual([it.rot, it.video, it.thumb], [90, true, 'ok']);
+  const t = await shown(B, `.tile[data-id="${it.id}"] img`, '.tile');
+  assert.deepEqual([t.rot, t.deg], ['90', 90]);
+  await page.click(`.tile[data-id="${it.id}"]`);
+  await page.waitForFunction(() => { const e = document.querySelector('video#viewer-media'); return e && e.readyState >= 2; }, null, { timeout: 30000 });
+  const v = await shown(B, '#viewer-media', '#viewer-stage');
+  const dims = await page.$eval('#viewer-media', e => [e.videoWidth, e.videoHeight]);
+  assert.ok(dims[0] > dims[1], 'the stored frames are landscape');
+  assert.deepEqual([v.rot, v.deg, v.inside], ['90', 90, true], JSON.stringify(v));
+  assert.ok(v.h > v.w, 'shown upright (portrait): ' + JSON.stringify(v));
+  // its native controls would turn with it, so they are off and an upright bar (not turned, inside the stage) drives it
+  assert.equal(await page.$eval('#viewer-media', e => e.controls), false);
+  const bar = await shown(B, '#viewer-controls', '#viewer-stage');
+  assert.deepEqual([bar.deg, bar.inside], [0, true], JSON.stringify(bar));
+  assert.ok(bar.w > bar.h, 'the bar is horizontal: ' + JSON.stringify(bar));
+  const paused = () => page.$eval('#viewer-media', e => e.paused);
+  if (!(await paused())) await page.click('#vc-play');
+  assert.equal(await paused(), true);
+  assert.equal(await page.$eval('#vc-play', e => e.textContent), 'Play');
+  await page.click('#vc-play');
+  await page.waitForFunction(() => !document.querySelector('#viewer-media').paused);
+  assert.equal(await page.$eval('#vc-play', e => e.textContent), 'Pause');
+  await page.click('#vc-mute');
+  assert.equal(await page.$eval('#viewer-media', e => e.muted), true);
+  await page.click('#viewer-close');
+  // an unrotated video keeps the native controls and gets no bar
+  await page.click(`.tile[data-id="${src.id}"]`);
+  await page.waitForSelector('video#viewer-media');
+  assert.deepEqual(await page.$eval('#viewer-stage', s => [s.querySelector('video').controls, !!s.querySelector('#viewer-controls')]), [true, false]);
+  await page.click('#viewer-close');
 });
 
 test('the idle lock does not cut off a recording; minimize during a recording discards it cleanly', async () => {

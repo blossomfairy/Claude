@@ -783,6 +783,7 @@ class MainActivity : Activity() {
             val mark = cell.getChildAt(1) as TextView
             val item = items.getOrNull(p)
             iv.tag = item?.id
+            iv.rotation = (item?.rot ?: 0).toFloat() // square cell: turning it keeps its bounds
             if (item == null || item.damaged) {
                 iv.setImageBitmap(null)
                 mark.text = if (item == null) "" else "⚠"

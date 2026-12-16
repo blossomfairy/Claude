@@ -61,8 +61,9 @@ private key is discarded after writing.
 5. Every chunk authenticates with its index and last flag; a short non-final record, a missing
    final record, or trailing bytes are errors.
 6. `mime` must start with `image/` or `video/`; `name` is display-only (never used as a path).
-   `rot` is display-only: a value that is not exactly the JSON integer 0, 90, 180 or 270
-   (wrong type, other number, fraction) is treated as 0, never as an error. Other unknown keys
+   `rot` is display-only: it counts only if it is a JSON number whose value is exactly 0, 90,
+   180 or 270 (so `90`, `90.0` and `9e1` all mean 90). Anything else (wrong type, other value,
+   a non-whole value such as 90.5) is treated as 0, never as an error. Senders write integers. Other unknown keys
    are ignored. Store the effective rotation with the item and apply it when showing it.
 7. Decrypt straight into the vault's own encrypted storage. Plaintext never touches disk.
    On any failure the partially written item is deleted.

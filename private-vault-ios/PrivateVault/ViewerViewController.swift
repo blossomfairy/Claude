@@ -2,14 +2,37 @@ import UIKit
 import AVFoundation
 import UniformTypeIdentifiers
 
-/// A view backed by an AVPlayerLayer.
+/// A view hosting an AVPlayerLayer, turned clockwise by `rotation` degrees (0, 90, 180, 270) and
+/// sized so the turned video still fits the view.
 final class PlayerView: UIView {
-    override class var layerClass: AnyClass {
-        return AVPlayerLayer.self
+    let playerLayer = AVPlayerLayer()
+
+    var rotation = 0 {
+        didSet { setNeedsLayout() }
     }
 
-    var playerLayer: AVPlayerLayer {
-        return layer as! AVPlayerLayer
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        layer.addSublayer(playerLayer)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let sideways = rotation == 90 || rotation == 270
+        let size = bounds.size
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        playerLayer.setAffineTransform(.identity)
+        playerLayer.bounds = CGRect(x: 0, y: 0, width: sideways ? size.height : size.width,
+                                    height: sideways ? size.width : size.height)
+        playerLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        // UIKit layer geometry is y-down: a positive angle turns clockwise.
+        playerLayer.setAffineTransform(CGAffineTransform(rotationAngle: CGFloat(rotation) * .pi / 180))
+        CATransaction.commit()
     }
 }
 
@@ -166,8 +189,9 @@ final class ViewerViewController: UIViewController, UIScrollViewDelegate, VaultL
         let screen = UIScreen.main
         let maxPixel = max(screen.bounds.width, screen.bounds.height) * screen.scale
         let id = item.id
+        let rotation = item.rotation
         DispatchQueue.global(qos: .userInitiated).async {
-            let image = Vault.shared.image(id, maxPixel: maxPixel)
+            let image = Vault.shared.image(id, maxPixel: maxPixel, rotation: rotation)
             DispatchQueue.main.async { [weak self] in
                 guard let self = self, self.isViewLoaded, !self.lockedDown, Vault.shared.isUnlocked else { return }
                 if let image = image {
@@ -191,6 +215,7 @@ final class ViewerViewController: UIViewController, UIScrollViewDelegate, VaultL
         playerView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         playerView.backgroundColor = .black
         playerView.playerLayer.videoGravity = .resizeAspect
+        playerView.rotation = item.rotation
         content.addSubview(playerView)
         playerView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(playTapped)))
 

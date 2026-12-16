@@ -25,8 +25,9 @@ import java.util.concurrent.Executors
 
 /** [damaged] = the item's metadata did not authenticate (corrupted or tampered with); it can only be deleted. */
 /**
- * [rot] = clockwise degrees the picture must be turned for display (in-app video recordings only: their
- * container cannot carry it). [from] = the confirmed contact a received item came from, else "".
+ * [rot] = clockwise degrees the viewer turns the decoded picture for display, on top of what the decoder
+ * already applies (EXIF, MP4 rotation): set for in-app video recordings, whose container cannot carry it,
+ * and taken from received packages. Absent in older metadata = 0. [from] = the confirmed contact a received item came from, else "".
  */
 data class Item(
     val id: String, val mime: String, val added: Long, val damaged: Boolean = false,
@@ -129,7 +130,7 @@ object Vault {
                 runCatching {
                     val b = VaultCrypto.decryptAll(k, "$id/meta", f)
                     val j = try { JSONObject(String(b)) } finally { b.fill(0) }
-                    Item(id, j.getString("mime"), j.getLong("added"), rot = j.optInt("rot", 0), from = j.optString("from", ""))
+                    Item(id, j.getString("mime"), j.getLong("added"), rot = PvShare.displayRotation(j.opt("rot")), from = j.optString("from", ""))
                 }.getOrElse { Item(id, "", 0, damaged = true) }
             }.sortedByDescending { it.added }
         } finally { k.fill(0) }
@@ -428,7 +429,7 @@ object Vault {
         try {
             val b = VaultCrypto.decryptAll(k, "$id/meta", metaFile(id))
             val j = try { JSONObject(String(b)) } finally { b.fill(0) }
-            val meta = PvShare.Meta(j.getString("mime"), j.optString("name", ""), j.getLong("added"))
+            val meta = PvShare.Meta(j.getString("mime"), j.optString("name", ""), j.getLong("added"), PvShare.displayRotation(j.opt("rot")))
             VaultCrypto.EncryptedReader(k, "$id/bin", mediaFile(id)).use { r ->
                 PvShare.seal(m.sign, to.agreePub, meta, ReaderStream(r), out, cancelled)
             }
@@ -456,7 +457,7 @@ object Vault {
                 if (it.read() != -1) throw IOException("Package was not read to its end")
             }
             if (cancelled()) throw IOException("Vault locked")
-            writeMeta(k, id, o.meta.mime, o.meta.name, from, 0)
+            writeMeta(k, id, o.meta.mime, o.meta.name, from, o.meta.rot)
         } catch (t: Throwable) {
             delete(id)
             throw t

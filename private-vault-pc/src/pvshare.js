@@ -18,6 +18,8 @@ const PKCS8_P256 = Buffer.from('308187020100301306072a8648ce3d020106082a8648ce3d
 const PKCS8_PUB_TAG = Buffer.from('a144034200', 'hex');
 
 const fail = (code, msg) => new VaultError(code, msg);
+/** Section 4 step 6: only the JSON integers 0, 90, 180, 270 count; anything else is 0, never an error. */
+const displayRotation = meta => { const r = meta && meta.rot; return r === 0 || r === 90 || r === 180 || r === 270 ? r : 0; };
 const sha256 = (...parts) => { const h = crypto.createHash('sha256'); for (const p of parts) h.update(p); return h.digest(); };
 
 /** Validates an uncompressed P-256 point (throws BAD_KEY) and returns a public KeyObject. */
@@ -95,7 +97,7 @@ function deriveKey(shared, salt, ephPub, recipAgreePub, senderSignPub) {
 
 /**
  * Seals one media item for one recipient, streaming.
- * senderSign {priv, pub}; recipientAgreePub 65 bytes; meta {mime, name, added};
+ * senderSign {priv, pub}; recipientAgreePub 65 bytes; meta {mime, name, added, rot?} (rot only when non-zero);
  * source: async iterable of Buffers (the media bytes); write: async (Buffer) => void (ciphertext only).
  * opts.eph / opts.salt / opts.nonce(i) exist only to reproduce the spec's test vectors.
  */
@@ -255,6 +257,7 @@ async function* openBody(reader, hdr, out = {}) {
       mime: meta.mime,
       name: typeof meta.name === 'string' ? meta.name : '',
       added: Number.isFinite(meta.added) ? meta.added : 0,
+      rot: displayRotation(meta),
     };
   } finally {
     key.fill(0);
@@ -277,7 +280,7 @@ async function sealBuffer({ media, ...rest }) {
 }
 
 module.exports = {
-  CHUNK, REC, HEADER_LEN, MAX_NAME, pubToKeyObject, privToKeyObject, newKeyPair, ecdh, deriveKey,
+  CHUNK, REC, HEADER_LEN, MAX_NAME, displayRotation, pubToKeyObject, privToKeyObject, newKeyPair, ecdh, deriveKey,
   encodeIdentity, decodeIdentity, safetyCode, sealStream, openHeader, openBody, bufferReader, fileReader,
   openBuffer, sealBuffer,
 };

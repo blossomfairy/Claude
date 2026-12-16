@@ -141,6 +141,7 @@
       img.draggable = false;
       img.addEventListener('error', () => { t.dataset.thumb = 'none'; img.replaceWith(placeholder(item)); });
       img.src = `/thumb/${item.id}`;
+      if (item.rot) img.dataset.rot = item.rot; // display rotation of a received item (style.css turns it)
       t.append(img);
     } else if (item.thumb === 'none') {
       t.append(placeholder(item));
@@ -274,14 +275,44 @@
     return d;
   }
 
+  /** Upright play / seek / mute bar for a rotated video (its own controls would be turned with it). */
+  function videoBar(v) {
+    const mk = (tag, id) => { const e = document.createElement(tag); e.id = id; return e; };
+    const bar = mk('div', 'viewer-controls'), play = mk('button', 'vc-play'), seek = mk('input', 'vc-seek');
+    const time = mk('span', 'vc-time'), mute = mk('button', 'vc-mute');
+    bar.className = 'vbar';
+    play.type = mute.type = 'button';
+    seek.type = 'range'; seek.min = '0'; seek.step = 'any'; seek.value = '0';
+    const fmt = t => Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '--:--';
+    let dragging = false;
+    const sync = () => {
+      play.textContent = v.paused ? 'Play' : 'Pause';
+      mute.textContent = v.muted ? 'Unmute' : 'Mute';
+      seek.disabled = !Number.isFinite(v.duration);
+      if (!seek.disabled) seek.max = String(v.duration);
+      if (!dragging) seek.value = String(v.currentTime);
+      time.textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`;
+    };
+    play.addEventListener('click', () => { if (v.paused) v.play().catch(() => {}); else v.pause(); });
+    mute.addEventListener('click', () => { v.muted = !v.muted; });
+    seek.addEventListener('pointerdown', () => { dragging = true; });
+    seek.addEventListener('pointerup', () => { dragging = false; });
+    seek.addEventListener('input', () => { v.currentTime = Number(seek.value); });
+    for (const e of ['play', 'pause', 'ended', 'timeupdate', 'durationchange', 'loadedmetadata', 'volumechange']) v.addEventListener(e, sync);
+    sync();
+    bar.append(play, seek, time, mute);
+    return bar;
+  }
+
   function openViewer(item) {
     closeViewer();
     current = item;
     $('viewer-name').textContent = item.name;
-    let el;
+    let el, bar = null;
     if (item.video) {
       el = document.createElement('video');
-      el.controls = true;
+      el.controls = !item.rot; // native controls would turn with a rotated video (style.css), so it gets an upright bar
+      if (item.rot) bar = videoBar(el);
       el.autoplay = true;
       el.disablePictureInPicture = true;
       el.disableRemotePlayback = true;
@@ -291,10 +322,11 @@
       el.alt = item.name;
     }
     el.id = 'viewer-media';
+    if (item.rot) el.dataset.rot = item.rot;
     el.draggable = false;
     el.addEventListener('error', () => { if (current === item) $('viewer-stage').replaceChildren(unsupported(item)); });
     el.src = `/media/${item.id}`;
-    $('viewer-stage').replaceChildren(el);
+    $('viewer-stage').replaceChildren(...(bar ? [el, bar] : [el]));
     $('viewer').hidden = false;
   }
 

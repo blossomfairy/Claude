@@ -193,7 +193,7 @@ enum ShareStore {
         }
         // The name is display-only: it is stored inside the encrypted meta record, never used as a path.
         try vault.commit(writer, uti: uti, isVideo: isVideo, name: meta.name, added: added,
-                         thumbnail: nil, deriveThumbnail: true)
+                         thumbnail: nil, deriveThumbnail: true, rotation: meta.rot)
         let sender = known.first { $0.signPub == reader.senderSignPub }
         return ReceivedItem(senderName: sender?.name ?? "a confirmed contact", isVideo: isVideo)
     }

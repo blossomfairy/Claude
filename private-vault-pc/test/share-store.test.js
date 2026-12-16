@@ -132,6 +132,49 @@ test('send A -> B: B rejects while A is unconfirmed, accepts after; identical by
   await B.v.remove(r2.id);
 });
 
+test('rot: received rotation is stored encrypted with the item, invalid values become 0, re-share carries it, 0 is omitted', async () => {
+  const stA = await A.s.load(), stB = await B.s.load();
+  const keysOf = st => ({ priv: Buffer.from(st.agree.priv), pub: st.agree.pub });
+  const rawMeta = async (v, id) => JSON.parse((await vc.decryptAll(v.getKey, id, 'meta', v.file(id, 'meta'), 65536)).toString('utf8'));
+  const media = crypto.randomBytes(5000);
+  const got = {};
+  for (const [label, rot, want] of [['r90', 90, 90], ['r180', 180, 180], ['r270', 270, 270], ['r45', 45, 0], ['rstr', '90', 0], ['rneg', -90, 0], ['rnull', null, 0]]) {
+    const f = path.join(dir, `rot-${label}.pvshare`);
+    fs.writeFileSync(f, REF.seal({ senderSign: stA.sign, recipientAgreePub: stB.agree.pub, meta: { mime: 'video/webm', name: `${label}.webm`, added: 1, rot }, media }));
+    const r = await B.s.receive(f);
+    got[label] = r.id;
+    assert.equal((await B.v.list()).find(i => i.id === r.id).rot, want, label);
+    assert.equal((await B.v.itemMeta(r.id)).rot, want, label);
+    const m = await rawMeta(B.v, r.id);
+    assert.equal('rot' in m, want !== 0, `${label}: only a non-zero rotation is stored`);
+    if (want) assert.equal(m.rot, want);
+  }
+  // re-share B -> A carries the effective rotation; a rotation-0 item is sent without "rot"
+  const contactA = await B.s.findContact((await B.s.contacts())[0].id);
+  for (const [label, want] of [['r90', 90], ['r270', 270], ['r45', 0]]) {
+    const pkg = path.join(dir, `reshare-${label}.pvshare`);
+    await B.s.send(got[label], contactA, pkg);
+    const ref = REF.open({ file: fs.readFileSync(pkg), recipientAgree: keysOf(stA), isTrustedSender: () => true });
+    assert.equal('rot' in ref.meta, want !== 0, label);
+    assert.equal(REF.displayRotation(ref.meta), want, label);
+    assert.ok(ref.media.equals(media));
+    const back = await A.s.receive(pkg);
+    assert.equal((await A.v.itemMeta(back.id)).rot, want, label);
+    await A.v.remove(back.id);
+  }
+  // items stored by the vault's own paths (camera photo, import) have no rotation and send none
+  const own = await storeBytes(A.v, media, 'image/jpeg', 'cam.jpg');
+  assert.equal((await A.v.itemMeta(own)).rot, 0);
+  assert.equal('rot' in (await rawMeta(A.v, own)), false);
+  const bOnA = await A.s.findContact((await A.s.contacts())[0].id);
+  const pkg0 = path.join(dir, 'rot0.pvshare');
+  await A.s.send(own, bOnA, pkg0);
+  const ref0 = REF.open({ file: fs.readFileSync(pkg0), recipientAgree: keysOf(stB), isTrustedSender: () => true });
+  assert.deepEqual(Object.keys(ref0.meta).sort(), ['added', 'mime', 'name']);
+  await A.v.remove(own);
+  for (const id of Object.values(got)) await B.v.remove(id);
+});
+
 test('tampered, truncated, wrong-recipient and non-media packages leave nothing behind', async () => {
   const media = crypto.randomBytes(3 * (1 << 20));
   const itemA = await storeBytes(A.v, media);
@@ -347,7 +390,7 @@ test('photos are stored through the same verified path', async () => {
   const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), crypto.randomBytes(5000)]);
   const id = await storeBytes(v, jpg, 'image/jpeg', 'Photo.jpg');
   assert.ok((await plain(v, id)).equals(jpg));
-  assert.deepEqual(await v.itemMeta(id), { name: 'Photo.jpg', mime: 'image/jpeg', added: 123, size: jpg.length });
+  assert.deepEqual(await v.itemMeta(id), { name: 'Photo.jpg', mime: 'image/jpeg', added: 123, size: jpg.length, rot: 0 });
   // a failing source leaves nothing
   await assert.rejects(v.storeStream((async function* () { yield jpg; throw new Error('boom'); })(), () => ({ mime: 'image/jpeg', name: 'x' })));
   await assert.rejects(v.storeStream([jpg], () => { throw new Error('late'); }));

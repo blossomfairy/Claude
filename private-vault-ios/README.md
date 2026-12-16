@@ -45,6 +45,7 @@ Tests: `Tests/VaultCryptoTests.swift` covers the chunk format; `Tests/PVShareTes
    - *Add a contact*: scan the other vault's QR code, paste its text, or open its `.pvid` file. Both of you then read out the safety code; add the contact only if every group matches. Do the same on the other vault with your code.
    - *Send*: long-press an item > **Send to contact** > pick the contact. The app writes a `.pvshare` file and opens the system share sheet for it (AirDrop, Files, a messenger, mail...). The app itself sends nothing over the network.
    - *Receive*: **Share** > **Open a .pvshare package** > pick the file. The app tells you which contact it came from. Keep the Share screen open until it is done: closing it (the app asks first) or locking stops the receive and nothing is added.
+   - *Rotation*: a package may say how far to turn its photo/video for upright display (`rot`). The received item keeps that rotation (viewer, player and grid thumbnail show it turned) and passes it on if you send it again. Items from this iPhone's camera and from Photos are already upright, so they are sent without `rot`. **Known gap:** videos recorded in the Android app's own camera are MPEG-2 TS (`video/mp2t`), which iOS cannot play or thumbnail outside streaming, so such a video is received and kept (with its rotation, and can be passed on) but shows as a grey tile and does not play on this iPhone. Photos, and Android videos imported from the gallery (usually MP4), are not affected.
 
 ## Permissions (and why)
 | Permission | When asked | Why |
@@ -91,5 +92,6 @@ There is still no network code in the app: `.pvshare` files travel by whatever c
 - Thumbnails of received videos are made through the same resource loader (`AVAssetImageGenerator`); if that fails the tile is plain grey but the video is stored.
 - Camera screen: orientation handling, front camera, behaviour when access is refused, stopping a recording on lock, the background task; adding the microphone to the running session on the first Record tap; that `maxPhotoDimensions` gives full-size stills with the `.high` preset and is accepted after flipping cameras; that disabling the idle timer keeps a long recording going; the mid-recording failure message (e.g. by filling the storage).
 - QR: that the generated code (about 190 to 260 characters) scans reliably from another phone or a PC screen; the scanner.
+- Display rotation of received items (`rot`): the turned image, the turned and refitted video in the player (portrait and landscape, on device rotation), and the baked grid thumbnail.
 - Share sheet and file picker: whether they make the app inactive, cleanup of the outgoing file, opening files from iCloud Drive.
 - Swift concurrency diagnostics (code targets Swift 5 language mode; UIKit calls are hopped to the main queue).

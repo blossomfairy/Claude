@@ -83,6 +83,9 @@ security → Camera / Microphone → "Let desktop apps access your camera / micr
 4. **Receive**: **Sharing → Receive a package…** and pick the `.pvshare` file. It is checked (for this vault, from a
    confirmed contact, signature, every chunk, photo/video type) and decrypted straight into the vault. A package from
    anyone who is not a confirmed contact, or a damaged/altered one, is refused and nothing is stored.
+   If the sender marked the item with a display rotation (`rot`, e.g. a portrait video from a phone), it is stored
+   (encrypted) with the item and the photo/video is shown turned upright in the grid and viewer; sending it on keeps
+   the rotation. Webcam photos and videos are upright and carry none.
 
 Your vault's keys are created on first use of Sharing, stored encrypted under the vault key, usable only while
 unlocked, and destroyed by **Wipe vault** (a new vault gets a new code; contacts must pair again). If the sharing

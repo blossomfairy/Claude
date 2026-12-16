@@ -6,6 +6,7 @@ const fsp = fs.promises;
 const path = require('node:path');
 const vc = require('./vaultcrypto');
 const { WebmFixer } = require('./webm');
+const { displayRotation } = require('./pvshare');
 const { VaultError, UUID_RE, CHUNK } = vc;
 
 // ext -> [mime, isVideo]. Formats Chromium cannot decode still import; they get a placeholder tile.
@@ -205,6 +206,7 @@ class Vault {
         out.push({
           id, mime, thumb, video: mime.startsWith('video/'),
           name: String(m.name || '').slice(0, 255), size: Number(m.size) || 0, added: Number(m.added) || 0,
+          rot: displayRotation(m),
         });
       } catch (e) {
         if (e instanceof VaultError && e.code === 'LOCKED') throw e;
@@ -290,7 +292,7 @@ class Vault {
 
   async itemMeta(id) {
     const m = JSON.parse((await vc.decryptAll(this.getKey, checkId(id), 'meta', this.file(id, 'meta'), MAX_META)).toString('utf8'));
-    return { name: String(m.name || ''), mime: String(m.mime || 'application/octet-stream'), added: Number(m.added) || 0, size: Number(m.size) || 0 };
+    return { name: String(m.name || ''), mime: String(m.mime || 'application/octet-stream'), added: Number(m.added) || 0, size: Number(m.size) || 0, rot: displayRotation(m) };
   }
 
   /**
@@ -298,6 +300,9 @@ class Vault {
    * Same guarantees as importFile: encrypted while streaming, re-read and authenticated, metadata written last,
    * and on any failure (including a lock) nothing of the item is left. getMeta() is called only after the
    * source has been fully consumed and verified, so a source may decide its metadata (or fail) at its end.
+   * getMeta() may return `rot` (display rotation, SHARE_FORMAT.md section 4): only the received-package path
+   * (ShareStore.receive, from the authenticated package) passes one; the renderer never reaches this method.
+   * Stored only when non-zero, so items without it (all older items) read as 0.
    */
   async storeStream(source, getMeta, onProgress = () => {}) {
     this.requireKey();
@@ -314,6 +319,8 @@ class Vault {
       alive();
       const m = getMeta();
       const meta = { name: String(m.name || '').slice(0, 255), mime: String(m.mime), size: enc.size, added: Number.isFinite(m.added) ? m.added : Date.now() };
+      const rot = displayRotation(m);
+      if (rot) meta.rot = rot;
       await vc.encryptBytes(this.getKey, id, 'meta', Buffer.from(JSON.stringify(meta), 'utf8'), metaFile);
       alive();
       return id;

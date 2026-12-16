@@ -13,6 +13,9 @@ struct VaultItem {
     let added: Double
     /// Original file name; display-only.
     let name: String
+    /// Clockwise degrees (0, 90, 180, 270) to turn the decoded media for upright display.
+    /// Non-zero only for items received with a share-package "rot".
+    let rotation: Int
 }
 
 private struct ItemMeta: Codable {
@@ -20,6 +23,8 @@ private struct ItemMeta: Codable {
     let video: Bool
     let added: Double
     let name: String
+    /// Absent in records written before display rotation existed, and when 0.
+    var rot: Int? = nil
 }
 
 enum VaultError: Error {
@@ -161,7 +166,9 @@ final class Vault {
             let id = String(name.dropLast(".meta".count))
             guard let data = try? VaultCrypto.decryptAll(key: k, id: id + "/meta", url: metaURL(id)),
                   let meta = try? decoder.decode(ItemMeta.self, from: data) else { continue }
-            out.append(VaultItem(id: id, uti: meta.uti, isVideo: meta.video, added: meta.added, name: meta.name))
+            let rotation = [90, 180, 270].contains(meta.rot ?? 0) ? (meta.rot ?? 0) : 0
+            out.append(VaultItem(id: id, uti: meta.uti, isVideo: meta.video, added: meta.added, name: meta.name,
+                                 rotation: rotation))
         }
         out.sort { $0.added > $1.added }
         return out
@@ -174,13 +181,40 @@ final class Vault {
     }
 
     /// Decrypts an image fully in memory and decodes it downsampled to `maxPixel` on its longest side.
-    func image(_ id: String, maxPixel: CGFloat) -> UIImage? {
+    /// `rotation` (clockwise degrees) is applied as the image's orientation.
+    func image(_ id: String, maxPixel: CGFloat, rotation: Int = 0) -> UIImage? {
         guard let k = try? currentKey(),
               let data = try? VaultCrypto.decryptAll(key: k, id: id + "/bin", url: mediaURL(id)) else { return nil }
         let sourceOptions: [CFString: Any] = [kCGImageSourceShouldCache: false]
         guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions as CFDictionary) else { return nil }
         guard let cg = Vault.downsample(source, maxPixel: maxPixel) else { return nil }
-        return UIImage(cgImage: cg)
+        let orientation: UIImage.Orientation
+        switch rotation {
+        case 90: orientation = .right
+        case 180: orientation = .down
+        case 270: orientation = .left
+        default: orientation = .up
+        }
+        return UIImage(cgImage: cg, scale: 1, orientation: orientation)
+    }
+
+    /// `image` turned clockwise by `degrees` (90, 180 or 270); anything else returns it unchanged.
+    /// Pixels are redrawn in memory, so the result carries no orientation flag.
+    private static func rotated(_ image: CGImage, degrees: Int) -> CGImage? {
+        guard [90, 180, 270].contains(degrees) else { return image }
+        let w = image.width
+        let h = image.height
+        let sideways = degrees != 180
+        let outW = sideways ? h : w
+        let outH = sideways ? w : h
+        let info = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        guard let ctx = CGContext(data: nil, width: outW, height: outH, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info) else { return nil }
+        // Core Graphics is y-up: a negative angle turns clockwise.
+        ctx.translateBy(x: CGFloat(outW) / 2, y: CGFloat(outH) / 2)
+        ctx.rotate(by: -CGFloat(degrees) * .pi / 180)
+        ctx.draw(image, in: CGRect(x: -CGFloat(w) / 2, y: -CGFloat(h) / 2, width: CGFloat(w), height: CGFloat(h)))
+        return ctx.makeImage()
     }
 
     func reader(_ id: String) throws -> EncryptedReader {
@@ -311,8 +345,10 @@ final class Vault {
     /// Finishes the media file, then writes the thumbnail and (last) the meta file. With
     /// `deriveThumbnail` and no `thumbnail`, one is made from the stored media. On any failure the
     /// whole item is deleted.
+    /// `rotation` (clockwise degrees, 0/90/180/270) is stored with the item and baked into the thumbnail.
     func commit(_ writer: VaultItemWriter, uti: String, isVideo: Bool, name: String, added: Double,
-                thumbnail: Data?, deriveThumbnail: Bool = false) throws {
+                thumbnail: Data?, deriveThumbnail: Bool = false, rotation: Int = 0) throws {
+        let rotation = [90, 180, 270].contains(rotation) ? rotation : 0
         let id = writer.id
         let k = writer.key
         let attrs = Vault.protectedAttributes
@@ -322,11 +358,16 @@ final class Vault {
             if thumb == nil && deriveThumbnail {
                 thumb = storedThumbnail(id: id, key: k, isVideo: isVideo, uti: uti)
             }
+            if rotation != 0, let t = thumb, let source = CGImageSourceCreateWithData(t as CFData, nil),
+               let cg = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+                thumb = Vault.jpeg(Vault.rotated(cg, degrees: rotation)) ?? t
+            }
             try unlessWiped(writer) {
                 if let thumb = thumb {
                     try VaultCrypto.encrypt(key: k, id: id + "/thm", data: thumb, to: thumbURL(id), attributes: attrs)
                 }
-                let meta = ItemMeta(uti: uti, video: isVideo, added: added, name: name)
+                let meta = ItemMeta(uti: uti, video: isVideo, added: added, name: name,
+                                    rot: rotation == 0 ? nil : rotation)
                 try VaultCrypto.encrypt(key: k, id: id + "/meta", data: try JSONEncoder().encode(meta),
                                         to: metaURL(id), attributes: attrs)
             }
