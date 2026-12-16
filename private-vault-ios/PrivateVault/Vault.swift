@@ -3,6 +3,7 @@ import CryptoKit
 import UIKit
 import ImageIO
 import AVFoundation
+import UniformTypeIdentifiers
 
 struct VaultItem {
     let id: String
@@ -10,6 +11,8 @@ struct VaultItem {
     let uti: String
     let isVideo: Bool
     let added: Double
+    /// Original file name; display-only.
+    let name: String
 }
 
 private struct ItemMeta: Codable {
@@ -24,6 +27,26 @@ enum VaultError: Error {
     case cancelled
 }
 
+/// One item being written piece by piece (camera recording, received package).
+/// Made by `Vault.beginItem`, ended by `Vault.commit` or `Vault.abort`. Use it from one queue.
+final class VaultItemWriter {
+    let id: String
+    fileprivate let key: SymmetricKey
+    fileprivate let epoch: Int
+    fileprivate let media: EncryptedWriter
+
+    fileprivate init(id: String, key: SymmetricKey, epoch: Int, media: EncryptedWriter) {
+        self.id = id
+        self.key = key
+        self.epoch = epoch
+        self.media = media
+    }
+
+    func write(_ data: Data) throws {
+        try media.write(data)
+    }
+}
+
 /// Encrypted on-device store. Everything lives in Application Support inside the app sandbox,
 /// with complete file protection and excluded from backups. Thread-safe.
 final class Vault {
@@ -34,6 +57,8 @@ final class Vault {
     /// with an import that is still writing.
     private let importLock = NSLock()
     private var key: SymmetricKey?
+    /// Bumped by every wipe, so an item that was being written across a wipe is never completed.
+    private var epoch = 0
     private let root: URL
     private let itemsDir: URL
 
@@ -57,9 +82,10 @@ final class Vault {
         Vault.purgeTemporaryFiles()
     }
 
-    /// Deletes everything in the app's tmp folder. The app itself never writes there; the only
-    /// content is the plaintext copy the system photo picker makes during an import, so call this
-    /// only while no import is running.
+    /// Deletes everything in the app's tmp folder. Its only contents are the plaintext copy the
+    /// system photo picker makes during an import, the copy the system file picker makes of a
+    /// .pvshare / .pvid file being opened, and outgoing .pvshare / .pvid files (ciphertext and public
+    /// keys only; see OutgoingFile). Call this only while no import is running.
     static func purgeTemporaryFiles() {
         let fm = FileManager.default
         let tmp = fm.temporaryDirectory
@@ -127,7 +153,7 @@ final class Vault {
             let id = String(name.dropLast(".meta".count))
             guard let data = try? VaultCrypto.decryptAll(key: k, id: id + "/meta", url: metaURL(id)),
                   let meta = try? decoder.decode(ItemMeta.self, from: data) else { continue }
-            out.append(VaultItem(id: id, uti: meta.uti, isVideo: meta.video, added: meta.added))
+            out.append(VaultItem(id: id, uti: meta.uti, isVideo: meta.video, added: meta.added, name: meta.name))
         }
         out.sort { $0.added > $1.added }
         return out
@@ -164,21 +190,58 @@ final class Vault {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    private static func makeThumbnail(fileURL: URL, isVideo: Bool) -> Data? {
-        var cg: CGImage?
-        if isVideo {
-            let generator = AVAssetImageGenerator(asset: AVURLAsset(url: fileURL))
-            generator.appliesPreferredTrackTransform = true
-            generator.maximumSize = CGSize(width: 320, height: 320)
-            cg = try? generator.copyCGImage(at: CMTime(seconds: 1, preferredTimescale: 600), actualTime: nil)
-            if cg == nil {
-                cg = try? generator.copyCGImage(at: CMTime.zero, actualTime: nil)
-            }
-        } else if let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil) {
-            cg = downsample(source, maxPixel: 320)
+    private static func videoFrame(_ asset: AVAsset) -> CGImage? {
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 320, height: 320)
+        if let cg = try? generator.copyCGImage(at: CMTime(seconds: 1, preferredTimescale: 600), actualTime: nil) {
+            return cg
         }
+        return try? generator.copyCGImage(at: CMTime.zero, actualTime: nil)
+    }
+
+    private static func jpeg(_ cg: CGImage?) -> Data? {
         guard let image = cg else { return nil }
         return UIImage(cgImage: image).jpegData(compressionQuality: 0.8)
+    }
+
+    private static func makeThumbnail(fileURL: URL, isVideo: Bool) -> Data? {
+        if isVideo {
+            return jpeg(videoFrame(AVURLAsset(url: fileURL)))
+        }
+        guard let source = CGImageSourceCreateWithURL(fileURL as CFURL, nil) else { return nil }
+        return jpeg(downsample(source, maxPixel: 320))
+    }
+
+    /// Thumbnail of an encoded image held in memory (in-app camera photo).
+    static func makeThumbnail(imageData: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else { return nil }
+        return jpeg(downsample(source, maxPixel: 320))
+    }
+
+    /// Thumbnail of an item whose media is already stored encrypted (received package). Decrypts in
+    /// memory only: an image is decoded from memory, a video frame is read through the same
+    /// resource loader the player uses. Call off the main thread.
+    private func storedThumbnail(id: String, key k: SymmetricKey, isVideo: Bool, uti: String) -> Data? {
+        guard let reader = try? EncryptedReader(key: k, id: id + "/bin", url: mediaURL(id)) else { return nil }
+        if isVideo {
+            let loader = EncryptedAssetLoader(reader: reader, contentType: uti)
+            defer { loader.close() }
+            let ext = UTType(uti)?.preferredFilenameExtension ?? "mp4"
+            guard let asset = loader.makeAsset(fileExtension: ext) else { return nil }
+            return Vault.jpeg(Vault.videoFrame(asset))
+        }
+        defer { reader.close() }
+        // An image is decoded whole; refuse absurd sizes rather than exhaust memory.
+        guard reader.size <= 256 * 1024 * 1024 else { return nil }
+        var data = Data()
+        var i: UInt64 = 0
+        while i < reader.chunkCount {
+            guard let part = try? reader.chunk(i) else { return nil }
+            data.append(part)
+            i += 1
+        }
+        return Vault.makeThumbnail(imageData: data)
     }
 
     /// Imports one file by streaming it straight into an encrypted file. The plaintext is only ever
@@ -213,6 +276,98 @@ final class Vault {
         }
     }
 
+    // MARK: Items written piece by piece (in-app camera, received packages)
+
+    /// Starts a new item. Nothing is listed until `commit` succeeds.
+    func beginItem(key k: SymmetricKey) throws -> VaultItemWriter {
+        lock.lock()
+        let current = epoch
+        lock.unlock()
+        let id = UUID().uuidString
+        let media = try EncryptedWriter(key: k, id: id + "/bin", url: mediaURL(id),
+                                        attributes: Vault.protectedAttributes)
+        return VaultItemWriter(id: id, key: k, epoch: current, media: media)
+    }
+
+    /// Runs `body` unless the vault was wiped since the item was started; a wipe waits for it.
+    private func unlessWiped(_ writer: VaultItemWriter, _ body: () throws -> Void) throws {
+        importLock.lock()
+        defer { importLock.unlock() }
+        lock.lock()
+        let current = epoch
+        lock.unlock()
+        guard current == writer.epoch else { throw VaultError.cancelled }
+        try body()
+    }
+
+    /// Finishes the media file, then writes the thumbnail and (last) the meta file. With
+    /// `deriveThumbnail` and no `thumbnail`, one is made from the stored media. On any failure the
+    /// whole item is deleted.
+    func commit(_ writer: VaultItemWriter, uti: String, isVideo: Bool, name: String, added: Double,
+                thumbnail: Data?, deriveThumbnail: Bool = false) throws {
+        let id = writer.id
+        let k = writer.key
+        let attrs = Vault.protectedAttributes
+        do {
+            try unlessWiped(writer) { try writer.media.finish() }
+            var thumb = thumbnail
+            if thumb == nil && deriveThumbnail {
+                thumb = storedThumbnail(id: id, key: k, isVideo: isVideo, uti: uti)
+            }
+            try unlessWiped(writer) {
+                if let thumb = thumb {
+                    try VaultCrypto.encrypt(key: k, id: id + "/thm", data: thumb, to: thumbURL(id), attributes: attrs)
+                }
+                let meta = ItemMeta(uti: uti, video: isVideo, added: added, name: name)
+                try VaultCrypto.encrypt(key: k, id: id + "/meta", data: try JSONEncoder().encode(meta),
+                                        to: metaURL(id), attributes: attrs)
+            }
+        } catch {
+            abort(writer)
+            throw error
+        }
+    }
+
+    func abort(_ writer: VaultItemWriter) {
+        writer.media.abort()
+        delete(writer.id)
+    }
+
+    /// Stores one encoded image that only exists in memory (in-app camera photo).
+    func storeImage(_ data: Data, uti: String, key k: SymmetricKey) throws {
+        let writer = try beginItem(key: k)
+        do {
+            try writer.write(data)
+        } catch {
+            abort(writer)
+            throw error
+        }
+        try commit(writer, uti: uti, isVideo: false, name: "", added: Date().timeIntervalSince1970,
+                   thumbnail: Vault.makeThumbnail(imageData: data))
+    }
+
+    // MARK: Small encrypted records (sharing identity, contacts)
+
+    private func blobURL(_ name: String) -> URL { root.appendingPathComponent(name + ".bin") }
+
+    /// Returns nil when the record does not exist yet. Throws when locked or unreadable.
+    func readBlob(_ name: String) throws -> Data? {
+        let k = try currentKey()
+        let url = blobURL(name)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try VaultCrypto.decryptAll(key: k, id: "blob/" + name, url: url)
+    }
+
+    /// Encrypted under the vault data key like every other vault file; removed by wipe.
+    func writeBlob(_ name: String, data: Data) throws {
+        importLock.lock()
+        defer { importLock.unlock() }
+        // Fetched under the lock a wipe holds: a wipe drops the key, so nothing is written after it.
+        let k = try currentKey()
+        try VaultCrypto.encrypt(key: k, id: "blob/" + name, data: data, to: blobURL(name),
+                                attributes: Vault.protectedAttributes)
+    }
+
     func delete(_ id: String) {
         let fm = FileManager.default
         for url in [metaURL(id), mediaURL(id), thumbURL(id)] {
@@ -226,7 +381,10 @@ final class Vault {
     func wipeAll() {
         importLock.lock()
         defer { importLock.unlock() }
-        lockVault()
+        lock.lock()
+        key = nil
+        epoch += 1
+        lock.unlock()
         KeyVault.deleteKey()
         try? FileManager.default.removeItem(at: root)
         Vault.purgeTemporaryFiles()

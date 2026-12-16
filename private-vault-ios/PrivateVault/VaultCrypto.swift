@@ -230,3 +230,90 @@ final class EncryptedReader {
         try? handle.close()
     }
 }
+
+/// Push-style counterpart of `VaultCrypto.encrypt` for sources that deliver data when they like
+/// (camera segments, a package being received). Same file layout. Written to "<url>.tmp" and only
+/// renamed by `finish()`. Not thread-safe: use it from one queue.
+final class EncryptedWriter {
+    private let key: SymmetricKey
+    private let id: String
+    private let url: URL
+    private let tmp: URL
+    private var handle: FileHandle?
+    private var buffer = Data()
+    private var index: UInt64 = 0
+
+    init(key: SymmetricKey, id: String, url: URL, attributes: [FileAttributeKey: Any]? = nil) throws {
+        let fm = FileManager.default
+        let tmpURL = url.appendingPathExtension("tmp")
+        try? fm.removeItem(at: tmpURL)
+        guard fm.createFile(atPath: tmpURL.path, contents: nil, attributes: attributes) else {
+            throw VaultCryptoError.io
+        }
+        let h = try FileHandle(forWritingTo: tmpURL)
+        do {
+            try h.write(contentsOf: Data(VaultCrypto.magic))
+        } catch {
+            try? h.close()
+            try? fm.removeItem(at: tmpURL)
+            throw error
+        }
+        self.key = key
+        self.id = id
+        self.url = url
+        self.tmp = tmpURL
+        self.handle = h
+    }
+
+    deinit {
+        abort()
+    }
+
+    private func seal(_ chunk: Data, last: Bool, to h: FileHandle) throws {
+        let sealed = try AES.GCM.seal(chunk, using: key, nonce: AES.GCM.Nonce(),
+                                      authenticating: VaultCrypto.aad(id: id, index: index, last: last))
+        guard let combined = sealed.combined else { throw VaultCryptoError.io }
+        try h.write(contentsOf: combined)
+        index += 1
+    }
+
+    func write(_ data: Data) throws {
+        guard let h = handle else { throw VaultCryptoError.io }
+        buffer.append(data)
+        // Strictly more than one chunk: the final chunk (flagged last) is only known at finish().
+        while buffer.count > VaultCrypto.chunkSize {
+            try autoreleasepool {
+                try seal(Data(buffer.prefix(VaultCrypto.chunkSize)), last: false, to: h)
+                buffer = Data(buffer.dropFirst(VaultCrypto.chunkSize))
+            }
+        }
+    }
+
+    /// Writes the final chunk and moves the finished file into place.
+    func finish() throws {
+        guard let h = handle else { throw VaultCryptoError.io }
+        do {
+            try seal(buffer, last: true, to: h)
+            try h.synchronize()
+            try h.close()
+        } catch {
+            abort()
+            throw error
+        }
+        handle = nil
+        buffer = Data()
+        let fm = FileManager.default
+        try? fm.removeItem(at: url)
+        try fm.moveItem(at: tmp, to: url)
+    }
+
+    /// Discards the partly written file. Harmless after `finish()`.
+    func abort() {
+        if let h = handle {
+            try? h.close()
+            handle = nil
+        }
+        buffer = Data()
+        try? FileManager.default.removeItem(at: tmp)
+    }
+}

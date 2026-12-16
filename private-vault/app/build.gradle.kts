@@ -46,5 +46,6 @@ android {
 // Zero third-party dependencies: Android framework + Kotlin stdlib only.
 
 dependencies {
+    implementation("com.google.zxing:core:3.5.3")
     testImplementation("junit:junit:4.13.2")
 }
