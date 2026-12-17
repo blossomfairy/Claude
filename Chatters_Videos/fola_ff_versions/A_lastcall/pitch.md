@@ -1,0 +1,1 @@
+A Last Call: urgency-first. 'Last day: Sunday.' over Fola's silver pixie in frame 1, beat-cut run of her pixie/waves/braids, pivot 'Keep the look at home' into the official ad's 25% product cards + SHOP NOW, CTA. F_funk, 20.9 s. Fastest read; best for Saturday/Sunday morning post.

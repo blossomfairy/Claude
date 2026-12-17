@@ -1,0 +1,1 @@
+B Showcase: work-first. Before/after braids hook 'Hair by Fola', four transformations with slow pushes, Fola portrait moment, then 'Sunday is the last day' with ad cards, flyer and CTA. E_lofi, 29.3 s. Strongest for Fola's booking; sale lands late.
