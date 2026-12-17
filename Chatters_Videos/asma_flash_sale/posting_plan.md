@@ -14,7 +14,8 @@ Running order:
 2. Asma's ash blonde: video and 3 photos, all real Lawson Heights footage.
 3. Chatters' own Friends & Family flyer (25% off*, 4 days only, Redken · Matrix · Biolage +more, select jumbo bottles badge), then "25% off* hair care / Redken · Matrix · Biolage & more · select jumbo bottles".
 4. "Hair by Asma / Chatters Lawson Heights".
-5. CTA: "Ends in 3 days. · Friends & Family: 25% off* select hair care · Book Asma · chatters.ca · 306-931-3010 · Lawson Heights Mall, Saskatoon" + logo + "*Exclusions apply. Select brands, see chatters.ca."
+4b. Chatters' official F&F ad card "SHOP NOW / IN-STORE AND ONLINE" (your Facebook screen recording; like/comment icons cropped out).
+5. CTA: "Ends in 3 days. · Friends & Family: 25% off* select hair care, in store & online · Book Asma · chatters.ca · 306-931-3010 · Lawson Heights Mall, Saskatoon" + logo + "*Exclusions apply. Select brands, see chatters.ca."
 
 Facts:
 - Sale verified on chatters.ca 2026-12-17: 25% off Moroccanoil, Pureology, Redken, milk_shake, Loma, AG Care, DESIGNME, Biolage, Matrix, Drybar, Holiday Kits; "*Exclusions apply". Retail hair care only, not services.
@@ -28,7 +29,7 @@ QC:
 
 ## Before posting
 - [ ] Post today (Thu Dec 17) so "3 days left" is true. If it goes out later, change the number.
-- [ ] Confirm the event runs in store at Lawson Heights and its last day.
+- [ ] Confirm the event's last day (the official ad confirms in store and online).
 - [ ] Confirm clients can book Asma online at chatters.ca; if not, change "Book Asma online" to "call 306-931-3010".
 - [ ] Client consent for the hair shown.
 - [ ] Pick D, E or F (or SILENT plus a trending sound).

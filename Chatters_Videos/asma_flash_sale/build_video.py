@@ -31,7 +31,7 @@ SEG = [
     (14, 16, "v", 4.6),          # the layers falling back into place
     (16, 19, "p1_wide", 0),      # photo: the finished shape
     (19, 21, "v", 11.0),         # last hand-through
-    (21, 23, "p3_station", 0),   # photo: full back view at the station
+    (21, 23, "ad", 9.6),         # official Chatters F&F ad (FB screen recording): "SHOP NOW / IN-STORE AND ONLINE", FB icons cropped
     (23, 31, "v", 21.0),         # CTA over the live finish
 ]
 CTA_AT, TOTAL = 23 * B, 31 * B
@@ -63,7 +63,7 @@ def cta():
     img = ht.canvas()
     scrim(img, H * .56, H * .95, 140)
     rows = [("Ends in 3 days.", .645, ht.fit("Ends in 3 days.", ht.serif, 104, int(W * .84))),
-            ("Friends & Family: 25% off* select hair care", .695, ht.fit("Friends & Family: 25% off* select hair care",
+            ("Friends & Family: 25% off* select hair care, in store & online", .695, ht.fit("Friends & Family: 25% off* select hair care, in store & online",
                                                                        lambda s: ht.sans(s, "SemiBold"), 42, int(W * .88))),
             ("Book Asma  ·  chatters.ca  ·  306-931-3010", .74, ht.fit("Book Asma  ·  chatters.ca  ·  306-931-3010",
                                                                      lambda s: ht.sans(s, "Bold"), 46, int(W * .88))),
@@ -108,7 +108,38 @@ def photo(name):
     return im.resize((W, H), Image.LANCZOS)
 
 
+def ad_frames(t0, n):
+    """Official ad, 576x704 FB screen recording: crop x 69-507, y 0-680 (drops the like/comment icons, keeps the text centred),
+    scale to 1080 wide, extend top/bottom with each frame's own edge colour (plain beige card) and a 60 px feather."""
+    ah = round(680 * 1080 / 438) // 2 * 2  # rows 680-704 hold the recording's dark vignette
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", str(t0), "-i", f"{D}/src/chatters_ff_ad_screenrec.mov",
+                          "-frames:v", str(n), "-vf", f"fps={FPS},crop=438:680:69:0,scale=1080:{ah}:flags=lanczos",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    m = Image.new("L", (W, ah), 255)
+    d = ImageDraw.Draw(m)
+    for i in range(60):
+        d.line((0, i, W, i), fill=int(255 * i / 60))
+        d.line((0, ah - 1 - i, W, ah - 1 - i), fill=int(255 * i / 60))
+    y0, last = (H - ah) // 2, None
+    for _ in range(n):
+        b = p.stdout.read(W * ah * 3)
+        if len(b) == W * ah * 3:
+            im = Image.frombytes("RGB", (W, ah), b)
+            top = im.crop((0, 0, W, 6)).resize((1, 1), Image.BOX).getpixel((0, 0))
+            bot = im.crop((0, ah - 6, W, ah)).resize((1, 1), Image.BOX).getpixel((0, 0))
+            bg = Image.new("RGB", (W, H), top)
+            bg.paste(bot, (0, H // 2, W, H))
+            bg.paste(im, (0, y0), m)
+            last = bg
+        yield last
+    p.stdout.close()
+    p.wait()
+
+
 def frames(src, t0, n):
+    if src == "ad":
+        yield from ad_frames(t0, n)
+        return
     if src != "v":
         f = photo(src)
         for _ in range(n):
@@ -141,7 +172,7 @@ ff = subprocess.Popen(
 total = 0
 for a, b, src, t0 in SEG:
     f0, f1 = round(a * B * FPS), round(b * B * FPS)
-    zmax = .012 if src == "flyer" else (.045 if src != "v" else .02)
+    zmax = .012 if src in ("flyer", "ad") else (.045 if src != "v" else .02)
     for i, img in enumerate(frames(src, t0, f1 - f0)):
         p = i / max(1, f1 - f0 - 1)
         fr = push(img, 1.0 + zmax * p * p * (3 - 2 * p)).convert("RGBA")
