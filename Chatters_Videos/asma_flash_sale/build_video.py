@@ -1,7 +1,7 @@
-"""Asma's ash-blonde layers + Holiday Flash Sale urgency reel (2026-12-17).
+"""Asma's ash-blonde layers + Friends & Family Event (25% off*) urgency reel (2026-12-17).
 Real Chatters Lawson Heights footage only (Asma's video + 3 photos, user uploads). Sale facts verified on chatters.ca
 2026-12-17: 25% off select brands (Redken, Pureology, Moroccanoil, milk_shake, Loma, AG Care, DESIGNME, Biolage, Matrix,
-Drybar, Holiday Kits), "*Exclusions apply". "3 days left" is the user's own date (site shows no end date).
+Drybar, Holiday Kits), "*Exclusions apply". Chatters flyer: "Friends & Family Event, 25% off*, 4 days only, Redken/Matrix/Biolage +more, select jumbo bottles included". "3 days left" is the user's count.
 Natural look: full-bleed shots, straight cuts every 2 beats (92 BPM) for urgency, slow push, house serif/script,
 feathered scrim, no pills/boxes/flashes. Video windows avoid mirror faces (6.5-8.5, 13-15.5, 19.5-20.5 s)."""
 import os
@@ -26,12 +26,12 @@ SEG = [
     (3, 5, "v", 3.2),            # hand lifts the layers
     (5, 7, "p2_close", 0),       # photo: close on the ash tones
     (7, 9, "v", 9.2),            # hand runs through the colour
-    (9, 12, "p3_station", 0),    # photo: full back view at the station
+    (9, 12, "flyer", 0),         # Chatters' own Friends & Family flyer (user upload 2026-12-17), centre 9:16 column
     (12, 14, "v", 16.2),         # back view, stations + plants
     (14, 16, "v", 4.6),          # the layers falling back into place
     (16, 19, "p1_wide", 0),      # photo: the finished shape
     (19, 21, "v", 11.0),         # last hand-through
-    (21, 23, "v", 17.6),         # back view, stations
+    (21, 23, "p3_station", 0),   # photo: full back view at the station
     (23, 31, "v", 21.0),         # CTA over the live finish
 ]
 CTA_AT, TOTAL = 23 * B, 31 * B
@@ -63,7 +63,7 @@ def cta():
     img = ht.canvas()
     scrim(img, H * .56, H * .95, 140)
     rows = [("Ends in 3 days.", .645, ht.fit("Ends in 3 days.", ht.serif, 104, int(W * .84))),
-            ("25% off* select hair care, in store & online", .695, ht.fit("25% off* select hair care, in store & online",
+            ("Friends & Family: 25% off* select hair care", .695, ht.fit("Friends & Family: 25% off* select hair care",
                                                                        lambda s: ht.sans(s, "SemiBold"), 42, int(W * .88))),
             ("Book Asma  ·  chatters.ca  ·  306-931-3010", .74, ht.fit("Book Asma  ·  chatters.ca  ·  306-931-3010",
                                                                      lambda s: ht.sans(s, "Bold"), 46, int(W * .88))),
@@ -77,9 +77,9 @@ def cta():
 
 
 # (start, end, overlay, fade-in?)
-O = [(0.0, 3 * B - .05, title("3 days left.", "Holiday Flash Sale"), False),
-     (9 * B + .1, 12 * B - .05, title("25% off* hair care", "Redken · Pureology · Moroccanoil · milk_shake & more",
-                                      sub_script=False, size=104), True),
+O = [(0.0, 3 * B - .05, title("3 days left.", "Friends & Family Event"), False),
+     (12 * B + .1, 14 * B - .05, title("25% off* hair care", "Redken · Matrix · Biolage & more · select jumbo bottles",
+                                       sub_script=False, size=104), True),
      (16 * B + .1, 19 * B - .05, title("Hair by Asma", "Chatters Lawson Heights"), True),
      (CTA_AT + .2, TOTAL + 1, cta(), True)]
 
@@ -100,10 +100,11 @@ def over(fr, ov, a):
 
 
 def photo(name):
-    im = Image.open(f"{D}/src/{name}.jpg").convert("RGB")
+    im = Image.open(f"{D}/src/{'flyer_friends_family' if name == 'flyer' else name}.jpg").convert("RGB")
     w, h = im.size
     cw = min(w, round(h * 9 / 16))
-    im = im.crop(((w - cw) // 2, 0, (w - cw) // 2 + cw, h))
+    x0 = min(w - cw, round(w * .275)) if name == "flyer" else (w - cw) // 2  # flyer: keep the whole jumbo-bottles badge
+    im = im.crop((x0, 0, x0 + cw, h))
     return im.resize((W, H), Image.LANCZOS)
 
 
@@ -140,7 +141,7 @@ ff = subprocess.Popen(
 total = 0
 for a, b, src, t0 in SEG:
     f0, f1 = round(a * B * FPS), round(b * B * FPS)
-    zmax = .045 if src != "v" else .02
+    zmax = .012 if src == "flyer" else (.045 if src != "v" else .02)
     for i, img in enumerate(frames(src, t0, f1 - f0)):
         p = i / max(1, f1 - f0 - 1)
         fr = push(img, 1.0 + zmax * p * p * (3 - 2 * p)).convert("RGBA")
