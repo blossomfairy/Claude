@@ -15,6 +15,7 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const { zeroDurations } = require('../src/mp4');
 const { execSync } = require('node:child_process');
 
 function loadPlaywright() {
@@ -616,6 +617,10 @@ test('network is still blocked while the camera is open (fetch, WebSocket, WebRT
 test('camera: take a photo and record videos (with and without sound) straight into the vault', async () => {
   const B = V.B, { page } = B;
   const n0 = (await page.evaluate(() => window.pv.list())).items.length;
+  const support = await page.evaluate(() => Object.fromEntries(['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a',
+    'video/mp4;codecs=avc1,opus', 'video/mp4'].map(t => [t, MediaRecorder.isTypeSupported(t)])));
+  console.log(`NOTE: MediaRecorder.isTypeSupported here: ${JSON.stringify(support)}`);
+  const mp4 = Object.entries(support).some(([t, ok]) => ok && t.includes('avc1'));
   await main(B, () => { globalThis.__pvTest.stats.permissions.length = 0; });
   assert.equal(await page.isVisible('#camera'), true);
   await page.click('#cam-photo');
@@ -639,28 +644,67 @@ test('camera: take a photo and record videos (with and without sound) straight i
   await page.waitForSelector('body[data-videos="2"]', { timeout: 30000 });
   assert.equal((await main(B, () => globalThis.__pvTest.camera())).audio, false, 'microphone permission ends with the recording');
   await page.uncheck('#cam-sound');
+  // the WebM fallback (a Chromium without an H.264 MediaRecorder): hide MP4 from the page's type check
+  await page.evaluate(() => {
+    const orig = MediaRecorder.isTypeSupported.bind(MediaRecorder);
+    MediaRecorder.isTypeSupported = t => !String(t).startsWith('video/mp4') && orig(t);
+    window.__restoreRecTypes = () => { MediaRecorder.isTypeSupported = orig; };
+  });
+  await page.click('#cam-rec');
+  await page.waitForSelector('body[data-rec="on"]');
+  await sleep(2600);
+  await page.click('#cam-rec');
+  await page.waitForSelector('body[data-videos="3"]', { timeout: 30000 });
+  await page.evaluate(() => window.__restoreRecTypes());
   const log = await main(B, () => globalThis.__pvTest.stats.permissions);
   assert.ok(log.some(e => e.perm === 'media' && e.types.includes('audio') && e.ok), JSON.stringify(log));
   await page.click('#cam-close');
-  await waitCount(B, n0 + 3);
+  await waitCount(B, n0 + 4);
   assert.deepEqual(await main(B, () => globalThis.__pvTest.camera()), { open: false, audio: false, recording: false, vaultRecordings: 0 });
   const items = (await page.evaluate(() => window.pv.list())).items;
   const photo = items.find(i => /^Photo .*\.jpg$/.test(i.name));
-  const videos = items.filter(i => /^Video .*\.webm$/.test(i.name));
+  const videos = items.filter(i => /^Video .*\.(mp4|webm)$/.test(i.name)).sort((a, b) => a.added - b.added);
   assert.ok(photo, JSON.stringify(items));
-  assert.equal(videos.length, 2);
+  assert.equal(videos.length, 3);
   assert.equal(photo.mime, 'image/jpeg');
-  assert.deepEqual([photo.rot, ...videos.map(v => v.rot)], [0, 0, 0], 'webcam media is stored upright (no rotation)');
+  assert.deepEqual([photo.rot, ...videos.map(v => v.rot)], [0, 0, 0, 0], 'webcam media is stored upright (no rotation)');
   assert.equal(photo.thumb, 'ok');
-  for (const v of videos) { assert.equal(v.mime, 'video/webm'); assert.equal(v.thumb, 'ok', `thumbnail for ${v.name}`); }
+  const want = mp4 ? ['video/mp4', 'video/mp4', 'video/webm'] : ['video/webm', 'video/webm', 'video/webm'];
+  assert.deepEqual(videos.map(v => v.mime), want, 'MP4 (H.264) when this Chromium can record it, else WebM');
+  for (const v of videos) {
+    assert.ok(v.name.endsWith(v.mime === 'video/mp4' ? '.mp4' : '.webm'), v.name);
+    assert.equal(v.thumb, 'ok', `thumbnail for ${v.name}`);
+  }
   // photo plaintext and video plaintext become markers for the disk scans
   const pj = Buffer.from((await vaultFetch(B, `/media/${photo.id}`)).body, 'base64');
   assert.deepEqual([...pj.subarray(0, 3)], [0xff, 0xd8, 0xff]);
   markers.push(['camera photo bytes', pj.subarray(pj.length >> 1, (pj.length >> 1) + 48)]);
   for (const v of videos) {
     const vb = Buffer.from((await vaultFetch(B, `/media/${v.id}`)).body, 'base64');
-    assert.equal(vb.readUInt32BE(0), 0x1a45dfa3, 'WebM');
+    if (v.mime === 'video/webm') assert.equal(vb.readUInt32BE(0), 0x1a45dfa3, 'WebM');
+    else {
+      assert.equal(vb.toString('latin1', 4, 8), 'ftyp', 'MP4');
+      // Chromium's moov durations cover only the first fragment; the vault stores them zeroed (src/mp4.js)
+      const moovAt = vb.readUInt32BE(0), moovEnd = moovAt + vb.readUInt32BE(moovAt);
+      assert.equal(vb.toString('latin1', moovAt + 4, moovAt + 8), 'moov');
+      const copy = Buffer.from(vb.subarray(0, moovEnd));
+      assert.ok(zeroDurations(copy, moovAt + 8, moovEnd), 'moov parses');
+      assert.ok(copy.equals(vb.subarray(0, moovEnd)), 'mvhd/tkhd/mdhd durations are 0');
+    }
     markers.push([`video bytes ${v.name}`, vb.subarray(vb.length >> 1, (vb.length >> 1) + 48)]);
+    // PV_SAMPLE_OUT (optional): where to put a copy of the MP4 with sound for checks against the phone apps.
+    // Only the test writes it there; the app never writes plaintext.
+    if (v === videos[1] && v.mime === 'video/mp4' && process.env.PV_SAMPLE_OUT) {
+      fs.writeFileSync(process.env.PV_SAMPLE_OUT, vb);
+      let probe = '';
+      try { probe = execSync(`ffprobe -v error -show_entries format=duration:stream=codec_name,profile,width,height -of compact ${JSON.stringify(process.env.PV_SAMPLE_OUT)}`, { encoding: 'utf8' }); } catch { probe = '(ffprobe not available)'; }
+      console.log(`NOTE: MP4 sample written to ${process.env.PV_SAMPLE_OUT}\n${probe}`);
+      if (probe.startsWith('stream')) {
+        assert.match(probe, /codec_name=h264/);
+        const d = Number(/format\|duration=([\d.]+)/.exec(probe)[1]);
+        assert.ok(d > 1.2 && d < 4, `ffprobe duration ${d}`);
+      }
+    }
   }
   // the photo is viewable
   await page.click(`.tile[data-id="${photo.id}"]`);
@@ -668,7 +712,7 @@ test('camera: take a photo and record videos (with and without sound) straight i
   await page.click('#viewer-close');
 });
 
-test('recorded WebM plays in the vault:// player with a real duration and can seek', async () => {
+test('recorded MP4 and WebM play in the vault:// player with a real duration and can seek', async () => {
   const { page } = V.B;
   const items = (await page.evaluate(() => window.pv.list())).items.filter(i => /^Video /.test(i.name));
   for (const v of items) {
@@ -726,10 +770,10 @@ test('rot: a received portrait video (rot 90) plays turned and fitted in the vie
   const paused = () => page.$eval('#viewer-media', e => e.paused);
   if (!(await paused())) await page.click('#vc-play');
   assert.equal(await paused(), true);
-  assert.equal(await page.$eval('#vc-play', e => e.textContent), 'Play');
+  await page.waitForFunction(() => document.querySelector('#vc-play').textContent === 'Play', null, { timeout: 5000 }); // set by the 'pause' event
   await page.click('#vc-play');
   await page.waitForFunction(() => !document.querySelector('#viewer-media').paused);
-  assert.equal(await page.$eval('#vc-play', e => e.textContent), 'Pause');
+  await page.waitForFunction(() => document.querySelector('#vc-play').textContent === 'Pause', null, { timeout: 5000 }); // set by the 'play' event
   await page.click('#vc-mute');
   assert.equal(await page.$eval('#viewer-media', e => e.muted), true);
   await page.click('#viewer-close');
@@ -740,15 +784,72 @@ test('rot: a received portrait video (rot 90) plays turned and fitted in the vie
   await page.click('#viewer-close');
 });
 
+test('a received video this PC cannot play (MPEG-TS from an older Android vault) says so instead of a blank player', async () => {
+  const B = V.B, { page } = B;
+  const n0 = (await page.evaluate(() => window.pv.list())).items.length;
+  const ts = Buffer.alloc(188 * 40);
+  for (let o = 0; o < ts.length; o += 188) { ts[o] = 0x47; crypto.randomFillSync(ts, o + 1, 187); }
+  const f = path.join(outDir, 'android-ts.pvshare');
+  sealFromCarol({ mime: 'video/mp2t', name: 'VID_old.ts', added: 1765000000001 }, ts, f);
+  await openSharing(B);
+  assert.equal(await receive(B, f), 'Received "VID_old.ts" from Carol. It is now in your vault.');
+  await page.click('#share-close');
+  await waitCount(B, n0 + 1);
+  const it = (await page.evaluate(() => window.pv.list())).items.find(i => i.name === 'VID_old.ts');
+  assert.deepEqual([it.video, it.type, it.mime, it.thumb], [true, 'video/mp2t', 'application/octet-stream', 'none']);
+  await page.click(`.tile[data-id="${it.id}"]`);
+  await page.waitForSelector('#viewer-unsupported');
+  assert.match(await page.textContent('#viewer-unsupported'), /This video \(VID_old\.ts, type video\/mp2t\) cannot be played on this PC/);
+  assert.equal(await page.$('#viewer-stage video'), null, 'no blank player');
+  await page.click('#viewer-close');
+});
+
+test('an MP4 recorded by the Android vault (its fMP4 writer, from a committed fixture) plays, has a real duration and seeks', async () => {
+  // test/fixtures/android-fmp4.mp4 is the Android app's own output: Mp4Test.recordingBecomesFragmentedMp4 (TsToMp4 + Fmp4Writer)
+  const B = V.B, { page } = B;
+  const mp4 = fs.readFileSync(path.join(__dirname, 'fixtures', 'android-fmp4.mp4'));
+  const n0 = (await page.evaluate(() => window.pv.list())).items.length;
+  const f = path.join(outDir, 'android-mp4.pvshare');
+  sealFromCarol({ mime: 'video/mp4', name: 'VID_android.mp4', added: 1765000000002, rot: 0 }, mp4, f);
+  await openSharing(B);
+  assert.equal(await receive(B, f), 'Received "VID_android.mp4" from Carol. It is now in your vault.');
+  await page.click('#share-close');
+  await waitCount(B, n0 + 1);
+  const it = (await page.evaluate(() => window.pv.list())).items.find(i => i.name === 'VID_android.mp4');
+  assert.deepEqual([it.video, it.mime, it.rot, it.thumb], [true, 'video/mp4', 0, 'ok']);
+  assert.ok(Buffer.from((await vaultFetch(B, `/media/${it.id}`)).body, 'base64').equals(mp4), 'stored unchanged');
+  await page.click(`.tile[data-id="${it.id}"]`);
+  await page.waitForFunction(() => { const e = document.querySelector('video#viewer-media'); return e && e.readyState >= 2; }, null, { timeout: 30000 });
+  const r = await page.$eval('#viewer-media', async el => {
+    el.muted = true;
+    const d = el.duration, seekEnd = el.seekable.length ? el.seekable.end(0) : 0;
+    await el.play();
+    await new Promise(res => { el.addEventListener('seeked', res, { once: true }); el.currentTime = 2.0; });
+    const t1 = el.currentTime;
+    await new Promise(res => { el.addEventListener('seeked', res, { once: true }); el.currentTime = 0.5; });
+    const t2 = el.currentTime;
+    await new Promise(res => setTimeout(res, 400));
+    return { d, seekEnd, t1, t2, t3: el.currentTime, w: el.videoWidth, h: el.videoHeight, err: el.error && el.error.message };
+  });
+  console.log(`NOTE: Android fMP4 in the PC viewer: ${JSON.stringify(r)}`);
+  assert.ok(Number.isFinite(r.d) && r.d > 2.8 && r.d < 3.4, `finite duration ${r.d}`);
+  assert.ok(Math.abs(r.seekEnd - r.d) < 0.15, 'seekable over the whole video');
+  assert.ok(Math.abs(r.t1 - 2.0) < 0.2 && Math.abs(r.t2 - 0.5) < 0.2, `seek ${r.t1} ${r.t2}`);
+  assert.ok(r.t3 > r.t2, 'keeps playing after a seek');
+  assert.deepEqual([r.w, r.h, r.err], [200, 120, null]);
+  await page.click('#viewer-close');
+});
+
 test('the idle lock does not cut off a recording; minimize during a recording discards it cleanly', async () => {
   const B = V.B, { page } = B;
   const n0 = (await page.evaluate(() => window.pv.list())).items.length;
   await page.click('#btn-camera');
   await page.waitForSelector('body[data-camera="live"]');
-  await main(B, () => globalThis.__pvTest.setIdleMs(1500));
+  // MP4 pieces come per fragment (about 1 s, but a loaded software encoder can hold one back for over 2 s)
+  await main(B, () => globalThis.__pvTest.setIdleMs(4000));
   await page.click('#cam-rec');
   await page.waitForSelector('body[data-rec="on"]');
-  await sleep(4000); // well past the idle timeout, no mouse or keyboard input
+  await sleep(9000); // well past the idle timeout, no mouse or keyboard input
   assert.equal((await state(B)).unlocked, true, 'recording counts as activity');
   const vids = Number(await page.getAttribute('body', 'data-videos') || 0);
   await page.click('#cam-rec');
@@ -781,7 +882,9 @@ test('F3: recording pieces sent without waiting are refused and the recording is
   const r = await B.page.evaluate(async () => {
     const pv = window.pv;
     await pv.cameraOpen();
-    const { rid } = await pv.recStart(false);
+    let badType;
+    try { await pv.recStart(false, 'video/mp2t'); badType = 'sent'; } catch (e) { badType = e.name; }
+    const { rid } = await pv.recStart(false, 'video/mp4');
     let big;
     try { pv.recChunk(rid, 0, new Uint8Array(16 * 1024 * 1024 + 1)); big = 'sent'; } catch (e) { big = e.name; }
     // 8 MiB pieces: the encryptor's queue (8 MiB) is full after the first one, so later pieces must wait
@@ -789,8 +892,9 @@ test('F3: recording pieces sent without waiting are refused and the recording is
     const res = await Promise.all([...Array(12).keys()].map(i => pv.recChunk(rid, i, piece)));
     const after = await pv.recChunk(rid, 12, piece);
     await pv.cameraClose();
-    return { big, codes: res.map(x => (x.ok ? 'ok' : x.code)), after: after.code };
+    return { badType, big, codes: res.map(x => (x.ok ? 'ok' : x.code)), after: after.code };
   });
+  assert.notEqual(r.badType, 'sent', 'only MP4 or WebM recordings');
   assert.notEqual(r.big, 'sent', 'pieces over 16 MiB are refused by the bridge');
   assert.ok(r.codes.includes('ORDER'), JSON.stringify(r.codes));
   assert.equal(r.after, 'NO_RECORDING', 'the recording was discarded');

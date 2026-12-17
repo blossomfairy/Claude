@@ -44,8 +44,9 @@ import java.util.concurrent.Executors
 
 /**
  * In-app camera. Photos arrive as JPEG bytes in memory and are encrypted from there. Video is recorded
- * by MediaRecorder as MPEG-2 TS into a pipe whose other end is encrypted as it is read, so no plaintext
- * file ever exists; nothing is handed to the system gallery. With the extra "scan" the activity only
+ * by MediaRecorder as MPEG-2 TS into a pipe; the other end is turned into fragmented MP4 in memory
+ * ([TsToMp4]) and encrypted as it is read, so no plaintext file ever exists; nothing is handed to the
+ * system gallery. With the extra "scan" the activity only
  * reads a vault code (QR) from preview frames and returns its text.
  *
  * Not internal-API, but untested on hardware: see README "Check on a real phone".
@@ -395,7 +396,7 @@ class CameraActivity : Activity() {
         }
     }
 
-    // ---------- Video: MediaRecorder -> MPEG-2 TS -> pipe -> encrypted vault file. No plaintext file. ----------
+    // ---------- Video: MediaRecorder -> MPEG-2 TS -> pipe -> fragmented MP4 in memory -> encrypted vault file. No plaintext file. ----------
 
     private fun startRecording() {
         if (device == null || recorder != null) return
@@ -414,7 +415,8 @@ class CameraActivity : Activity() {
         try {
             if (withSound) rec.setAudioSource(MediaRecorder.AudioSource.CAMCORDER)
             rec.setVideoSource(MediaRecorder.VideoSource.SURFACE)
-            // The only container MediaRecorder can write to something that cannot seek, such as a pipe.
+            // The only container MediaRecorder can write to something that cannot seek, such as a pipe. It is
+            // rewritten as fragmented MP4 on the way into the vault, which iPhone and PC play too.
             rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_2_TS)
             rec.setOutputFile(pipe[1].fileDescriptor)
             rec.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
@@ -442,11 +444,14 @@ class CameraActivity : Activity() {
             // Reads what the recorder writes and encrypts it chunk by chunk. Uses its own key copy, so a
             // recording that ends because the app left the screen (which locks the vault) is still finished.
             val input = ParcelFileDescriptor.AutoCloseInputStream(pipe[0])
+            val mp4 = TsToMp4(input)
             var ok = true
             var full = false
             try {
-                if (Vault.addCaptured(k, "video/mp2t", input, rot)) {
-                    // Storage full or a write failed: what was recorded is saved; stop and drain the rest.
+                // MP4, or the TS as it is if it cannot be converted from its start (decided before anything is stored).
+                if (Vault.addCaptured(k, mp4.mime(), mp4, rot) || mp4.failed) {
+                    // Storage full, a write failed or the stream could not be converted: what was recorded is
+                    // saved; stop and drain the rest.
                     full = true
                     ui.post { stopRecording() }
                     runCatching { val b = ByteArray(1 shl 16); while (input.read(b) >= 0) { /* discard */ } }

@@ -347,6 +347,46 @@ test('recordings: streamed into the vault, duration filled in, only visible when
   assert.throws(() => v.beginRecording({ mime: 'text/html', name: 'x' }), { code: 'BAD_TYPE' });
 });
 
+test('recordings: a fragmented MP4 is stored as it arrives with the moov durations zeroed; an unknown video type is listed but never served as such', async () => {
+  const { v } = await newVault();
+  const box = (type, body) => { const h = Buffer.alloc(8); h.writeUInt32BE(8 + body.length); h.write(type, 4, 'latin1'); return Buffer.concat([h, body]); };
+  // full boxes filled with 0xAB: the duration field (v0: 4 bytes, v1: 8) at its offset must become 0, nothing else
+  const full = (type, ver, len, durAt) => { const b = Buffer.alloc(len, 0xab); b[0] = ver; b.fill(0, 1, 4); return { b: box(type, b), durAt, n: ver ? 8 : 4 }; };
+  const mvhd = full('mvhd', 1, 112, 32), tkhd1 = full('tkhd', 1, 96, 36), mdhd1 = full('mdhd', 1, 36, 32);
+  const tkhd0 = full('tkhd', 0, 84, 28), mdhd0 = full('mdhd', 0, 24, 24), hdlr = box('hdlr', Buffer.alloc(37, 0xab));
+  const trak = (t, m) => box('trak', Buffer.concat([t.b, box('mdia', Buffer.concat([m.b, hdlr]))]));
+  const moov = box('moov', Buffer.concat([mvhd.b, trak(tkhd1, mdhd1), trak(tkhd0, mdhd0), box('mvex', Buffer.alloc(64, 0xab))]));
+  const ftyp = box('ftyp', Buffer.from('isom\0\0\0\0isomavc1'));
+  const frags = [1, 2, 3].map(() => Buffer.concat([box('moof', crypto.randomBytes(200)), box('mdat', crypto.randomBytes(400000))]));
+  const bytes = Buffer.concat([ftyp, moov, ...frags]);
+  const want = Buffer.from(bytes);
+  for (const x of [mvhd, tkhd1, mdhd1, tkhd0, mdhd0]) { const at = want.indexOf(x.b); want.fill(0, at + x.durAt, at + x.durAt + x.n); }
+  assert.equal(want.length, bytes.length);
+  assert.equal(Buffer.compare(want, bytes) !== 0, true);
+  // pieces of `small` bytes over the head (split inside box headers and fields), then `step`
+  const store = async (data, step, name, small = step) => {
+    const rec = v.beginRecording({ mime: 'video/mp4', name });
+    for (let o = 0, n; o < data.length; o += n) { n = o < 2000 ? small : step; await rec.push(data.subarray(o, o + n)); }
+    return rec.finish(3000);
+  };
+  const r = await store(bytes, 300000, 'Video 1.mp4', 7);
+  assert.equal(r.durationKnown, true);
+  assert.deepEqual((await v.list()).map(i => [i.mime, i.type, i.name, i.video]), [['video/mp4', 'video/mp4', 'Video 1.mp4', true]]);
+  assert.ok((await plain(v, r.id)).equals(want));
+  assert.ok((await plain(v, (await store(bytes, 300000, 'b.mp4')).id)).equals(want));
+  // anything it does not understand is stored byte for byte: a broken moov child, no ftyp first, an endless head
+  const broken = Buffer.concat([ftyp, box('moov', Buffer.concat([mvhd.b, Buffer.from([0, 0, 0xff, 0xff, 0x74, 0x72, 0x61, 0x6b])])), ...frags]);
+  const noFtyp = Buffer.concat([moov, ...frags]);
+  const huge = Buffer.concat([ftyp, Buffer.from([0x00, 0x20, 0x00, 0x00]), Buffer.from('moov'), crypto.randomBytes(1200000)]);
+  for (const d of [broken, noFtyp, huge]) assert.ok((await plain(v, (await store(d, 100000, 'x.mp4')).id)).equals(d));
+  const ts = await v.storeStream([Buffer.alloc(376, 0x47)], () => ({ mime: 'video/mp2t', name: 'old.ts', added: 1 }));
+  const it = (await v.list()).find(i => i.id === ts);
+  assert.deepEqual([it.mime, it.type, it.video], ['application/octet-stream', 'video/mp2t', true]);
+  assert.equal((await v.meta(ts)).mime, 'application/octet-stream');
+  const odd = await v.storeStream([Buffer.alloc(10)], () => ({ mime: 'video/x"><b', name: 'odd', added: 2 }));
+  assert.deepEqual((await v.list()).filter(i => i.id === odd).map(i => [i.type, i.video]), [['application/octet-stream', false]]);
+});
+
 test('recordings: abort, lock and wipe in the middle leave no half item', async () => {
   const { v } = await newVault();
   const { bytes } = synthWebm(60, 30);

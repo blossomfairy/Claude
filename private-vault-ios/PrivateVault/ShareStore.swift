@@ -167,7 +167,12 @@ enum ShareStore {
         let isVideo = meta.isVideo
         let fallback = isVideo ? UTType.mpeg4Movie : UTType.jpeg
         let type = UTType(mimeType: meta.mime) ?? fallback
-        let uti = type.conforms(to: isVideo ? UTType.movie : UTType.image) ? type.identifier : fallback.identifier
+        // A video type AVFoundation cannot play keeps its own type (possibly a dynamic one), so the
+        // grid and viewer can say so and a re-share still carries the right mime.
+        let bareMime = meta.mime.split(separator: ";").first.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+        let keep = type.conforms(to: isVideo ? UTType.movie : UTType.image)
+            || (isVideo && VaultItem.unplayableVideoMimes.contains(bareMime))
+        let uti = keep ? type.identifier : fallback.identifier
         let added = meta.added > 0 ? Double(meta.added) / 1000 : Date().timeIntervalSince1970
 
         let writer = try vault.beginItem(key: k)

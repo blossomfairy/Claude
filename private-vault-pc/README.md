@@ -45,17 +45,37 @@ The vault lives in `%APPDATA%\Private Vault\vault` (Linux: `~/.config/Private Va
 2. **Add photos / videos** → pick files → each is encrypted, re-read and verified.
 3. Optional **Remove originals after import** (off by default): after an item is verified and flushed to disk, the original is overwritten with random data and deleted directly (never via the Recycle Bin). The original is only touched if it is still exactly the file that was encrypted (same file, size, date and content, re-read and compared). A file that was still being copied, downloaded, recorded or synced, or that changed in any way, is kept and listed under "Could not remove".
 4. Click a tile to view; **Delete** in the viewer removes one item (asks first).
-5. Formats Chromium cannot decode (HEIC, some HEVC/MOV, AVI, WMV…) are still imported and encrypted; they show a "Preview not supported" tile.
+5. Formats Chromium cannot decode (HEIC, some HEVC/MOV, AVI, WMV…) are still imported and encrypted; they show a "Preview not supported" tile. A received video this PC cannot play (for example `video/mp2t`, the MPEG-TS recordings of older Android vault versions) opens to a message naming its type instead of a blank player.
 
 ### Camera
 
-**Camera** opens the webcam inside the app. **Take photo** stores a JPEG, **Record video** / **Stop** stores a WebM
-(VP9 or VP8, with Opus sound if **Record sound** is ticked). Each frame goes from the camera to the app's main
+**Camera** opens the webcam inside the app. **Take photo** stores a JPEG, **Record video** / **Stop** stores an
+**MP4 with H.264 video** (a key frame every second), so it also plays in the Android and iPhone vaults. Sound (if
+**Record sound** is ticked) is AAC where Chromium has an AAC encoder (it uses the operating system's encoder, so
+expected on Windows and macOS), otherwise Opus. Only if this Chromium cannot record H.264 MP4 at all does it fall
+back to WebM (VP9/VP8 + Opus), which plays here and on Android but **not on iPhone**. Each frame goes from the camera to the app's main
 process and is encrypted there as it arrives; nothing is written anywhere unencrypted, and an unfinished recording is
 never a visible item. When the window is minimized or hidden, Windows locks, the PC sleeps or the vault is wiped
 during a recording, the recording is **discarded** (not saved half-way); the idle lock does not interrupt a running
-recording. The duration is written into the video when it is saved, so recorded videos show their length and can
-be seeked.
+recording. Recorded videos show their length and can be seeked (MP4: Chromium writes a fragmented MP4 whose
+fragments carry their own timing, stored as recorded except that the header's partial durations, which cover only the
+first second, are set to 0 as in the iPhone app's recordings; WebM: the app writes the duration in when saving).
+
+Which recording format you get depends on the Chromium encoders on the machine (`MediaRecorder.isTypeSupported`):
+
+| Type asked for (in this order) | Linux (verified here, Electron 45.7.0 / Chromium 156) | Windows |
+|---|---|---|
+| `video/mp4;codecs=avc1.42E01F,mp4a.40.2` (H.264 + AAC) | not supported (no AAC encoder) | **unverified**; expected via Media Foundation |
+| `video/mp4;codecs=avc1,mp4a` | not supported | unverified |
+| `video/mp4;codecs=avc1,opus` (H.264 + Opus) | **supported: used** | unverified |
+| WebM VP9/VP8 + Opus (last resort) | supported | unverified |
+
+(`video/mp4` with no codecs is also "supported" on Linux, but Chromium then records **VP9** in MP4, which the iPhone
+cannot play, so the app never asks for it.) On Linux a recording with sound is therefore H.264 + **Opus** in MP4;
+the iPhone may play its picture but not its sound (AVPlayer's support for Opus in MP4 is not verified). Its 80 ms
+Opus encoder delay is signalled only by the Opus header's pre-skip (no edit list), which Chromium applies (Android's
+extractor is expected to); whether the iPhone does is not verified. A recording
+without sound has no audio track and is unaffected.
 
 When the camera is asked for: the app itself grants camera access to its own page only while the vault is unlocked,
 the window is visible and the Camera (or QR scan) screen is open; the microphone only while a recording **with sound**
@@ -116,7 +136,7 @@ number MACed with the vault key), the Sharing screen says so in red instead of c
 - **Removing a contact is not rollback-proof.** Someone who can write to your vault folder (but has no password) can put back an older copy of `share.pvd` and a removed contact is trusted again. The app detects this and warns on the Sharing screen, but only if `share.ver` was not rolled back too; a copy of both files taken together is not detected (that would need state outside the folder, such as a TPM, which the app does not use). The same holds for deleting both files (a new vault code is then made without a warning). Check your contact list after anyone else had access to the PC. Item files have the same limit: an old deleted item can be put back by someone who kept a copy.
 - **Sharing at an unlocked PC**: the vault password is asked once per unlock before the first contact is added or the first item is sent; after that, until the vault locks, anyone at the PC can send items to *existing* contacts (each needs a click in a Windows dialog). Lock the vault (or Windows) when you leave. The password is typed into the app's page, so a compromised page (see "Code injection") could capture it, as it could on the unlock screen.
 - Your vault code and the name in it are public: anyone you give it to can see the name. The name is display-only for the other side; the keys and the safety code are what count.
-- **Camera**: Windows' camera/microphone privacy switches apply to all desktop apps at once (there is no per-app prompt for desktop apps). A recording interrupted by minimize/lock/sleep/wipe is discarded, not saved. Recorded WebM files have no seek index; the app adds the duration so the player can seek, but seeking far ahead in a very long recording reads through the file up to that point (fast, but not instant). QR scanning needs a sharp, well-lit code filling a good part of the picture.
+- **Camera**: Windows' camera/microphone privacy switches apply to all desktop apps at once (there is no per-app prompt for desktop apps). A recording interrupted by minimize/lock/sleep/wipe is discarded, not saved. Recorded MP4 files are fragmented (no index at the end): the player reads every fragment header when it opens one (a 5-minute, 190 MB fragmented MP4 opened in about 2 s with its full duration and seeked to the end in under 0.1 s here). WebM recordings (fallback, and older items) have no seek index; the app adds the duration so the player can seek, but seeking far ahead in a very long recording reads through the file up to that point (fast, but not instant). QR scanning needs a sharp, well-lit code filling a good part of the picture.
 - The camera is granted to the app's own page only; a renderer compromise (see "Code injection" above) could use it while the camera screen is open, as it could read the vault itself.
 
 ## Develop / test
@@ -131,7 +151,7 @@ npm run dist:dir                           # unpacked Windows build in dist/win-
 npm run dist:win                           # portable exe + zip
 ```
 
-Layout: `src/vaultcrypto.js` (format + key wrapping, no Electron) · `src/vault.js` (store, recordings) · `src/pvshare.js` (PVS1/PVID1 sharing format, streaming, no Electron) · `src/contacts.js` (identity keys + contacts, encrypted) · `src/webm.js` (recorded-video duration fix) · `src/osstate.js` (Local State backup) · `src/main.js` (hardening, protocol, permissions, IPC) · `src/preload.js` (bridge) · `renderer/` (UI) · `vendor/` (QR encoder/decoder, see `vendor/VENDORED.md`).
+Layout: `src/vaultcrypto.js` (format + key wrapping, no Electron) · `src/vault.js` (store, recordings) · `src/pvshare.js` (PVS1/PVID1 sharing format, streaming, no Electron) · `src/contacts.js` (identity keys + contacts, encrypted) · `src/webm.js` (duration fix for WebM recordings) · `src/osstate.js` (Local State backup) · `src/main.js` (hardening, protocol, permissions, IPC) · `src/preload.js` (bridge) · `renderer/` (UI) · `vendor/` (QR encoder/decoder, see `vendor/VENDORED.md`).
 
 The two-vault e2e test gives Chromium a fake camera with `--use-fake-device-for-media-stream` (vault A's fake camera
 shows vault B's QR code from a generated `.y4m` file, so the webcam scan is really exercised). It does not use
@@ -140,6 +160,6 @@ Electron's permission handler. The packaged app refuses to start with any of the
 
 ### Not yet verified on Windows
 
-Everything above was tested on Linux; the Windows build was only cross-built. Before trusting it with real media, run the portable exe once on Windows 10/11 and check: create vault → `key.json` lists `["password","os"]` and `vault\os-state.bak` appears within a minute; import a photo and a large video, play and seek; a screenshot of the window is black; minimize, Win+L and sleep each lock; close the app, rename `Local State`, start again → unlock must still work (restored from the backup); wipe (native confirmation appears) and re-create; start `Private Vault.exe --remote-debugging-port=9222` → it must exit immediately. Camera: with a real webcam take a photo, record with and without sound, seek in the video; turn "Let desktop apps access your camera" off → the app must say access was refused. Sharing: pair with a phone running the Android or iPhone app (scan the phone's QR with the webcam, let the phone scan the PC's QR), compare safety codes, send a photo and a video both ways. Interop was so far tested only against the spec's test vectors and its Node reference implementation, not against the phone apps themselves.
+Everything above was tested on Linux; the Windows build was only cross-built. Before trusting it with real media, run the portable exe once on Windows 10/11 and check: create vault → `key.json` lists `["password","os"]` and `vault\os-state.bak` appears within a minute; import a photo and a large video, play and seek; a screenshot of the window is black; minimize, Win+L and sleep each lock; close the app, rename `Local State`, start again → unlock must still work (restored from the backup); wipe (native confirmation appears) and re-create; start `Private Vault.exe --remote-debugging-port=9222` → it must exit immediately. Camera: with a real webcam take a photo, record with and without sound, seek in the video; the recordings must be named `.mp4`; send one with sound to an iPhone vault and check picture and sound there. Which types Windows Chromium supports and what it writes can be checked from source with `npm run test:e2e` (fake camera; it prints a `NOTE: MediaRecorder.isTypeSupported` line, and with `PV_SAMPLE_OUT=<file>` set it writes the test's own fake-camera MP4 there and prints `ffprobe` output: expected `h264` + `aac`); turn "Let desktop apps access your camera" off → the app must say access was refused. Sharing: pair with a phone running the Android or iPhone app (scan the phone's QR with the webcam, let the phone scan the PC's QR), compare safety codes, send a photo and a video both ways. Interop was so far tested only against the spec's test vectors and its Node reference implementation, not against the phone apps themselves.
 
 File format: `"PVD1"` then records of `nonce(12) | ciphertext(≤1 MiB) | tag(16)`; AAD = `"PVD1" | item id | kind (bin/thm/meta) | chunk index (u64) | last flag`.

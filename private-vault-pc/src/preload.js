@@ -73,9 +73,9 @@ contextBridge.exposeInMainWorld('pv', Object.freeze({
   cameraOpen: () => ipcRenderer.invoke('pv:cameraOpen'),
   cameraClose: () => ipcRenderer.invoke('pv:cameraClose'),
   photo: jpeg => ipcRenderer.invoke('pv:photo', bytes(jpeg, 64 * 1024 * 1024)),
-  recStart: withAudio => {
-    if (typeof withAudio !== 'boolean') throw new TypeError('bad argument');
-    return ipcRenderer.invoke('pv:recStart', withAudio);
+  recStart: (withAudio, mime) => {
+    if (typeof withAudio !== 'boolean' || (mime !== 'video/mp4' && mime !== 'video/webm')) throw new TypeError('bad argument');
+    return ipcRenderer.invoke('pv:recStart', withAudio, mime);
   },
   recChunk: (rid, seq, data) => {
     if (!Number.isSafeInteger(seq) || seq < 0) throw new TypeError('bad argument');

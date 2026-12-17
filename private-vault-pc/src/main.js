@@ -626,11 +626,13 @@ function registerIpc() {
     }
   });
   handle('pv:recStart', (...a) => {
-    const withAudio = one(a, v => { if (typeof v !== 'boolean') throw new VaultError('BAD_ARGS', 'bad arguments'); return v; });
+    // a[1]: the container the page's MediaRecorder writes (MP4 preferred, WebM where MP4 is not available)
+    if (a.length !== 2 || typeof a[0] !== 'boolean' || typeof a[1] !== 'string' || !REC_EXT[a[1]]) throw new VaultError('BAD_ARGS', 'bad arguments');
+    const [withAudio, mime] = a;
     vault.requireKey();
     if (!camera.open) throw new VaultError('CAMERA_CLOSED', 'the camera is not open');
     if (recording) throw new VaultError('BUSY', 'already recording');
-    const rec = vault.beginRecording({ mime: 'video/webm', name: `Video ${stamp()}.webm` });
+    const rec = vault.beginRecording({ mime, name: `Video ${stamp()}.${REC_EXT[mime]}` });
     recording = { rid: crypto.randomUUID(), seq: 0, rec };
     camera.audio = withAudio;
     resetIdle();
@@ -678,6 +680,7 @@ function registerIpc() {
 }
 
 const MAX_PHOTO = 64 * 1024 * 1024;
+const REC_EXT = { __proto__: null, 'video/mp4': 'mp4', 'video/webm': 'webm' };
 const pwArg = v => { if (v === null) return null; if (!isPassword(v)) throw new VaultError('BAD_ARGS', 'bad arguments'); return v; };
 /** Sharing needs the vault password once per unlock: someone at an unlocked PC cannot add a contact or send. */
 async function requireShareAuth(password) {

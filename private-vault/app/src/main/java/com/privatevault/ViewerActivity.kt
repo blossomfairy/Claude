@@ -172,7 +172,7 @@ class ViewerActivity : Activity() {
             return fail("This video is missing or damaged.")
         }
         reader = r
-        // In-app recordings (MPEG-2 TS) cannot carry their rotation, so it is stored with the item and applied
+        // In-app recordings carry their rotation with the item, not in the file (as MPEG-2 TS could not), and it is applied
         // here. A SurfaceView cannot be rotated; those items use a TextureView inside the same secure window.
         val sv = if (rot == 0) SurfaceView(this).apply { setSecure(true) } // explicit, not only inherited from the FLAG_SECURE window
             else null
@@ -189,10 +189,12 @@ class ViewerActivity : Activity() {
                 .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
                 .setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE)
                 .build())
+            // Fragmented MP4 (in-app and iPhone recordings) gets a seek index; anything else is read as stored.
+            val v = SeekableFmp4(r.size) { pos, b, o, n -> r.readAt(pos, b, o, n) }
             p.setDataSource(object : MediaDataSource() {
                 override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int) =
-                    r.readAt(position, buffer, offset, size)
-                override fun getSize() = r.size
+                    v.readAt(position, buffer, offset, size)
+                override fun getSize() = v.virtualSize
                 override fun close() {}
             })
         } catch (_: Exception) {

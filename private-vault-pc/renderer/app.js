@@ -184,6 +184,7 @@
     const url = `/media/${item.id}`;
     let src, w, h, video = null;
     try {
+      if (unplayable(item)) throw new Error('unplayable');
       if (item.video) {
         video = document.createElement('video');
         video.muted = true;
@@ -304,10 +305,25 @@
     return bar;
   }
 
+  /** A received video whose type this PC's player cannot decode (e.g. MPEG-TS from an older Android vault). */
+  const unplayable = item => item.video && item.mime === 'application/octet-stream';
+  function cannotPlay(item) {
+    const d = document.createElement('div');
+    d.className = 'ph';
+    d.id = 'viewer-unsupported';
+    d.textContent = `This video (${item.name}, type ${item.type}) cannot be played on this PC. It is stored encrypted in the vault and can still be sent to a contact whose device plays it.`;
+    return d;
+  }
+
   function openViewer(item) {
     closeViewer();
     current = item;
     $('viewer-name').textContent = item.name;
+    if (unplayable(item)) {
+      $('viewer-stage').replaceChildren(cannotPlay(item));
+      $('viewer').hidden = false;
+      return;
+    }
     let el, bar = null;
     if (item.video) {
       el = document.createElement('video');
@@ -324,7 +340,7 @@
     el.id = 'viewer-media';
     if (item.rot) el.dataset.rot = item.rot;
     el.draggable = false;
-    el.addEventListener('error', () => { if (current === item) $('viewer-stage').replaceChildren(unsupported(item)); });
+    el.addEventListener('error', () => { if (current === item) $('viewer-stage').replaceChildren(item.video ? cannotPlay(item) : unsupported(item)); });
     el.src = `/media/${item.id}`;
     $('viewer-stage').replaceChildren(...(bar ? [el, bar] : [el]));
     $('viewer').hidden = false;
@@ -436,14 +452,21 @@
     if (r.ok) document.body.dataset.photos = String(Number(document.body.dataset.photos || 0) + 1);
   });
 
+  // MP4 with H.264 plays in all three vault apps (iPhone AVPlayer, Android, this app). AAC sound first (Windows and
+  // macOS Chromium encode it with the OS encoder); Linux Chromium has no AAC encoder, so H.264 + Opus next (iPhone
+  // may not play Opus-in-MP4 sound; a recording without sound has no audio track at all). Plain 'video/mp4' is not
+  // listed: Chromium then picks VP9, which the iPhone cannot play. WebM only as the last resort.
+  const REC_TYPES = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4;codecs=avc1,opus',
+    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   function pickMime() {
-    const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-    return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    return REC_TYPES.find(t => MediaRecorder.isTypeSupported(t)) || '';
   }
 
   async function startRecording() {
     const withSound = $('cam-sound').checked;
-    const r = await pv.recStart(withSound);
+    const mimeType = pickMime();
+    const container = mimeType.startsWith('video/mp4') ? 'video/mp4' : 'video/webm';
+    const r = await pv.recStart(withSound, container);
     if (!r.ok) { camStatus(r.message || 'Recording could not start.'); return; }
     let stream = cam.stream;
     if (withSound) {
@@ -456,10 +479,13 @@
       }
       stream = new MediaStream([...cam.stream.getVideoTracks(), ...cam.mic.getAudioTracks()]);
     }
-    const mimeType = pickMime();
     let rec;
     try {
-      rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 });
+      // MP4: a key frame (and so a fragment that is sent on) every second, as the iPhone app records; without it
+      // Chromium writes one key frame at the start only and every seek decodes from there.
+      const opts = container === 'video/mp4' ? { videoKeyFrameIntervalDuration: 1000 } : {};
+      rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000, ...opts });
+      if (rec.mimeType && !rec.mimeType.startsWith(container)) throw new Error('container');
     } catch {
       await pv.recAbort(r.rid);
       if (cam.mic) { for (const t of cam.mic.getTracks()) t.stop(); cam.mic = null; }

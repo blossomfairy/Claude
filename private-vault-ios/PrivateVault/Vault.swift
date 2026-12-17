@@ -16,6 +16,19 @@ struct VaultItem {
     /// Clockwise degrees (0, 90, 180, 270) to turn the decoded media for upright display.
     /// Non-zero only for items received with a share-package "rot".
     let rotation: Int
+
+    /// Video formats other vaults may send that AVFoundation cannot play: MPEG-TS (older Android
+    /// recordings) and WebM / Matroska (older PC recordings).
+    static let unplayableVideoMimes: Set<String> = ["video/mp2t", "video/webm", "video/x-matroska"]
+
+    /// True for a video this iPhone cannot play. The name's extension also catches WebM items received
+    /// before their type was kept (they were stored as MPEG-4).
+    var cannotPlayOnIPhone: Bool {
+        guard isVideo else { return false }
+        let mime = UTType(uti)?.preferredMIMEType?.lowercased().split(separator: ";").first.map(String.init) ?? ""
+        let ext = (name as NSString).pathExtension.lowercased()
+        return VaultItem.unplayableVideoMimes.contains(mime) || ["ts", "webm", "mkv"].contains(ext)
+    }
 }
 
 private struct ItemMeta: Codable {

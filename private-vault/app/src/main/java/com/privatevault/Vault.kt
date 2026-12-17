@@ -26,7 +26,7 @@ import java.util.concurrent.Executors
 /** [damaged] = the item's metadata did not authenticate (corrupted or tampered with); it can only be deleted. */
 /**
  * [rot] = clockwise degrees the viewer turns the decoded picture for display, on top of what the decoder
- * already applies (EXIF, MP4 rotation): set for in-app video recordings, whose container cannot carry it,
+ * already applies (EXIF, MP4 rotation): set for in-app video recordings, whose file keeps the unrotated picture,
  * and taken from received packages. Absent in older metadata = 0. [from] = the confirmed contact a received item came from, else "".
  */
 data class Item(
@@ -431,7 +431,16 @@ object Vault {
             val j = try { JSONObject(String(b)) } finally { b.fill(0) }
             val meta = PvShare.Meta(j.getString("mime"), j.optString("name", ""), j.getLong("added"), PvShare.displayRotation(j.opt("rot")))
             VaultCrypto.EncryptedReader(k, "$id/bin", mediaFile(id)).use { r ->
-                PvShare.seal(m.sign, to.agreePub, meta, ReaderStream(r), out, cancelled)
+                // Earlier in-app recordings (MPEG-2 TS) go out as MP4, which iPhone and PC play; strictly, so a
+                // conversion failure fails the send instead of sending a cut-short video. An MP4 recording cut
+                // short by a crash goes without its torn last fragment, which some players refuse.
+                val toMp4 = meta.mime == "video/mp2t" && TsToMp4(ReaderStream(r)).probe()
+                val media = when {
+                    toMp4 -> TsToMp4(ReaderStream(r), strict = true)
+                    meta.mime.startsWith("video/") -> CappedInput(ReaderStream(r), SeekableFmp4(r.size) { p, b, o, n -> r.readAt(p, b, o, n) }.completeSize)
+                    else -> ReaderStream(r)
+                }
+                PvShare.seal(m.sign, to.agreePub, if (toMp4) PvShare.Meta("video/mp4", meta.name, meta.added, meta.rot) else meta, media, out, cancelled)
             }
         } finally { m.zero() }
     }

@@ -245,6 +245,10 @@ final class GridViewController: UIViewController, UICollectionViewDataSource, UI
         let id = item.id
         thumbCell.itemId = id
         thumbCell.badge.isHidden = !item.isVideo
+        let unplayable = item.cannotPlayOnIPhone
+        thumbCell.badge.text = unplayable ? "Can't play\non iPhone" : "\u{25B6}"
+        thumbCell.badge.font = UIFont.systemFont(ofSize: unplayable ? 12 : 22)
+        thumbCell.badge.numberOfLines = unplayable ? 0 : 1
         if let cached = thumbs.object(forKey: id as NSString) {
             thumbCell.imageView.image = cached
         } else {

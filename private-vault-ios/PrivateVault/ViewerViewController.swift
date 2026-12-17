@@ -100,7 +100,10 @@ final class ViewerViewController: UIViewController, UIScrollViewDelegate, VaultL
         NotificationCenter.default.addObserver(self, selector: #selector(captureChanged),
                                                name: UIScreen.capturedDidChangeNotification, object: nil)
 
-        if item.isVideo {
+        if item.cannotPlayOnIPhone {
+            messageLabel.text = "This video format can't be played on iPhone.\n\n(\(item.name.isEmpty ? "This item" : item.name), "
+                + "\(UTType(item.uti)?.preferredMIMEType ?? item.uti). It plays in the vault app it came from.)"
+        } else if item.isVideo {
             setUpVideo()
         } else {
             setUpImage()

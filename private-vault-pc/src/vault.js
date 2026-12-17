@@ -6,6 +6,7 @@ const fsp = fs.promises;
 const path = require('node:path');
 const vc = require('./vaultcrypto');
 const { WebmFixer } = require('./webm');
+const { Mp4Fixer } = require('./mp4');
 const { displayRotation } = require('./pvshare');
 const { VaultError, UUID_RE, CHUNK } = vc;
 
@@ -199,12 +200,15 @@ class Vault {
       try {
         const m = JSON.parse((await vc.decryptAll(this.getKey, id, 'meta', this.file(id, 'meta'), MAX_META)).toString('utf8'));
         const mime = MIMES.has(m.mime) ? m.mime : 'application/octet-stream';
+        // `type`: the stored type even if this PC cannot show it (e.g. video/mp2t from an older Android vault), so
+        // the page can say "cannot be played here" instead of trying. Only `mime` is ever served as Content-Type.
+        const type = typeof m.mime === 'string' && /^(image|video)\/[a-z0-9][a-z0-9.+-]{0,62}$/.test(m.mime) ? m.mime : mime;
         let thumb = 'pending';
         if (have.has(id + '.thm')) {
           thumb = (await fsp.stat(this.file(id, 'thm'))).size > vc.MAGIC.length + vc.IV + vc.TAG ? 'ok' : 'none';
         }
         out.push({
-          id, mime, thumb, video: mime.startsWith('video/'),
+          id, mime, type, thumb, video: type.startsWith('video/'),
           name: String(m.name || '').slice(0, 255), size: Number(m.size) || 0, added: Number(m.added) || 0,
           rot: displayRotation(m),
         });
@@ -338,17 +342,20 @@ class Vault {
   /**
    * Starts a camera recording that is encrypted as it arrives. Returns { id, push(buf), finish(fallbackMs), abort(), settled }.
    * Pieces must be pushed in order. The item becomes visible only when finish() completes; abort(), a lock, a wipe
-   * or any error discards everything written so far. A WebM's duration is filled in at the end (see webm.js).
+   * or any error discards everything written so far. A WebM's duration is filled in at the end (see webm.js); an
+   * MP4 (MediaRecorder writes fragmented MP4: ftyp, moov, then moof+mdat pairs that each carry their own timing)
+   * is stored as it arrives except that the moov's partial durations are zeroed (see mp4.js).
    */
   beginRecording({ mime, name }) {
     this.requireKey();
-    if (mime !== 'video/webm') throw new VaultError('BAD_TYPE', 'unsupported recording type');
+    if (mime !== 'video/webm' && mime !== 'video/mp4') throw new VaultError('BAD_TYPE', 'unsupported recording type');
     const gen = this.gen;
     const alive = () => { if (this.gen !== gen || !this.key) throw new VaultError('LOCKED', 'vault was locked'); };
     const id = crypto.randomUUID();
     const bin = this.file(id, 'bin');
     const pipe = new Pipe();
-    const fixer = new WebmFixer();
+    const webm = mime === 'video/webm';
+    const fixer = webm ? new WebmFixer() : new Mp4Fixer();
     const started = Date.now();
     let state = 'open';
     let finishing = null;
@@ -375,7 +382,7 @@ class Vault {
             pipe.end();
             const enc = await writing;
             alive();
-            const off = fixer.durationOffset;
+            const off = webm ? fixer.durationOffset : null;
             const ms = Number.isFinite(fallbackMs) ? fallbackMs : Date.now() - started;
             const d = off !== null && off + 8 <= Math.min(enc.size, CHUNK) ? fixer.duration(ms) : null;
             if (d) {
@@ -390,7 +397,7 @@ class Vault {
             const meta = { name: String(name).slice(0, 255), mime, size: enc.size, added: Date.now() };
             await vc.encryptBytes(this.getKey, id, 'meta', Buffer.from(JSON.stringify(meta), 'utf8'), this.file(id, 'meta'));
             alive();
-            return { id, size: enc.size, durationKnown: !!d };
+            return { id, size: enc.size, durationKnown: webm ? !!d : true };
           } catch (e) {
             await this.discard(id);
             throw e;
