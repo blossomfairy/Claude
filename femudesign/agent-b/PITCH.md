@@ -1,7 +1,7 @@
-# Agent B — Femudesign, product-grade
+# Agent B: Warm craft studio
 
-- **Looks like what Femudesign sells:** a crisp, SaaS-grade UI with an inline-SVG browser dashboard and a phone running an AI chat shows app craft right away, with no stock imagery.
-- **One clear story:** a Build → Launch → Amplify pipeline puts App Dev, Marketing and AI into one offer. Each service card has a concrete "What's included" list, and its CTA pre-selects that service in the contact form.
-- **Honest by design:** there are no invented clients, stats, prices or contact details. Every gap is a visible amber `[… — confirm]` placeholder the owner can fill in later.
-- **Accessible and robust:** it uses semantic landmarks, a skip link, labelled fields with inline validation and `aria-live` errors, focus rings, AA contrast and `prefers-reduced-motion`. Content stays visible without JS or scrolling.
-- **Zero dependencies:** it's one self-contained file with no external requests. It was checked in Playwright at 375/768/1440 px with no console errors and no horizontal overflow, and the form flow was tested end to end.
+- Feels like a boutique studio's workbench: sunlit Adobe Stock photos and a looping video of hands sketching, arranged as a taped, slightly tilted collage with a paper sticky note.
+- Earthy palette (olive, sand, deep brown, off-white, a clay accent) and a friendly humanist sans; no gradients, glass, dark mode or tech clichés.
+- Hand-drawn SVG scribble underlines and circles that "draw" themselves in, plus hand-drawn tick marks and numbered circles for a personal, made-by-people feel.
+- Clear content: three services with what's included, a four-step process, honest reasons to choose Femudesign, FAQ and a working (no-backend) contact form; no invented facts, placeholders clearly marked.
+- Accessible and light: 8 photos + 1 muted 8 s video (≈1.5 MB total), 4.5:1+ contrast, focus states, reduced-motion pauses the video, tested at 375/768/1440 px.

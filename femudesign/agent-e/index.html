@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Femudesign — Marketing, App Development and Specialized AI</title>
+<meta name="claude:search" content="Femudesign is a design studio working in three practices: Marketing, App Development and Specialized AI. The page shows a curated mood wall of stock photography, describes each practice, the way the studio works, and answers common questions. Visitors can send a project enquiry through the contact form.">
+<meta name="description" content="Femudesign is a quiet studio for marketing, web and mobile applications, and specialized AI tools built around one real job.">
+<style>
+:root{
+  --paper:#f4f2ee; --stone:#e6e2db; --stone-2:#d9d4cb; --line:#cbc5ba;
+  --ink:#1b1a18; --muted:#57534d; --focus:#1b1a18;
+  --pad:clamp(20px,4vw,64px); --gap:clamp(12px,1.6vw,24px);
+  --sans:"Helvetica Neue","Neue Haas Grotesk Text","Inter","Arial",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:1.5px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--paper);padding:8px 12px;z-index:20}
+.skip:focus{left:8px}
+.small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:400}
+.muted{color:var(--muted)}
+.wrap{padding:0 var(--pad)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+
+/* nav */
+header.site{position:sticky;top:0;z-index:10;background:rgba(244,242,238,.94);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.wordmark{font-size:17px;font-weight:400;letter-spacing:.01em;text-decoration:none}
+.wordmark span{color:var(--muted)}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav a.l{text-decoration:none;font-size:13px;font-weight:400;color:var(--muted)}
+.nav a.l:hover,.nav a.l:focus-visible{color:var(--ink);text-decoration:underline}
+.menu-btn{display:none;background:none;border:1px solid var(--line);font:400 13px var(--sans);padding:7px 12px;color:var(--ink);cursor:pointer}
+
+/* hero */
+.hero{padding-top:clamp(48px,9vw,140px);padding-bottom:clamp(56px,8vw,120px)}
+.hero .meta{grid-column:1/13;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-bottom:clamp(40px,6vw,96px)}
+.hero h1{grid-column:1/7;align-self:end;margin:0;font-weight:300;font-size:clamp(2.1rem,4.1vw,3.9rem);line-height:1.08;letter-spacing:-.022em}
+.hero .lede{grid-column:1/6;margin:28px 0 0;color:var(--muted);max-width:36ch;font-size:17px}
+.hero .cta{grid-column:1/7;margin-top:36px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;font:400 14px var(--sans);padding:13px 22px;border:1px solid var(--ink);cursor:pointer}
+.btn:hover{background:#34322e}
+.textlink{font-size:14px;font-weight:400}
+.hero figure{grid-column:8/13;grid-row:2/5;margin:0;align-self:end}
+.hero video{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:64% 50%;background:var(--stone)}
+figcaption{font-size:12px;color:var(--muted);padding-top:9px;display:flex;justify-content:space-between;gap:12px;font-weight:400}
+
+/* sections */
+section.s{padding-top:clamp(72px,9vw,140px)}
+.marker{grid-column:1/13;display:grid;grid-template-columns:subgrid;border-top:1px solid var(--line);padding-top:14px;margin-bottom:clamp(36px,5vw,72px)}
+.marker .n{grid-column:1/3;font-size:12px;font-weight:400;letter-spacing:.06em}
+.marker h2{grid-column:3/8;margin:0;font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.marker .aside{grid-column:8/13;font-size:13px;color:var(--muted);margin:0}
+.statement{grid-column:3/11;margin:0 0 clamp(40px,5vw,72px);font-weight:300;font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1.2;letter-spacing:-.015em}
+
+/* mood wall */
+.wall{--u:clamp(34px,4.9vw,78px);grid-auto-rows:var(--u);row-gap:var(--gap)}
+.tile{margin:0;display:flex;flex-direction:column;min-height:0}
+.tile button{all:unset;cursor:zoom-in;flex:1;min-height:0;display:block;background:var(--stone);position:relative}
+.tile button:focus-visible{outline:1.5px solid var(--focus);outline-offset:4px}
+.tile img{width:100%;height:100%;object-fit:cover;transition:opacity .4s ease, filter .4s ease;filter:saturate(.88)}
+.tile button:hover img{opacity:.92;filter:saturate(1)}
+.t1{grid-column:1/8;grid-row:1/8}
+.t2{grid-column:9/13;grid-row:2/11}
+.t3{grid-column:2/7;grid-row:9/13}
+.t4{grid-column:7/12;grid-row:12/18}
+.t5{grid-column:1/5;grid-row:14/19}
+.t6{grid-column:2/8;grid-row:20/26}
+.t7{grid-column:9/13;grid-row:19/24}
+.wall .note{grid-column:9/13;grid-row:24/27;align-self:end;margin:0;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+
+/* practices */
+.practice{grid-column:span 4;border-top:1px solid var(--ink);padding-top:18px}
+.practice .k{font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 28px}
+.practice h3{margin:0 0 14px;font-weight:300;font-size:clamp(1.5rem,2.1vw,2rem);letter-spacing:-.015em;line-height:1.15}
+.practice p{margin:0 0 28px;color:var(--muted);max-width:34ch}
+.practice ul{list-style:none;margin:0;padding:0;font-size:15px}
+.practice li{border-top:1px solid var(--line);padding:10px 0}
+.practice li:last-child{border-bottom:1px solid var(--line)}
+
+/* method */
+.method{grid-column:3/13;margin:0;padding:0;list-style:none}
+.method li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);column-gap:var(--gap);border-top:1px solid var(--line);padding:22px 0}
+.method li:last-child{border-bottom:1px solid var(--line)}
+.method h3{margin:0;font-weight:400;font-size:17px}
+.method p{margin:0;color:var(--muted);max-width:56ch}
+
+
+/* why */
+.why{grid-column:3/13;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gap);row-gap:44px}
+.why h3{margin:0 0 8px;font-weight:400;font-size:17px}
+.why p{margin:0;color:var(--muted);max-width:44ch}
+
+/* faq */
+.faq{grid-column:3/11}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 32px 20px 0;position:relative;font-size:17px;font-weight:400}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:4px;top:50%;width:11px;height:1px;background:var(--ink)}
+.faq summary::before{content:"";position:absolute;right:9px;top:calc(50% - 5px);width:1px;height:11px;background:var(--ink);transition:transform .25s}
+.faq details[open] summary::before{transform:scaleY(0)}
+.faq details p{margin:0 0 22px;color:var(--muted);max-width:62ch}
+
+/* contact */
+.contact-intro{grid-column:3/7}
+.contact-intro p{margin:0 0 18px;color:var(--muted);max-width:34ch}
+.contact-intro .mail{color:var(--ink);font-weight:400}
+form{grid-column:8/13;display:grid;gap:22px}
+label{display:block;font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+input,select,textarea{width:100%;font:300 16px/1.4 var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px solid #8f897f;padding:8px 0;border-radius:0}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 10px) 55%,calc(100% - 5px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+textarea{min-height:120px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-bottom:2px solid var(--ink)}
+.confirm{margin:0;padding:16px 0;border-top:1px solid var(--ink);font-size:15px}
+.confirm[hidden]{display:none}
+
+/* footer */
+footer{margin-top:clamp(96px,11vw,170px);border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color:var(--muted)}
+footer .grid>*{margin:0}
+footer .f1{grid-column:1/5;color:var(--ink);font-weight:400}
+footer .f2{grid-column:5/9}
+footer .f3{grid-column:9/13;text-align:right}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:var(--paper);color:var(--ink);width:100vw;height:100vh;max-width:none;max-height:none}
+dialog.lb::backdrop{background:var(--paper)}
+.lb-inner{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:18px var(--pad) 22px}
+.lb-top,.lb-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px}
+.lb-img{min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 0}
+.lb-img img{max-height:100%;max-width:100%;object-fit:contain}
+.lb button{background:none;border:1px solid var(--line);font:400 13px var(--sans);color:var(--ink);padding:8px 14px;cursor:pointer}
+.lb button:hover{border-color:var(--ink)}
+
+/* tablet */
+@media (max-width:1024px){
+  .hero h1{grid-column:1/8}
+  .hero figure{grid-column:8/13}
+  .practice{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gap);margin-bottom:48px}
+  .practice .k,.practice h3,.practice p{grid-column:1}
+  .practice ul{grid-column:2;grid-row:1/4}
+  .method,.why,.faq,.statement{grid-column:1/13}
+
+  .contact-intro{grid-column:1/6} form{grid-column:7/13}
+}
+@media (max-width:860px){
+  .nav ul{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px var(--pad) 16px}
+  .nav ul.open{display:flex}
+  .nav ul a.l{display:block;padding:10px 0;font-size:15px}
+  .menu-btn{display:block}
+  .hero h1{grid-column:1/13}
+  .hero .lede,.hero .cta{grid-column:1/13}
+  .hero figure{grid-column:1/13;grid-row:auto;margin-top:48px}
+  .hero video{aspect-ratio:16/10}
+  .marker .n{grid-column:1/3} .marker h2{grid-column:3/13} .marker .aside{grid-column:3/13;margin-top:8px}
+  .wall{grid-auto-rows:auto;row-gap:40px}
+  .wall .tile{grid-row:auto}
+  .wall .tile img{height:auto;aspect-ratio:var(--ar,3/2)}
+  .t1{grid-column:1/13}.t2{grid-column:4/13;--ar:4/5}.t3{grid-column:1/10;--ar:16/9}.t4{grid-column:3/13}
+  .t5{grid-column:1/9;--ar:4/5}.t6{grid-column:1/13}.t7{grid-column:5/13;--ar:4/5}
+  .wall .note{grid-column:1/13;grid-row:auto}
+  .why{grid-template-columns:1fr}
+  .contact-intro,form{grid-column:1/13}
+  form{margin-top:28px}
+  footer .f1,footer .f2,footer .f3{grid-column:1/13;text-align:left;margin-bottom:6px}
+}
+@media (max-width:560px){
+  .practice{display:block}
+  .method li{grid-template-columns:1fr;row-gap:6px}
+
+  .hero .meta .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <nav class="nav wrap" aria-label="Primary">
+    <a class="wordmark" href="#top">Femudesign<span>.</span></a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="navlist">Menu</button>
+    <ul id="navlist">
+      <li><a class="l" href="#moods">Moods</a></li>
+      <li><a class="l" href="#practices">Practices</a></li>
+      <li><a class="l" href="#method">Method</a></li>
+      <li><a class="l" href="#why">Why us</a></li>
+      <li><a class="l" href="#faq">Questions</a></li>
+      <li><a class="l" href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero wrap grid" id="top" aria-labelledby="hero-title">
+    <div class="meta small"><span>Femudesign studio</span><span class="hide-s muted">Marketing / App Development / Specialized AI</span></div>
+    <h1 id="hero-title">A quiet studio for marketing, applications and specialized&nbsp;AI.</h1>
+    <p class="lede">We draw before we build. Considered brands, careful software and AI tools fitted to one real job in your business.</p>
+    <div class="cta">
+      <a class="btn" href="#contact">Start a conversation</a>
+      <a class="textlink" href="#practices">See the three practices</a>
+    </div>
+    <figure>
+      <video id="heroVideo" muted loop playsinline preload="metadata" poster="media/AdobeStock_1514419916-poster.jpg" aria-label="Close-up of a hand sketching with a pencil in a spiral notebook.">
+        <source src="media/AdobeStock_1514419916.mp4" type="video/mp4">
+      </video>
+      <figcaption><span>Pencil on paper</span><span>Adobe Stock</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="s wrap" id="moods" aria-labelledby="moods-title">
+    <div class="grid">
+      <div class="marker">
+        <span class="n">01</span>
+        <h2 id="moods-title">Selected moods / [Add case studies]</h2>
+        <p class="aside">A mood wall of licensed stock photography, chosen for tone. These are not Femudesign projects; case studies will replace them.</p>
+      </div>
+    </div>
+    <div class="grid wall">
+      <figure class="tile t1"><button type="button" data-i="0" aria-label="Open image: Material, before form"><img src="media/AdobeStock_451144751.jpg" width="1600" height="1068" alt="Wood veneer swatches and a red pen resting on a printed floor plan and interior sketches."></button><figcaption><span>Material, before form</span><span>Mood</span></figcaption></figure>
+      <figure class="tile t2"><button type="button" data-i="1" aria-label="Open image: Morning light, one desk"><img src="media/AdobeStock_1222715769.jpg" width="1066" height="1600" alt="A small desk with a laptop and notebooks beside a large plant in soft window light."></button><figcaption><span>Morning light, one desk</span><span>Mood</span></figcaption></figure>
+      <figure class="tile t3"><button type="button" data-i="2" aria-label="Open image: Hands at work"><img src="media/AdobeStock_1395123735.jpg" width="1600" height="844" alt="Close-up of a person's hands typing on a laptop on a white table."></button><figcaption><span>Hands at work</span><span>Mood</span></figcaption></figure>
+      <figure class="tile t4"><button type="button" data-i="3" aria-label="Open image: Colour, tested by hand"><img src="media/AdobeStock_224103322.jpg" width="1600" height="1066" alt="Top view of a designer drawing on a graphics tablet beside colour swatch cards, a notebook and a laptop."></button><figcaption><span>Colour, tested by hand</span><span>Mood</span></figcaption></figure>
+      <figure class="tile t5"><button type="button" data-i="4" aria-label="Open image: Around the table"><img src="media/AdobeStock_275134741.jpg" width="1600" height="1066" alt="Five people talk through a project around a meeting table with laptops, papers and coffee cups."></button><figcaption><span>Around the table</span><span>Mood</span></figcaption></figure>
+      <figure class="tile t6"><button type="button" data-i="5" aria-label="Open image: Screens on paper first"><img src="media/AdobeStock_614791604.jpg" width="1600" height="1066" alt="Several people sketch app screen wireframes on paper spread across a table."></button><figcaption><span>Screens on paper first</span><span>Mood</span></figcaption></figure>
+      <figure class="tile t7"><button type="button" data-i="6" aria-label="Open image: Ideas on glass"><img src="media/AdobeStock_271622866.jpg" width="1600" height="1066" alt="A group of people arrange colourful sticky notes on a glass wall during a planning session."></button><figcaption><span>Ideas on glass</span><span>Mood</span></figcaption></figure>
+      <p class="note">[Add case studies] — real Femudesign work, with client permission, will be shown here.</p>
+    </div>
+  </section>
+
+  <section class="s wrap" id="practices" aria-labelledby="practices-title">
+    <div class="grid">
+      <div class="marker">
+        <span class="n">02</span>
+        <h2 id="practices-title">Practices</h2>
+        <p class="aside">Three disciplines under one roof. Engage one, or let them work together.</p>
+      </div>
+      <p class="statement">Each practice stands on its own. Together they let one idea travel from a brand, into a product, into the tools behind it.</p>
+
+      <article class="practice">
+        <p class="k">Practice — Marketing</p>
+        <h3>Marketing</h3>
+        <p>Positioning, identity and campaigns that sound like you, not like everyone else in your category.</p>
+        <ul aria-label="Marketing includes">
+          <li>Brand positioning and messaging</li>
+          <li>Visual identity and guidelines</li>
+          <li>Campaign concepts and content</li>
+          <li>Websites and landing pages</li>
+          <li>Social and email programmes</li>
+          <li>Plain reporting on what worked</li>
+        </ul>
+      </article>
+
+      <article class="practice">
+        <p class="k">Practice — Applications</p>
+        <h3>App Development</h3>
+        <p>Web and mobile products, designed and built with the same care as the brand around them.</p>
+        <ul aria-label="App Development includes">
+          <li>Product discovery and scoping</li>
+          <li>User flows and interface design</li>
+          <li>Web applications</li>
+          <li>iOS and Android apps</li>
+          <li>Integrations and APIs</li>
+          <li>Support and iteration after launch</li>
+        </ul>
+      </article>
+
+      <article class="practice">
+        <p class="k">Practice — Intelligence</p>
+        <h3>Specialized AI</h3>
+        <p>Focused AI tools fitted to one real job in your business, with people kept in the loop.</p>
+        <ul aria-label="Specialized AI includes">
+          <li>Use-case and readiness assessment</li>
+          <li>Assistants grounded in your own documents</li>
+          <li>Workflow automation</li>
+          <li>Data preparation and clean-up</li>
+          <li>Evaluation and human review</li>
+          <li>Privacy-minded deployment</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="s wrap" id="method" aria-labelledby="method-title">
+    <div class="grid">
+      <div class="marker">
+        <span class="n">03</span>
+        <h2 id="method-title">How we work</h2>
+        <p class="aside">Four movements, repeated at every scale.</p>
+      </div>
+      <ol class="method">
+        <li><h3>Listen</h3><p>We start with your goals, your customers and the constraints you already know about. Nothing is designed until the problem is written down in plain words.</p></li>
+        <li><h3>Sketch</h3><p>Ideas go on paper first: rough layouts, flows and prototypes you can react to early, while change is still cheap.</p></li>
+        <li><h3>Build</h3><p>We make the real thing in short, visible steps, sharing progress often so there are no surprises at the end.</p></li>
+        <li><h3>Tend</h3><p>After launch we measure, refine and document, so your team can carry the work forward with or without us.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="s wrap" id="why" aria-labelledby="why-title">
+    <div class="grid">
+      <div class="marker">
+        <span class="n">04</span>
+        <h2 id="why-title">Why Femudesign</h2>
+        <p class="aside">What you can expect from working with us.</p>
+      </div>
+      <div class="why">
+        <div><h3>Three practices, one conversation</h3><p>Your brand, product and AI work are shaped by the same people, so the story stays consistent from the first ad to the last screen.</p></div>
+        <div><h3>Restraint by default</h3><p>We remove before we add. Fewer features, clearer words, quieter interfaces that are easier to use and maintain.</p></div>
+        <div><h3>Honest about AI</h3><p>We recommend AI only where it earns its place, and we will tell you when a simpler tool would do the job better.</p></div>
+        <div><h3>Made to be handed over</h3><p>Clear files, documentation and walkthroughs, so the work does not depend on us to keep running.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s wrap" id="faq" aria-labelledby="faq-title">
+    <div class="grid">
+      <div class="marker">
+        <span class="n">05</span>
+        <h2 id="faq-title">Questions</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Can we work with just one practice?</summary><p>Yes. Many projects need only marketing, only an app, or only an AI tool. The practices connect when it helps, not by obligation.</p></details>
+        <details><summary>What does a project cost?</summary><p>Every project is scoped after a first conversation, and you receive a written proposal before any work begins. [Pricing details — confirm]</p></details>
+        <details><summary>How long does a typical project take?</summary><p>It depends on scope. Your proposal includes a timeline with clear milestones, agreed with you up front.</p></details>
+        <details><summary>How do you handle our data in AI projects?</summary><p>We work with the least data needed, agree access rules with you in writing, and keep a person reviewing anything an AI tool produces before it reaches customers. [Data policy — confirm]</p></details>
+        <details><summary>Where can we see your past work?</summary><p>Case studies are being prepared. The photographs on this page are licensed stock images chosen for mood, not client projects. Ask us and we will share relevant examples directly.</p></details>
+        <details><summary>Where are you based?</summary><p>[Studio location — confirm]. We are happy to work with clients remotely.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="s wrap" id="contact" aria-labelledby="contact-title">
+    <div class="grid">
+      <div class="marker">
+        <span class="n">06</span>
+        <h2 id="contact-title">Contact</h2>
+      </div>
+      <div class="contact-intro">
+        <p class="statement" style="margin:0 0 24px;font-size:clamp(1.4rem,2vw,1.9rem)">Tell us what you are working on.</p>
+        <p>A few lines are enough. We reply with questions, not a sales deck.</p>
+        <p>Email <span class="mail">[contact@femudesign.com — confirm]</span></p>
+      </div>
+      <form id="contactForm" novalidate>
+        <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="practice">Practice</label>
+          <select id="practice" name="practice">
+            <option>Not sure yet</option><option>Marketing</option><option>App Development</option><option>Specialized AI</option><option>More than one</option>
+          </select></div>
+        <div><label for="msg">Message</label><textarea id="msg" name="message" required></textarea></div>
+        <p id="formError" class="muted" role="alert" style="margin:0;font-size:14px" hidden>Please add your name, a valid email and a short message.</p>
+        <div><button class="btn" type="submit">Send enquiry</button></div>
+        <p class="confirm" id="confirm" role="status" hidden>Thank you. Your message is noted here, but this form is not connected yet, so please also email us at [contact@femudesign.com — confirm].</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="grid">
+    <p class="f1">Femudesign</p>
+    <p class="f2">Marketing · App Development · Specialized AI</p>
+    <p class="f3"><a href="#top">Back to top</a></p>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Image viewer">
+  <div class="lb-inner">
+    <div class="lb-top"><span class="small" id="lbCount"></span><button type="button" id="lbClose">Close</button></div>
+    <div class="lb-img"><img id="lbImg" alt=""></div>
+    <div class="lb-bottom"><button type="button" id="lbPrev">Previous</button><span id="lbCap"></span><button type="button" id="lbNext">Next</button></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  // menu
+  var btn=document.querySelector('.menu-btn'),list=document.getElementById('navlist');
+  btn.addEventListener('click',function(){var o=list.classList.toggle('open');btn.setAttribute('aria-expanded',o)});
+  list.addEventListener('click',function(e){if(e.target.tagName==='A'){list.classList.remove('open');btn.setAttribute('aria-expanded','false')}});
+
+  // video: only plays when motion is allowed
+  var v=document.getElementById('heroVideo'),mq=matchMedia('(prefers-reduced-motion: reduce)');
+  function sync(){if(mq.matches){v.pause();v.removeAttribute('autoplay')}else{v.play().catch(function(){})}}
+  sync();mq.addEventListener&&mq.addEventListener('change',sync);
+
+  // lightbox
+  var tiles=[].slice.call(document.querySelectorAll('.tile button')),lb=document.getElementById('lb'),
+      img=document.getElementById('lbImg'),cap=document.getElementById('lbCap'),cnt=document.getElementById('lbCount'),cur=0,opener=null;
+  function show(i){cur=(i+tiles.length)%tiles.length;var t=tiles[cur],s=t.querySelector('img');
+    img.src=s.getAttribute('src');img.alt=s.alt;cap.textContent=t.closest('figure').querySelector('figcaption span').textContent+' — stock photography, not client work';
+    cnt.textContent='Mood '+(cur+1)+' of '+tiles.length}
+  tiles.forEach(function(t,i){t.addEventListener('click',function(){opener=t;show(i);lb.showModal();document.getElementById('lbClose').focus()})});
+  document.getElementById('lbClose').onclick=function(){lb.close()};
+  document.getElementById('lbPrev').onclick=function(){show(cur-1)};
+  document.getElementById('lbNext').onclick=function(){show(cur+1)};
+  lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+  lb.addEventListener('close',function(){if(opener)opener.focus()});
+
+  // form
+  var f=document.getElementById('contactForm'),ok=document.getElementById('confirm'),err=document.getElementById('formError');
+  f.addEventListener('submit',function(e){e.preventDefault();
+    if(!f.checkValidity()){err.hidden=false;ok.hidden=true;var bad=f.querySelector(':invalid');bad&&bad.focus();return}
+    err.hidden=true;ok.hidden=false;f.querySelector('.btn').disabled=true;ok.focus&&ok.setAttribute('tabindex','-1');ok.focus()});
+})();
+</script>
+</body>
+</html>
