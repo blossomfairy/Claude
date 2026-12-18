@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Femudesign — Marketing that moves people, backed by apps and specialized AI</title>
+<meta name="description" content="Femudesign is a marketing-led studio. We craft the story, build the apps that carry it and design specialized AI that keeps it working: marketing, app development and AI under one roof.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23121212'/%3E%3Cpath d='M18 14h30v9H28v7h16v9H28v11H18z' fill='%23f5f0e8'/%3E%3Ccircle cx='48' cy='48' r='5' fill='%23ff6b4a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f5f0e8; --paper-2:#ebe4d8; --ink:#121212; --ink-2:#3d3d3d;
+  --red:#b3261e; --red-hi:#ff6b4a; --line:#121212;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --wrap:min(1240px,100% - 2.5rem);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.02;letter-spacing:-.02em;margin:0;overflow-wrap:break-word}
+p{margin:0 0 1rem}
+.wrap{width:var(--wrap);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:.75rem 1rem;z-index:100}
+.skip:focus{left:1rem;top:1rem}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.dark :focus-visible{outline-color:var(--red-hi)}
+.kicker{font:700 .78rem/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.rule{border:0;border-top:2px solid var(--line);margin:0}
+.btn{display:inline-flex;align-items:center;gap:.6rem;padding:1rem 1.4rem;font:700 1rem/1 var(--sans);text-decoration:none;border:2px solid var(--ink);cursor:pointer;transition:transform .15s ease,background .15s ease,color .15s ease}
+.btn-primary{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-primary:hover{background:var(--ink);border-color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:18px;height:18px}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:2px solid var(--ink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:68px}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.brand svg{height:36px;width:auto}
+.nav ul{display:flex;gap:1.75rem;list-style:none;margin:0;padding:0}
+.nav a{text-decoration:none;font-weight:600;font-size:.95rem;padding:.4rem 0;border-bottom:2px solid transparent}
+.nav a:hover{border-color:var(--red)}
+.nav .btn{padding:.7rem 1rem;border-bottom-width:2px}
+.menu-toggle{display:none;background:none;border:2px solid var(--ink);padding:.55rem .7rem;font:700 .85rem var(--sans);cursor:pointer;color:var(--ink)}
+@media (max-width:860px){
+  .menu-toggle{display:inline-flex;gap:.5rem;align-items:center}
+  .nav{position:absolute;left:0;right:0;top:100%;background:var(--paper);border-bottom:2px solid var(--ink);display:none}
+  .nav.open{display:block}
+  .nav ul{flex-direction:column;gap:0;padding:.5rem 1.25rem 1.25rem}
+  .nav li a{display:block;padding:.9rem 0;border-bottom:1px solid var(--paper-2);font-size:1.1rem}
+  .nav .btn{margin-top:1rem;justify-content:center;display:flex}
+}
+
+/* Hero */
+.hero{padding:clamp(2.5rem,6vw,5rem) 0 clamp(2.5rem,5vw,4rem)}
+.masthead{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-bottom:.9rem;border-bottom:2px solid var(--ink);margin-bottom:clamp(1.5rem,4vw,3rem)}
+.hero-grid{display:grid;grid-template-columns:1.9fr 1fr;gap:clamp(2rem,4vw,4rem);align-items:end}
+.hero h1{font-size:clamp(2.9rem,7vw,6.6rem)}
+.hero h1 em{font-style:italic;color:var(--red)}
+.hero h1 .under{background:linear-gradient(transparent 72%,rgba(255,107,74,.35) 72%)}
+.hero .lede{font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.5rem);line-height:1.4;margin:1.75rem 0 2rem;max-width:36ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:.9rem}
+.hero-aside{border-left:2px solid var(--ink);padding-left:clamp(1rem,2.5vw,2rem)}
+.hero-aside svg{width:100%;height:auto;margin-bottom:1.25rem}
+.hero-aside ol{list-style:none;margin:0;padding:0;counter-reset:a}
+.hero-aside li{counter-increment:a;display:grid;grid-template-columns:2.5rem 1fr;padding:.7rem 0;border-top:1px solid #12121233;font-weight:600}
+.hero-aside li::before{content:"0" counter(a);font-family:var(--serif);color:var(--red);font-weight:700}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-aside{border-left:0;border-top:2px solid var(--ink);padding:1.5rem 0 0}}
+
+/* Ticker */
+.ticker{background:var(--ink);color:var(--paper);overflow:hidden;border-block:2px solid var(--ink)}
+.ticker-track{display:flex;width:max-content;animation:scroll 38s linear infinite}
+.ticker span{font-family:var(--serif);font-size:clamp(1.3rem,3vw,2rem);font-style:italic;padding:1rem 1.5rem;white-space:nowrap}
+.ticker span b{color:var(--red-hi);font-style:normal;margin-left:1.5rem}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* Sections */
+section{scroll-margin-top:80px}
+.sec{padding:clamp(4rem,9vw,7.5rem) 0}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:2rem;margin-bottom:clamp(2rem,5vw,4rem)}
+.sec-head .kicker{padding-top:.6rem;border-top:2px solid var(--ink);align-self:start}
+.sec-head h2{font-size:clamp(2.3rem,5.6vw,4.6rem)}
+.sec-head p{max-width:60ch;margin-top:1.25rem;font-size:1.15rem;color:var(--ink-2)}
+@media (max-width:760px){.sec-head{grid-template-columns:1fr;gap:1rem}}
+.dark{background:var(--ink);color:var(--paper)}
+.dark .sec-head .kicker{border-color:var(--paper)}
+.dark .sec-head p{color:#d6d0c6}
+
+/* Story */
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem)}
+.dropcap::first-letter{font-family:var(--serif);float:left;font-size:4.6em;line-height:.85;padding:.08em .1em 0 0;color:var(--red);font-weight:700}
+.pull{font-family:var(--serif);font-size:clamp(1.6rem,3.2vw,2.5rem);line-height:1.18;font-style:italic;border-top:6px solid var(--red);padding-top:1.25rem;margin:0}
+.pull cite{display:block;margin-top:1rem;font:700 .78rem var(--sans);letter-spacing:.16em;text-transform:uppercase;font-style:normal}
+@media (max-width:760px){.story-grid{grid-template-columns:1fr}}
+
+/* Services */
+.chapters{display:grid;gap:0}
+.chapter{display:grid;grid-template-columns:120px 1.1fr 1fr;gap:clamp(1.25rem,3vw,3rem);padding:clamp(2rem,4vw,3rem) 0;border-top:2px solid var(--paper)}
+.chapter:last-child{border-bottom:2px solid var(--paper)}
+.chapter .num{font-family:var(--serif);font-size:clamp(3rem,6vw,5rem);line-height:.9;color:var(--red-hi);font-weight:700}
+.chapter h3{font-size:clamp(1.9rem,3.6vw,3rem);margin-bottom:.9rem}
+.chapter .role{display:inline-block;font:700 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--paper);padding:.35rem .6rem;margin-bottom:1rem}
+.chapter p{color:#e2ddd3}
+.chapter .ico{width:56px;height:56px;margin-bottom:1rem}
+.incl h4{font:700 .78rem var(--sans);letter-spacing:.16em;text-transform:uppercase;margin:0 0 .75rem;color:var(--red-hi)}
+.incl ul{list-style:none;margin:0;padding:0}
+.incl li{padding:.6rem 0 .6rem 1.6rem;border-bottom:1px solid #f5f0e833;position:relative}
+.incl li::before{content:"";position:absolute;left:0;top:1.05rem;width:.8rem;height:2px;background:var(--red-hi)}
+@media (max-width:900px){.chapter{grid-template-columns:1fr}}
+
+/* Flywheel */
+.fly{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+.fly svg{width:100%;max-width:520px;margin-inline:auto}
+.fly dl{margin:0}
+.fly dt{font-family:var(--serif);font-size:1.5rem;font-weight:700;margin-top:1.4rem}
+.fly dt span{color:var(--red)}
+.fly dd{margin:.35rem 0 0;color:var(--ink-2)}
+@media (max-width:860px){.fly{grid-template-columns:1fr}}
+
+/* Process */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.steps li{padding:1.75rem 1.5rem 2rem 0;border-right:1px solid #12121240;padding-left:1.5rem}
+.steps li:first-child{padding-left:0}
+.steps li:last-child{border-right:0}
+.steps .n{font-family:var(--serif);font-size:3.4rem;line-height:1;color:var(--red);font-weight:700}
+.steps h3{font-size:1.7rem;margin:.75rem 0 .6rem}
+.steps p{color:var(--ink-2);font-size:1rem}
+@media (max-width:980px){.steps{grid-template-columns:1fr 1fr}.steps li{border-right:0;border-bottom:1px solid #12121240;padding-left:0}.steps li:nth-child(odd){padding-right:1.5rem;border-right:1px solid #12121240}.steps li:nth-child(even){padding-left:1.5rem}}
+@media (max-width:560px){.steps{grid-template-columns:1fr}.steps li:nth-child(n){padding:1.5rem 0;border-right:0}}
+
+/* Why */
+.why{background:var(--paper-2)}
+.reasons{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:2px solid var(--ink)}
+.reason{padding:2rem 2rem 2rem 0;border-bottom:1px solid #12121240}
+.reason:nth-child(even){padding:2rem 0 2rem 2rem;border-left:1px solid #12121240}
+.reason h3{font-size:clamp(1.5rem,2.6vw,2.1rem);margin-bottom:.6rem}
+.reason h3::before{content:"→ ";color:var(--red)}
+.reason p{color:var(--ink-2);margin:0}
+.placeholder{margin-top:3rem;border:2px dashed var(--ink);padding:1.5rem;display:flex;gap:1rem;align-items:flex-start;background:var(--paper)}
+.placeholder svg{flex:0 0 32px;height:32px}
+.placeholder p{margin:0;font-family:var(--serif);font-size:1.15rem;font-style:italic}
+.placeholder small{display:block;font:600 .85rem var(--sans);font-style:normal;color:var(--ink-2);margin-top:.35rem}
+@media (max-width:760px){.reasons{grid-template-columns:1fr}.reason,.reason:nth-child(even){padding:1.75rem 0;border-left:0}}
+
+/* FAQ */
+.faq{max-width:900px}
+.faq details{border-top:2px solid var(--ink)}
+.faq details:last-child{border-bottom:2px solid var(--ink)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1.4rem 0;font-family:var(--serif);font-size:clamp(1.25rem,2.4vw,1.65rem);font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .pm{flex:0 0 32px;height:32px;border:2px solid var(--ink);display:grid;place-items:center;font:700 1.2rem var(--sans);transition:transform .2s}
+.faq details[open] .pm{transform:rotate(45deg);background:var(--red);border-color:var(--red);color:#fff}
+.faq details p{padding:0 3rem 1.5rem 0;color:var(--ink-2);max-width:70ch}
+
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(2rem,5vw,5rem)}
+.contact h2{font-size:clamp(2.6rem,6vw,5rem)}
+.contact h2 em{color:var(--red-hi)}
+.contact .intro{color:#d6d0c6;font-size:1.15rem;margin:1.5rem 0}
+.contact .mail{font-family:var(--serif);font-size:1.3rem;border-top:1px solid #f5f0e855;padding-top:1rem}
+.contact .mail a{color:var(--paper)}
+form{display:grid;gap:1.1rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+label,legend{font:700 .8rem var(--sans);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:.45rem}
+input,select,textarea{width:100%;font:inherit;color:var(--paper);background:transparent;border:0;border-bottom:2px solid #f5f0e8aa;padding:.7rem 0;border-radius:0}
+select option{color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#b9b2a7}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--red-hi);box-shadow:0 2px 0 0 var(--red-hi)}
+textarea{min-height:140px;resize:vertical}
+fieldset{border:0;margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-block;padding:.6rem 1rem;border:2px solid #f5f0e8aa;cursor:pointer;font-weight:600;font-size:.95rem}
+.chip input:checked+span{background:var(--red-hi);border-color:var(--red-hi);color:var(--ink)}
+.chip input:focus-visible+span{outline:3px solid var(--red-hi);outline-offset:3px}
+.form-note{font-size:.9rem;color:#c9c2b7;margin:0}
+.dark .btn-primary{background:var(--red-hi);border-color:var(--red-hi);color:var(--ink)}
+.dark .btn-primary:hover{background:var(--paper);border-color:var(--paper)}
+.confirm{display:none;border:2px solid var(--red-hi);padding:1.5rem;background:#1e1e1e}
+.confirm.show{display:block}
+.confirm h3{font-size:1.8rem;margin-bottom:.5rem;color:var(--red-hi)}
+.confirm p{margin:0;color:#e2ddd3}
+.err{color:#ffb4a3;font-size:.88rem;margin-top:.35rem;min-height:1em}
+@media (max-width:860px){.contact-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+
+/* Footer */
+footer{background:var(--ink);color:var(--paper);border-top:1px solid #f5f0e833;padding:3rem 0 2rem}
+.foot{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;align-items:flex-end}
+.foot nav ul{display:flex;flex-wrap:wrap;gap:1.25rem;list-style:none;margin:0;padding:0}
+.foot a{text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot .big{font-family:var(--serif);font-size:clamp(3rem,13vw,10rem);font-weight:700;letter-spacing:-.04em;line-height:.85;margin:2.5rem 0 1.5rem;color:var(--paper);overflow-wrap:anywhere}
+.foot .big span{color:var(--red-hi)}
+.fine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;font-size:.88rem;color:#c9c2b7;border-top:1px solid #f5f0e833;padding-top:1.25rem}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .ticker-track{flex-wrap:wrap;width:auto}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Femudesign home">
+      <svg viewBox="0 0 230 40" role="img" aria-labelledby="logoT">
+        <title id="logoT">Femudesign</title>
+        <rect x="0" y="2" width="36" height="36" fill="#121212"/>
+        <path d="M9 9h19v6H16v4h10v6H16v8H9z" fill="#f5f0e8"/>
+        <circle cx="29" cy="31" r="3.5" fill="#ff6b4a"/>
+        <text x="46" y="30" font-family="Iowan Old Style,Palatino Linotype,Palatino,Georgia,serif" font-size="27" font-weight="700" letter-spacing="-1" fill="#121212">Femudesign<tspan fill="#b3261e">.</tspan></text>
+      </svg>
+    </a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav">
+      <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" stroke-width="2"/></svg>Menu
+    </button>
+    <nav class="nav" id="nav" aria-label="Primary">
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#process">How we work</a></li>
+        <li><a href="#why">Why us</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="btn btn-primary" href="#contact">Start a project</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="wrap">
+    <div class="masthead">
+      <span class="kicker">The Femudesign Edition</span>
+      <span class="kicker">Marketing &nbsp;·&nbsp; Apps &nbsp;·&nbsp; Specialized AI</span>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1 id="hero-h">Marketing that <em>moves</em> people. <span class="under">Built to keep moving.</span></h1>
+        <p class="lede">We start with the story your customers need to hear — then build the apps that carry it and the specialized AI that keeps it working while you sleep.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#contact">Start a project
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></a>
+          <a class="btn btn-ghost" href="#services">Read the services</a>
+        </div>
+      </div>
+      <aside class="hero-aside" aria-label="In this edition">
+        <svg viewBox="0 0 320 200" aria-hidden="true">
+          <rect x="1" y="1" width="318" height="198" fill="#ebe4d8" stroke="#121212" stroke-width="2"/>
+          <path d="M20 160 C 80 160, 90 60, 160 80 S 250 30, 300 40" fill="none" stroke="#b3261e" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="300" cy="40" r="9" fill="#b3261e"/>
+          <g fill="#121212"><rect x="30" y="120" width="22" height="50"/><rect x="66" y="105" width="22" height="65"/><rect x="102" y="96" width="22" height="74"/></g>
+          <rect x="175" y="105" width="56" height="78" rx="8" fill="#f5f0e8" stroke="#121212" stroke-width="2"/>
+          <rect x="183" y="116" width="40" height="6" fill="#121212"/><rect x="183" y="128" width="28" height="4" fill="#3d3d3d"/><rect x="183" y="160" width="40" height="12" fill="#b3261e"/>
+          <g transform="translate(262 140)"><circle r="26" fill="#121212"/><circle r="5" fill="#ff6b4a"/><g stroke="#f5f0e8" stroke-width="2"><path d="M-14 -8 L0 0 L14 -8 M0 0 L0 16"/></g><g fill="#f5f0e8"><circle cx="-14" cy="-8" r="3"/><circle cx="14" cy="-8" r="3"/><circle cx="0" cy="16" r="3"/></g></g>
+        </svg>
+        <ol>
+          <li>The story — marketing</li>
+          <li>The vehicle — app development</li>
+          <li>The engine — specialized AI</li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>Brand stories <b>✦</b></span><span>Campaigns <b>✦</b></span><span>Web &amp; mobile apps <b>✦</b></span><span>AI assistants <b>✦</b></span><span>Automation <b>✦</b></span><span>Content systems <b>✦</b></span>
+    <span>Brand stories <b>✦</b></span><span>Campaigns <b>✦</b></span><span>Web &amp; mobile apps <b>✦</b></span><span>AI assistants <b>✦</b></span><span>Automation <b>✦</b></span><span>Content systems <b>✦</b></span>
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="sec" aria-labelledby="story-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Lead story</span>
+      <div><h2 id="story-h">Great marketing shouldn't stop at the ad.</h2></div>
+    </div>
+    <div class="story-grid">
+      <div>
+        <p class="dropcap">Most brands hire one team to tell the story, another to build the product and a third to “add AI.” The message gets lost in the hand-offs. By the time a customer taps your app or talks to your chatbot, it no longer sounds like you.</p>
+        <p>Femudesign is built the other way around. Marketing leads. Every screen we design and every AI workflow we build exists to deliver the promise your marketing makes — clearly, consistently, and at scale.</p>
+      </div>
+      <blockquote class="pull">“Say one clear thing. Then build everything else to prove it.”<cite>— The Femudesign approach</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="sec dark" id="services" aria-labelledby="svc-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Services</span>
+      <div>
+        <h2 id="svc-h">Three chapters. One story.</h2>
+        <p>Hire us for one, or let all three work together. Each is scoped to your goals — here's what's typically included.</p>
+      </div>
+    </div>
+    <div class="chapters">
+      <article class="chapter" aria-labelledby="s1">
+        <div class="num" aria-hidden="true">01</div>
+        <div>
+          <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 22h10l20-12v36L18 34H8z" fill="none" stroke="#ff6b4a" stroke-width="3" stroke-linejoin="round"/><path d="M14 34l4 14h6l-3-14" fill="none" stroke="#f5f0e8" stroke-width="3"/><path d="M44 20q5 8 0 16" fill="none" stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="role">The story</span>
+          <h3 id="s1">Marketing</h3>
+          <p>Positioning, messaging and campaigns that make people stop, understand and act. We find the one thing your audience needs to hear and say it everywhere they are.</p>
+        </div>
+        <div class="incl">
+          <h4>What's included</h4>
+          <ul>
+            <li>Brand positioning &amp; messaging strategy</li>
+            <li>Campaign concepts &amp; creative direction</li>
+            <li>Content &amp; social media planning</li>
+            <li>Copywriting for web, ads and email</li>
+            <li>Launch plans &amp; performance reporting</li>
+          </ul>
+        </div>
+      </article>
+      <article class="chapter" aria-labelledby="s2">
+        <div class="num" aria-hidden="true">02</div>
+        <div>
+          <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><rect x="14" y="4" width="28" height="48" rx="5" fill="none" stroke="#f5f0e8" stroke-width="3"/><path d="M22 22l-5 6 5 6M34 22l5 6-5 6" fill="none" stroke="#ff6b4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 45h6" stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="role">The vehicle</span>
+          <h3 id="s2">App Development</h3>
+          <p>Websites, web apps and mobile apps designed to turn interest into action. Fast, accessible and built so your marketing promise holds up on every screen.</p>
+        </div>
+        <div class="incl">
+          <h4>What's included</h4>
+          <ul>
+            <li>Product discovery &amp; UX/UI design</li>
+            <li>Marketing websites &amp; landing pages</li>
+            <li>Web and mobile app development</li>
+            <li>Integrations, analytics &amp; testing</li>
+            <li>Launch support &amp; ongoing improvements</li>
+          </ul>
+        </div>
+      </article>
+      <article class="chapter" aria-labelledby="s3">
+        <div class="num" aria-hidden="true">03</div>
+        <div>
+          <svg class="ico" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="10" fill="none" stroke="#ff6b4a" stroke-width="3"/><circle cx="28" cy="28" r="3" fill="#ff6b4a"/><g stroke="#f5f0e8" stroke-width="3" stroke-linecap="round"><path d="M28 4v8M28 44v8M4 28h8M44 28h8M11 11l6 6M39 39l6 6M45 11l-6 6M17 39l-6 6"/></g></svg>
+          <span class="role">The engine</span>
+          <h3 id="s3">Specialized AI</h3>
+          <p>AI built for your business, not a generic demo. Assistants, automations and content tools trained on your voice and wired into the way your team already works.</p>
+        </div>
+        <div class="incl">
+          <h4>What's included</h4>
+          <ul>
+            <li>AI opportunity review &amp; roadmap</li>
+            <li>Custom assistants &amp; chatbots</li>
+            <li>Workflow automation &amp; integrations</li>
+            <li>On-brand AI content pipelines</li>
+            <li>Responsible-use guidelines &amp; team training</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT FITS -->
+<section class="sec" aria-labelledby="fit-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">The big idea</span>
+      <div><h2 id="fit-h">Marketing leads. Apps and AI follow through.</h2></div>
+    </div>
+    <div class="fly">
+      <svg viewBox="0 0 400 360" role="img" aria-labelledby="flyT flyD">
+        <title id="flyT">How Femudesign's services connect</title>
+        <desc id="flyD">Marketing sits at the top and feeds App Development and Specialized AI, which loop back to strengthen the marketing.</desc>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#121212"/></marker></defs>
+        <g fill="none" stroke="#121212" stroke-width="2.5" marker-end="url(#ar)">
+          <path d="M160 105 Q 100 160 105 215"/>
+          <path d="M240 105 Q 300 160 295 215"/>
+          <path d="M165 275 Q 200 300 235 275"/>
+        </g>
+        <path d="M325 210 Q 380 120 270 70" fill="none" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ar)"/>
+        <circle cx="200" cy="70" r="62" fill="#b3261e"/>
+        <text x="200" y="66" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#fff">Marketing</text>
+        <text x="200" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="2" fill="#fff">THE STORY</text>
+        <circle cx="105" cy="270" r="58" fill="#121212"/>
+        <text x="105" y="266" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#f5f0e8">Apps</text>
+        <text x="105" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#f5f0e8">THE VEHICLE</text>
+        <circle cx="295" cy="270" r="58" fill="#f5f0e8" stroke="#121212" stroke-width="3"/>
+        <text x="295" y="266" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#121212">AI</text>
+        <text x="295" y="287" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="2" fill="#121212">THE ENGINE</text>
+      </svg>
+      <dl>
+        <dt><span>1.</span> The story sets direction.</dt>
+        <dd>Strategy and messaging decide what your app should do and what your AI should say — not the other way around.</dd>
+        <dt><span>2.</span> The app delivers the promise.</dt>
+        <dd>Every page and flow is designed to turn attention into sign-ups, bookings or sales.</dd>
+        <dt><span>3.</span> AI keeps it running.</dt>
+        <dd>Specialized AI answers questions, personalizes content and automates the busywork, in your brand voice.</dd>
+        <dt><span>4.</span> What we learn feeds the next story.</dt>
+        <dd>Insights from the app and AI flow back into the marketing, so each campaign starts smarter.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><hr class="rule"></div>
+
+<!-- PROCESS -->
+<section class="sec" id="process" aria-labelledby="proc-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">How we work</span>
+      <div>
+        <h2 id="proc-h">Four steps, no mystery.</h2>
+        <p>A clear rhythm from first conversation to launch — and beyond. You'll always know what's happening and what's next.</p>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div class="n">01</div><h3>Listen</h3><p>We learn your business, audience and goals, and look honestly at what's working today.</p></li>
+      <li><div class="n">02</div><h3>Shape</h3><p>We define the story and a practical plan: which marketing, app and AI pieces matter most, in what order.</p></li>
+      <li><div class="n">03</div><h3>Build</h3><p>We design, write, develop and test in short cycles, sharing progress so you can steer along the way.</p></li>
+      <li><div class="n">04</div><h3>Launch &amp; grow</h3><p>We go live, measure what matters and keep improving — the campaign, the product and the AI together.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="sec why" id="why" aria-labelledby="why-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Why Femudesign</span>
+      <div><h2 id="why-h">One studio. One voice. Fewer hand-offs.</h2></div>
+    </div>
+    <div class="reasons">
+      <div class="reason"><h3>Marketing-first thinking</h3><p>We start with what your customers need to hear, so the technology serves a message — not the other way around.</p></div>
+      <div class="reason"><h3>Three skills, one brief</h3><p>Marketing, app development and AI are planned together, so nothing gets lost between agencies.</p></div>
+      <div class="reason"><h3>AI with a purpose</h3><p>We recommend AI where it genuinely saves time or improves the experience — and say so when it doesn't.</p></div>
+      <div class="reason"><h3>Plain-language partnership</h3><p>Clear scopes, regular check-ins and no jargon. You own what we build together.</p></div>
+    </div>
+    <div class="placeholder" role="note">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8h10v10H8q0 5 6 6v4Q4 27 4 18zM18 8h10v10h-6q0 5 6 6v4q-10-1-10-10z" fill="#b3261e"/></svg>
+      <p>[Add client testimonial]<small>Placeholder — replace with a real, approved client quote and attribution before launch.</small></p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">FAQ</span>
+      <div><h2 id="faq-h">Questions, answered.</h2></div>
+    </div>
+    <div class="faq">
+      <details><summary>Do I have to hire you for all three services?<span class="pm" aria-hidden="true">+</span></summary><p>No. Many projects start with one service — a campaign, a website or an AI assistant. We'll simply make sure it fits the bigger picture, so it's easy to add more later.</p></details>
+      <details><summary>What does “specialized AI” actually mean?<span class="pm" aria-hidden="true">+</span></summary><p>AI tailored to your business: assistants that answer questions about your products, automations that handle repetitive tasks, or content tools that write in your brand voice. We scope it to a specific job rather than adding AI for its own sake.</p></details>
+      <details><summary>How much does a project cost?<span class="pm" aria-hidden="true">+</span></summary><p>It depends on scope. After a first conversation we send a clear written proposal with deliverables, timeline and pricing. [Pricing details — confirm with Femudesign]</p></details>
+      <details><summary>How long does a typical project take?<span class="pm" aria-hidden="true">+</span></summary><p>Timelines vary with size and complexity. You'll get a schedule with milestones in your proposal before any work begins. [Typical timelines — confirm with Femudesign]</p></details>
+      <details><summary>Who owns the work when it's done?<span class="pm" aria-hidden="true">+</span></summary><p>Ownership terms are set out in your agreement. [Ownership/IP policy — confirm with Femudesign]</p></details>
+      <details><summary>Can you work with my existing team or tools?<span class="pm" aria-hidden="true">+</span></summary><p>Yes. We're happy to collaborate with in-house teams and plug into the platforms you already use. Tell us about your setup in the contact form.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="sec dark contact" id="contact" aria-labelledby="contact-h">
+  <div class="wrap contact-grid">
+    <div>
+      <span class="kicker">Contact</span>
+      <h2 id="contact-h" style="margin-top:1rem">Let's write your <em>next chapter.</em></h2>
+      <p class="intro">Tell us what you're working on. We'll reply with honest next steps — even if that means pointing you somewhere else.</p>
+      <p class="mail">Email: <a href="mailto:contact@femudesign.com">[contact@femudesign.com — confirm]</a></p>
+    </div>
+    <div>
+      <form id="contact-form" novalidate>
+        <div class="row">
+          <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" required placeholder="Your name"><div class="err" id="name-err" aria-live="polite"></div></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@company.com"><div class="err" id="email-err" aria-live="polite"></div></div>
+        </div>
+        <div><label for="company">Company <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></label><input id="company" name="company" autocomplete="organization" placeholder="Company or project name"></div>
+        <fieldset>
+          <legend>I'm interested in</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="service" value="Marketing"><span>Marketing</span></label>
+            <label class="chip"><input type="checkbox" name="service" value="App Development"><span>App Development</span></label>
+            <label class="chip"><input type="checkbox" name="service" value="Specialized AI"><span>Specialized AI</span></label>
+            <label class="chip"><input type="checkbox" name="service" value="Not sure yet"><span>Not sure yet</span></label>
+          </div>
+        </fieldset>
+        <div><label for="message">Message</label><textarea id="message" name="message" required placeholder="What are you hoping to achieve?"></textarea><div class="err" id="message-err" aria-live="polite"></div></div>
+        <div><button class="btn btn-primary" type="submit">Send message
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div>
+        <p class="form-note">Submitting opens your email app with your message pre-filled. Nothing is stored on this site.</p>
+      </form>
+      <div class="confirm" id="confirm" role="status" aria-live="polite" tabindex="-1">
+        <h3>Thank you — your story's in good hands.</h3>
+        <p>Your email app should open with your message ready to send. If it doesn't, email us directly at [contact@femudesign.com — confirm].</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><rect x="0" y="2" width="36" height="36" fill="#f5f0e8"/><path d="M9 9h19v6H16v4h10v6H16v8H9z" fill="#121212"/><circle cx="29" cy="31" r="3.5" fill="#b3261e"/></svg>
+      <nav aria-label="Footer"><ul>
+        <li><a href="#services">Services</a></li><li><a href="#process">How we work</a></li><li><a href="#why">Why us</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li>
+      </ul></nav>
+    </div>
+    <p class="big" aria-hidden="true">Femudesign<span>.</span></p>
+    <div class="fine">
+      <span>© <span id="yr"></span> Femudesign. Marketing · App Development · Specialized AI.</span>
+      <span>[Address / legal entity — confirm] · <a href="#top">Back to top ↑</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var t=document.querySelector('.menu-toggle'),n=document.getElementById('nav');
+  t.addEventListener('click',function(){var o=n.classList.toggle('open');t.setAttribute('aria-expanded',o)});
+  n.addEventListener('click',function(e){if(e.target.closest('a')){n.classList.remove('open');t.setAttribute('aria-expanded','false')}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&n.classList.contains('open')){n.classList.remove('open');t.setAttribute('aria-expanded','false');t.focus()}});
+  document.getElementById('yr').textContent=new Date().getFullYear();
+
+  var f=document.getElementById('contact-form'),c=document.getElementById('confirm');
+  function setErr(id,msg){var el=document.getElementById(id),err=document.getElementById(id+'-err');err.textContent=msg;el.setAttribute('aria-invalid',msg?'true':'false');if(msg)el.setAttribute('aria-describedby',id+'-err');return !msg}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var E=f.elements,name=E.name.value.trim(),email=E.email.value.trim(),msg=E.message.value.trim();
+    var ok=[setErr('name',name?'':'Please tell us your name.'),
+            setErr('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'':'Please enter a valid email address.'),
+            setErr('message',msg?'':'Please add a short message.')];
+    if(ok.indexOf(false)>-1){var first=f.querySelector('[aria-invalid="true"]');if(first)first.focus();return}
+    var svc=[].map.call(f.querySelectorAll('input[name="service"]:checked'),function(i){return i.value}).join(', ')||'Not specified';
+    var body='Name: '+name+'\nEmail: '+email+'\nCompany: '+(E.company.value.trim()||'-')+'\nInterested in: '+svc+'\n\n'+msg;
+    var href='mailto:contact@femudesign.com?subject='+encodeURIComponent('New project enquiry from '+name)+'&body='+encodeURIComponent(body);
+    f.hidden=true;c.classList.add('show');c.focus();
+    window.location.href=href;
+  });
+})();
+</script>
+</body>
+</html>

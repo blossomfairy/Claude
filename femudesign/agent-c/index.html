@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Femudesign — Specialized AI, App Development & Marketing</title>
+<meta name="description" content="Femudesign designs specialized AI solutions and delivers them to real users through custom app development and growth marketing. Tell us what you want to build.">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a14'/%3E%3Cpath d='M10 24V8h12M10 16h9' stroke='%235ee7ff' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='16' r='2.5' fill='%23f472b6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070a14;--bg2:#0c1122;--panel:rgba(255,255,255,.045);--line:rgba(160,180,255,.16);
+  --text:#e8ecf7;--muted:#a9b3cc;--cyan:#5ee7ff;--violet:#a78bfa;--pink:#f472b6;
+  --grad:linear-gradient(100deg,var(--cyan),var(--violet) 50%,var(--pink));
+  --radius:18px;--max:1180px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--font);overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--cyan);color:#06101a;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font:600 .78rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);display:inline-flex;align-items:center;gap:8px;margin:0 0 14px}
+.eyebrow::before{content:"";width:18px;height:2px;background:var(--grad);border-radius:2px}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem)}
+h3{font-size:1.2rem}
+p{margin:0 0 1em}
+.muted{color:var(--muted)}
+section{padding:96px 0;position:relative}
+.section-head{max-width:720px;margin-bottom:48px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;font-weight:700;font-size:1rem;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;font-family:inherit}
+.btn-primary{background:var(--grad);color:#070a14;box-shadow:0 8px 30px -8px rgba(167,139,250,.6)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px -10px rgba(94,231,255,.6)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(7,10,20,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:1.2rem;letter-spacing:-.02em}
+.logo svg{width:34px;height:34px}
+.nav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500;font-size:.95rem}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.nav-links .btn{color:#070a14;padding:8px 18px;min-height:40px;margin-left:8px}
+.menu-btn{display:none;background:transparent;border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:12px;cursor:pointer;align-items:center;justify-content:center}
+
+/* Hero */
+.hero{padding:0;min-height:min(92vh,860px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
+#neural{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 50% at 20% 30%,rgba(94,231,255,.10),transparent 70%),radial-gradient(50% 50% at 85% 70%,rgba(244,114,182,.12),transparent 70%),linear-gradient(180deg,transparent 60%,var(--bg))}
+.hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:96px 20px}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4.4rem);font-weight:800;margin-bottom:20px}
+.hero .lead{font-size:clamp(1.05rem,1.6vw,1.25rem);color:#c3cbe0;max-width:600px;margin-bottom:32px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px;padding:0;list-style:none}
+.hero-chips li{font:500 .85rem/1 var(--mono);color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03);padding:9px 12px;border-radius:999px}
+.console{background:rgba(12,17,34,.72);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
+.console-bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.console-bar i{width:10px;height:10px;border-radius:50%;background:#2a3250}
+.console-bar span{margin-left:auto;font:500 .75rem var(--mono);color:var(--muted)}
+.console pre{margin:0;padding:20px;font:500 .86rem/1.8 var(--mono);color:#c9d2ea;white-space:pre-wrap;word-break:break-word}
+.k{color:var(--violet)}.s{color:var(--cyan)}.c{color:#8f9abb}.p{color:var(--pink)}
+.caret{display:inline-block;width:8px;height:1em;background:var(--cyan);vertical-align:-2px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Pillars / services */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:30px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(94,231,255,.4)}
+.card.featured{background:linear-gradient(160deg,rgba(94,231,255,.10),rgba(167,139,250,.08) 45%,rgba(255,255,255,.03));border-color:rgba(167,139,250,.45)}
+.card .tag{position:absolute;top:18px;right:18px;font:600 .7rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#070a14;background:var(--grad);padding:6px 9px;border-radius:999px}
+.icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(94,231,255,.08);border:1px solid var(--line);margin-bottom:20px}
+.icon svg{width:28px;height:28px}
+.card h3{font-size:1.35rem}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;color:#cfd6ea;font-size:.96rem}
+.checks svg{flex:none;width:18px;height:18px;margin-top:4px}
+
+/* Delivery flow diagram */
+.flow{margin-top:56px;padding:28px;border:1px dashed var(--line);border-radius:var(--radius);display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:16px;align-items:center;text-align:center}
+.flow-node{padding:16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.flow-node strong{display:block;font-size:1rem}
+.flow-node span{font-size:.88rem;color:var(--muted)}
+.flow-arrow{width:44px;height:20px}
+
+/* Process */
+.process{background:linear-gradient(180deg,var(--bg),var(--bg2) 30%,var(--bg2) 70%,var(--bg))}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step}
+.step{position:relative;padding:28px 24px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+.step::before{counter-increment:step;content:"0" counter(step);font:700 .9rem var(--mono);display:inline-block;margin-bottom:16px;padding:6px 10px;border-radius:8px;background:rgba(94,231,255,.1);color:var(--cyan)}
+.step p{color:var(--muted);font-size:.95rem;margin:0}
+
+/* Why */
+.why-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.why{display:flex;gap:18px;padding:26px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line)}
+.why .icon{margin:0;flex:none}
+.why p{color:var(--muted);margin:0}
+.placeholder-note{margin-top:28px;padding:18px 22px;border-radius:14px;border:1px dashed rgba(244,114,182,.5);color:#f6c6de;background:rgba(244,114,182,.06);font-size:.95rem}
+
+/* FAQ */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font-weight:600;font-size:1.08rem;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:50%;width:12px;height:12px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.faq details p{color:var(--muted);padding:0 0 22px;margin:0}
+
+/* Contact */
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+.contact-info ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
+.contact-info li{display:flex;gap:12px;align-items:center;color:#cfd6ea}
+.contact-info li svg{width:22px;height:22px;flex:none}
+form{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:30px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.field{margin-bottom:18px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label,legend{display:block;font-weight:600;font-size:.92rem;margin-bottom:8px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:rgba(7,10,20,.7);border:1px solid #3a4568;border-radius:12px;padding:12px 14px;min-height:48px}
+textarea{min-height:130px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#8a94b0}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:1px;border-color:transparent}
+select option{background:#0c1122}
+fieldset{border:0;padding:0;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill span{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border-radius:999px;border:1px solid #3a4568;color:var(--muted);cursor:pointer;font-weight:500;font-size:.93rem;transition:all .2s}
+.pill input:checked+span{background:rgba(94,231,255,.12);border-color:var(--cyan);color:var(--text)}
+.pill input:focus-visible+span{outline:3px solid var(--cyan);outline-offset:2px}
+.req{color:var(--pink)}
+.error{color:#ffb4c8;font-size:.88rem;margin-top:6px;min-height:0}
+.form-foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.form-foot small{color:var(--muted)}
+.confirm{display:none;margin-top:20px;padding:18px 20px;border-radius:14px;background:rgba(94,231,255,.08);border:1px solid rgba(94,231,255,.4)}
+.confirm.show{display:block}
+.confirm strong{color:var(--cyan)}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:48px 0 32px;color:var(--muted);font-size:.93rem}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:flex-start}
+.foot nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--text);text-decoration:underline}
+.legal{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* Responsive */
+@media (max-width:1024px){
+  .services-grid{grid-template-columns:1fr 1fr}
+  .services-grid .card.featured{grid-column:1/-1}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .hero-inner{grid-template-columns:1fr;padding:64px 20px 72px}
+  .contact-grid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;justify-items:stretch}
+  .flow-arrow{transform:rotate(90deg);margin:0 auto}
+  .menu-btn{display:inline-flex}
+  .nav-links{position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;padding:12px 20px 20px;background:rgba(7,10,20,.97);border-bottom:1px solid var(--line);display:none}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:14px 12px}
+  .nav-links .btn{margin:8px 0 0}
+}
+@media (max-width:640px){
+  section{padding:72px 0}
+  .services-grid,.why-grid,.steps,.row2{grid-template-columns:1fr}
+  .card,form{padding:22px}
+  .why{flex-direction:column}
+  .cta-row .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Reusable SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ee7ff"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="rgba(94,231,255,.12)"/><path d="M6 10.5l2.6 2.6L14 7.5" fill="none" stroke="#5ee7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="21" r="2.5"/><circle cx="22" cy="14" r="2.5"/><circle cx="14" cy="5" r="2"/><circle cx="14" cy="23" r="2"/><circle cx="14" cy="14" r="3"/><path d="M8.3 8.2l3.2 4M8.3 19.8l3.2-4M17 14h2.5M14 7v4M14 17v4"/></g></symbol>
+  <symbol id="i-app" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="14" height="23" rx="3"/><path d="M12 21.5h4M11 9l-2.5 2.5L11 14M17 9l2.5 2.5L17 14"/></g></symbol>
+  <symbol id="i-mkt" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22l6-7 5 4 9-11"/><path d="M18 8h6v6"/><path d="M4 25.5h20"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l9 3.5v6.5c0 6-4 10-9 12-5-2-9-6-9-12V6.5z"/><path d="M10 14l3 3 5-6"/></g></symbol>
+  <symbol id="i-layers" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"><path d="M14 3l11 6-11 6L3 9z"/><path d="M3 14l11 6 11-6M3 19l11 6 11-6"/></g></symbol>
+  <symbol id="i-target" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8"><circle cx="14" cy="14" r="10.5"/><circle cx="14" cy="14" r="6"/><circle cx="14" cy="14" r="1.8" fill="#5ee7ff"/></g></symbol>
+  <symbol id="i-talk" viewBox="0 0 28 28"><g fill="none" stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6h20v13H12l-5 4v-4H4z"/><path d="M9 11h10M9 15h6" stroke-linecap="round"/></g></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="#5ee7ff" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></g></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="#f472b6" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 44 20"><path d="M2 10h36M32 4l7 6-7 6" fill="none" stroke="url(#g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="Femudesign — home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee7ff"/><stop offset=".55" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs>
+        <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="#0c1122" stroke="url(#lg)" stroke-width="1.5"/>
+        <path d="M13 29V11h14M13 20h9" fill="none" stroke="url(#lg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="27" cy="20" r="2.6" fill="#f472b6"/><circle cx="27" cy="11" r="2.6" fill="#5ee7ff"/><circle cx="13" cy="29" r="2.6" fill="#a78bfa"/>
+      </svg>
+      <span>Femu<span class="grad-text">design</span></span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#why">Why us</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="btn btn-primary" href="#contact">Start a project</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <canvas id="neural" aria-hidden="true"></canvas>
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">Specialized AI studio</p>
+        <h1 id="hero-title">AI built for <span class="grad-text">your</span> business — shipped to real users.</h1>
+        <p class="lead">Femudesign designs specialized AI around your data and workflows, builds it into apps people actually use, and markets it so it gets adopted. One team, from model to market.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#contact">Book a discovery call
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#services">Explore services</a>
+        </div>
+        <ul class="hero-chips" aria-label="Capabilities">
+          <li>AI assistants &amp; agents</li><li>Web &amp; mobile apps</li><li>Launch &amp; growth marketing</li>
+        </ul>
+      </div>
+      <div class="console" role="img" aria-label="Illustration: a three-step plan moving from a specialized AI model, to an app, to a marketing launch.">
+        <div class="console-bar" aria-hidden="true"><i></i><i></i><i></i><span>femudesign.plan</span></div>
+<pre aria-hidden="true"><span class="c">// from idea to adoption</span>
+<span class="k">const</span> project = {
+  ai:     <span class="s">"specialized to your data"</span>,
+  app:    <span class="s">"web + mobile, user-first"</span>,
+  launch: <span class="s">"marketing that drives adoption"</span>,
+};
+<span class="p">femudesign</span>.build(project)<span class="caret"></span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Services</p>
+        <h2 id="services-title">Intelligence at the core. <span class="grad-text">Delivered end to end.</span></h2>
+        <p class="muted">Specialized AI is the engine. App development is how people use it. Marketing is how they find it. Engage us for one, or all three together.</p>
+      </div>
+      <div class="services-grid">
+        <article class="card featured reveal" aria-labelledby="svc-ai">
+          <span class="tag">Core</span>
+          <div class="icon"><svg aria-hidden="true"><use href="#i-ai"/></svg></div>
+          <h3 id="svc-ai">Specialized AI</h3>
+          <p class="muted">AI tailored to your domain — not a generic chatbot bolted on.</p>
+          <ul class="checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>AI opportunity assessment &amp; use-case scoping</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Custom assistants &amp; agents grounded in your knowledge (RAG)</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Workflow automation &amp; integrations with your tools</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Model selection, evaluation &amp; guardrails</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Privacy-aware data handling &amp; monitoring after launch</li>
+          </ul>
+        </article>
+        <article class="card reveal" aria-labelledby="svc-app">
+          <div class="icon"><svg aria-hidden="true"><use href="#i-app"/></svg></div>
+          <h3 id="svc-app">App Development</h3>
+          <p class="muted">The product your users touch — fast, accessible and AI-ready.</p>
+          <ul class="checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Product discovery, UX &amp; UI design</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Web apps &amp; cross-platform mobile apps</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>APIs, back-end &amp; AI feature integration</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Testing, accessibility &amp; performance</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Launch, maintenance &amp; iteration</li>
+          </ul>
+        </article>
+        <article class="card reveal" aria-labelledby="svc-mkt">
+          <div class="icon"><svg aria-hidden="true"><use href="#i-mkt"/></svg></div>
+          <h3 id="svc-mkt">Marketing</h3>
+          <p class="muted">Positioning and campaigns that turn a launch into lasting adoption.</p>
+          <ul class="checks">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Brand positioning &amp; messaging</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Go-to-market &amp; launch planning</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Content, social &amp; email campaigns</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>SEO &amp; conversion-focused landing pages</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Analytics, reporting &amp; optimization</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="flow reveal" role="group" aria-label="How the three services connect">
+        <div class="flow-node"><strong class="grad-text">Specialized AI</strong><span>understands your domain</span></div>
+        <svg class="flow-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <div class="flow-node"><strong>App</strong><span>puts it in users' hands</span></div>
+        <svg class="flow-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <div class="flow-node"><strong>Marketing</strong><span>gets it adopted</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process" class="process" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How we work</p>
+        <h2 id="process-title">A clear path from question to <span class="grad-text">shipped product</span>.</h2>
+        <p class="muted">Short, transparent cycles so you see progress early and decide with real evidence.</p>
+      </div>
+      <ol class="steps">
+        <li class="step reveal"><h3>Discover</h3><p>We learn your goals, users, data and constraints, then agree on where AI creates genuine value — and where it doesn't.</p></li>
+        <li class="step reveal"><h3>Prototype</h3><p>A working proof of concept tested on your real scenarios, with clear success criteria before we scale.</p></li>
+        <li class="step reveal"><h3>Build</h3><p>We design and develop the app, integrate the AI, and test for quality, accessibility, safety and performance.</p></li>
+        <li class="step reveal"><h3>Launch &amp; grow</h3><p>We take it to market, measure what users do, and keep improving the model, product and campaigns.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Why Femudesign</p>
+        <h2 id="why-title">One team that speaks <span class="grad-text">AI, product and growth</span>.</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></div><div><h3>Model to market, no hand-offs</h3><p>AI, app and marketing are planned together, so nothing gets lost between agencies and the launch tells the same story the product does.</p></div></div>
+        <div class="why reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-target"/></svg></div><div><h3>Specialized, not generic</h3><p>We shape AI around your domain, your data and your users' real tasks — so it's useful on day one, not just impressive in a demo.</p></div></div>
+        <div class="why reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></div><div><h3>Responsible by design</h3><p>Evaluation, guardrails and privacy are part of the build from the first prototype, not an afterthought.</p></div></div>
+        <div class="why reveal"><div class="icon"><svg aria-hidden="true"><use href="#i-talk"/></svg></div><div><h3>Plain-language partnership</h3><p>No jargon walls. You'll always know what we're building, why, and what it takes to run it.</p></div></div>
+      </div>
+      <p class="placeholder-note reveal"><strong>[Add client testimonial or case study — confirm before publishing]</strong> This space is reserved for real client results. Nothing is shown here until it's verified.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Questions, answered.</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>What does “specialized AI” actually mean?</summary><p>AI that is set up for your specific domain and tasks — for example an assistant grounded in your own documents, or an automation that understands your workflow — rather than a general-purpose tool used as-is.</p></details>
+        <details><summary>Do I need all three services?</summary><p>No. You can work with us on AI, app development or marketing individually. Many projects benefit from combining them, and we'll recommend only what your goals need.</p></details>
+        <details><summary>We don't have much data. Can we still use AI?</summary><p>Often, yes. Many useful solutions build on existing models plus a modest amount of your own content. Discovery tells us what's realistic before you commit to a build.</p></details>
+        <details><summary>How do you handle our data and privacy?</summary><p>We scope data access to what the solution needs, agree on how it is stored and processed, and design with privacy and security in mind. Specific requirements are confirmed with you in writing for each project.</p></details>
+        <details><summary>How much does a project cost and how long does it take?</summary><p>It depends on scope. After a discovery call we provide a tailored proposal with timeline and pricing. <em>[Add pricing guidance — confirm]</em></p></details>
+        <details><summary>Do you support the product after launch?</summary><p>Yes. We can monitor, maintain and keep improving the AI, app and campaigns after launch, under an arrangement that fits your needs.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact-grid">
+      <div class="contact-info reveal">
+        <p class="eyebrow">Contact</p>
+        <h2 id="contact-title">Let's build something <span class="grad-text">intelligent</span>.</h2>
+        <p class="muted">Tell us what you're working on. We'll reply to set up a discovery call.</p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-mail"/></svg><span>[contact@femudesign.com — confirm]</span></li>
+          <li><svg aria-hidden="true"><use href="#i-clock"/></svg><span>[Response time — confirm]</span></li>
+          <li><svg aria-hidden="true"><use href="#i-globe"/></svg><span>[Location / time zone — confirm]</span></li>
+        </ul>
+      </div>
+      <form id="contact-form" class="reveal" novalidate aria-describedby="form-note">
+        <div class="row2">
+          <div class="field">
+            <label for="name">Name <span class="req" aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-err">
+            <p class="error" id="name-err" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err">
+            <p class="error" id="email-err" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="company">Company <span class="muted">(optional)</span></label>
+          <input id="company" name="company" type="text" autocomplete="organization">
+        </div>
+        <fieldset>
+          <legend>I'm interested in</legend>
+          <div class="pills">
+            <label class="pill"><input type="checkbox" name="service" value="Specialized AI" checked><span>Specialized AI</span></label>
+            <label class="pill"><input type="checkbox" name="service" value="App Development"><span>App Development</span></label>
+            <label class="pill"><input type="checkbox" name="service" value="Marketing"><span>Marketing</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="message">Project details <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" required placeholder="What would you like to build or improve?" aria-describedby="message-err"></textarea>
+          <p class="error" id="message-err" aria-live="polite"></p>
+        </div>
+        <div class="form-foot">
+          <small id="form-note">Fields marked * are required. Submitting opens your email app.</small>
+          <button class="btn btn-primary" type="submit">Send message</button>
+        </div>
+        <div class="confirm" id="confirm" role="status" aria-live="polite" tabindex="-1"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top" aria-label="Femudesign — back to top">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="#0c1122" stroke="url(#lg)" stroke-width="1.5"/><path d="M13 29V11h14M13 20h9" fill="none" stroke="url(#lg)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="20" r="2.6" fill="#f472b6"/><circle cx="27" cy="11" r="2.6" fill="#5ee7ff"/><circle cx="13" cy="29" r="2.6" fill="#a78bfa"/></svg>
+          <span>Femu<span class="grad-text">design</span></span>
+        </a>
+        <p style="margin-top:12px;max-width:340px">Specialized AI, app development and marketing — from model to market.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="#services">Services</a></li><li><a href="#process">Process</a></li><li><a href="#why">Why us</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="legal">
+      <span>© <span id="year"></span> Femudesign. All rights reserved.</span>
+      <span>[Privacy policy — add link] · [Social links — confirm]</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var EMAIL='contact@femudesign.com'; // placeholder — confirm
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.getElementById('year').textContent=new Date().getFullYear();
+
+  // Mobile menu
+  var btn=document.querySelector('.menu-btn'),links=document.getElementById('nav-links');
+  function setMenu(open){links.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);btn.setAttribute('aria-label',open?'Close menu':'Open menu');}
+  btn.addEventListener('click',function(){setMenu(!links.classList.contains('open'));});
+  links.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&links.classList.contains('open')){setMenu(false);btn.focus();}});
+
+  // Reveal on scroll
+  var els=document.querySelectorAll('.reveal');
+  if(reduce.matches||!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in');});}
+  else{var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{rootMargin:'0px 0px -8% 0px'});els.forEach(function(el){io.observe(el);});}
+
+  // Neural network canvas
+  var cv=document.getElementById('neural'),ctx=cv.getContext('2d'),nodes=[],W=0,H=0,raf=null,mouse={x:-999,y:-999};
+  var cols=['94,231,255','167,139,250','244,114,182'];
+  function resize(){
+    var dpr=Math.min(window.devicePixelRatio||1,2),r=cv.getBoundingClientRect();
+    W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.round(Math.min(90,Math.max(28,W*H/16000)));nodes=[];
+    for(var i=0;i<n;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+1,c:cols[i%3],ph:Math.random()*6.28});
+    draw(0);
+  }
+  function draw(t){
+    ctx.clearRect(0,0,W,H);var D=140;
+    for(var i=0;i<nodes.length;i++){var a=nodes[i];
+      for(var j=i+1;j<nodes.length;j++){var b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<D){ctx.strokeStyle='rgba('+a.c+','+(.22*(1-d/D))+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+      var md=Math.hypot(a.x-mouse.x,a.y-mouse.y);
+      if(md<180){ctx.strokeStyle='rgba(94,231,255,'+(.35*(1-md/180))+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();}
+    }
+    for(var k=0;k<nodes.length;k++){var p=nodes[k],pulse=.6+.4*Math.sin(t/700+p.ph);
+      ctx.fillStyle='rgba('+p.c+','+(.55+.4*pulse)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+.3*pulse),0,6.283);ctx.fill();}
+  }
+  function step(t){
+    for(var i=0;i<nodes.length;i++){var p=nodes[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
+    draw(t);raf=requestAnimationFrame(step);
+  }
+  function start(){if(!raf&&!reduce.matches&&!document.hidden)raf=requestAnimationFrame(step);}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(resize,150);});
+  cv.parentElement.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;if(reduce.matches)draw(0);});
+  cv.parentElement.addEventListener('pointerleave',function(){mouse.x=mouse.y=-999;});
+  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){es[0].isIntersecting?start():stop();}).observe(cv);}
+  (reduce.addEventListener?reduce.addEventListener('change',function(){reduce.matches?stop():start();}):0);
+  resize();start();
+
+  // Contact form
+  var form=document.getElementById('contact-form'),conf=document.getElementById('confirm');
+  function err(id,msg){var f=document.getElementById(id);document.getElementById(id+'-err').textContent=msg;f.setAttribute('aria-invalid',msg?'true':'false');return !msg;}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById("name").value.trim(),email=document.getElementById("email").value.trim(),msg=document.getElementById("message").value.trim();
+    var ok=[err('name',name?'':'Please enter your name.'),
+            err('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'':'Please enter a valid email address.'),
+            err('message',msg?'':'Please tell us a little about your project.')];
+    if(ok.indexOf(false)>-1){form.querySelector('[aria-invalid="true"]').focus();return;}
+    var svc=[].slice.call(form.querySelectorAll('input[name=service]:checked')).map(function(i){return i.value;}).join(', ')||'Not specified';
+    var body='Name: '+name+'\nEmail: '+email+'\nCompany: '+(document.getElementById("company").value.trim()||'-')+'\nInterested in: '+svc+'\n\n'+msg;
+    conf.innerHTML='<strong>Thanks, '+name.replace(/[<>&"]/g,'')+'!</strong> Your email app should open with your message ready to send. If it doesn\u2019t, write to us at '+EMAIL+' <em>[placeholder \u2014 confirm]</em>.';
+    conf.classList.add('show');conf.focus();
+    window.location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Project enquiry from '+name)+'&body='+encodeURIComponent(body);
+  });
+})();
+</script>
+</body>
+</html>
