@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Femudesign: a small studio for marketing, apps and specialized AI</title>
+<meta name="claude:search" content="Femudesign is a small design studio offering three services: marketing, app development and specialized AI. This page explains what each service includes, how the studio works, and answers common questions. It ends with a contact form for starting a project.">
+<meta name="description" content="Femudesign is a small, hands-on studio for marketing, app development and specialized AI. We sketch first, talk plainly and build things people actually use.">
+<meta name="theme-color" content="#f8f3ea">
+<style>
+  :root{
+    --paper:#f8f3ea; --paper-2:#fffdf8; --sand:#ecdfc6; --sand-2:#e2d1b1;
+    --olive:#55632f; --olive-d:#3f4a22; --olive-l:#a7b37c;
+    --brown:#3a2a1e; --brown-2:#5e4a3a; --clay:#b4602f;
+    --radius:22px; --radius-s:14px;
+    --font:"Seravek","Gill Sans Nova","Gill Sans","Ubuntu","Calibri","Optima","Candara","Noto Sans","DejaVu Sans",system-ui,sans-serif;
+    --shadow:0 1px 2px rgba(58,42,30,.08),0 14px 34px -14px rgba(58,42,30,.28);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--brown);font-family:var(--font);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img,video{display:block;max-width:100%}
+  a{color:var(--olive-d);text-underline-offset:3px}
+  a:hover{color:var(--brown)}
+  :focus-visible{outline:3px solid var(--clay);outline-offset:3px;border-radius:6px}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--brown);color:var(--paper);padding:.6rem 1rem;border-radius:10px;z-index:100}
+  .skip:focus{left:12px}
+  .wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+  h1,h2,h3{font-weight:600;line-height:1.12;letter-spacing:-.01em;margin:0 0 .6em;color:var(--brown)}
+  h1{font-size:clamp(2.35rem,5.4vw,4.3rem)}
+  h2{font-size:clamp(1.9rem,3.6vw,2.9rem)}
+  h3{font-size:1.35rem}
+  p{margin:0 0 1em}
+  .kicker{display:inline-flex;align-items:center;gap:.55rem;font-size:.9rem;font-weight:600;letter-spacing:.04em;color:var(--olive-d);margin-bottom:1rem}
+  .kicker::before{content:"";width:26px;height:2px;background:currentColor;border-radius:2px}
+  .lead{font-size:1.2rem;color:var(--brown-2);max-width:34em}
+
+  /* hand-drawn accents */
+  .scribble{position:relative;white-space:nowrap;display:inline-block}
+  .scribble svg{position:absolute;left:-4%;width:108%;bottom:-.28em;height:.5em;overflow:visible;pointer-events:none}
+  .scribble path{fill:none;stroke:var(--clay);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.1s .5s ease-out forwards}
+  .circled{position:relative;display:inline-block;padding:0 .15em}
+  .circled svg{position:absolute;inset:-22% -10%;width:120%;height:144%;overflow:visible;pointer-events:none}
+  .circled path{fill:none;stroke:var(--olive);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600}
+  .in .circled path,.circled.in path{animation:draw 1.2s .2s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:.5rem;font:inherit;font-weight:600;font-size:1rem;padding:.85rem 1.35rem;border-radius:999px;border:2px solid var(--brown);background:var(--brown);color:var(--paper);text-decoration:none;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+  .btn:hover{background:var(--olive-d);border-color:var(--olive-d);color:var(--paper);transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--brown)}
+  .btn.ghost:hover{background:var(--sand);color:var(--brown);border-color:var(--brown)}
+  .btn svg{width:18px;height:18px}
+
+  /* nav */
+  header.top{position:sticky;top:0;z-index:50;background:rgba(248,243,234,.92);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid rgba(58,42,30,.08)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:72px}
+  .wordmark{display:inline-flex;align-items:baseline;gap:.08rem;font-size:1.55rem;font-weight:700;letter-spacing:-.02em;color:var(--brown);text-decoration:none}
+  .wordmark .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--clay);margin-left:.08em;transform:translateY(-.02em)}
+  .wordmark span.lt{font-weight:400;color:var(--olive-d)}
+  .nav ul{display:flex;gap:1.6rem;list-style:none;margin:0;padding:0}
+  .nav ul a{color:var(--brown);text-decoration:none;font-weight:500;padding:.3rem 0;background:linear-gradient(var(--clay),var(--clay)) left bottom/0 2px no-repeat;transition:background-size .25s}
+  .nav ul a:hover{background-size:100% 2px}
+  .nav .btn{padding:.6rem 1.1rem}
+  .menu-btn{display:none;background:none;border:2px solid var(--brown);border-radius:999px;padding:.45rem .9rem;font:inherit;font-weight:600;color:var(--brown);cursor:pointer}
+
+  /* hero */
+  .hero{padding:clamp(2.5rem,6vw,5.5rem) 0 clamp(3rem,7vw,6rem)}
+  .hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+  .hero h1 em{font-style:normal;color:var(--olive-d)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.8rem 0 1.6rem}
+  .hero-note{display:flex;gap:.7rem;align-items:flex-start;color:var(--brown-2);font-size:.98rem;max-width:30em}
+  .hero-note svg{flex:none;width:34px;height:34px;color:var(--olive)}
+  .collage{position:relative;aspect-ratio:1/1.02;min-height:340px}
+  .ph{position:absolute;margin:0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:var(--sand)}
+  .ph img,.ph video{width:100%;height:100%;object-fit:cover}
+  .c1{inset:0 18% 26% 0;transform:rotate(-1.5deg)}
+  .c2{width:50%;aspect-ratio:4/3;right:0;bottom:4%;transform:rotate(2.5deg);border:8px solid var(--paper-2)}
+  .c3{width:38%;aspect-ratio:1;left:6%;bottom:0;transform:rotate(-4deg);border:8px solid var(--paper-2)}
+  .tape{position:absolute;width:86px;height:24px;background:rgba(236,223,198,.85);box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:3}
+  .t1{top:-10px;left:42%;transform:rotate(-6deg)}
+  .t2{right:18%;bottom:calc(4% + 33%);transform:rotate(8deg)}
+  .note{position:absolute;right:2%;top:6%;z-index:4;background:#f3e6b8;color:var(--brown);padding:.85rem 1rem 1rem;width:min(190px,44%);font-size:.95rem;line-height:1.35;transform:rotate(3deg);box-shadow:0 8px 18px -8px rgba(58,42,30,.4);border-radius:3px}
+  .note b{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--brown-2);margin-bottom:.3rem}
+  .vid-toggle{position:absolute;left:12px;top:12px;z-index:3;background:rgba(255,253,248,.92);color:var(--brown);border:0;border-radius:999px;padding:.4rem .8rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+
+  /* strip */
+  .strip{border-block:1px solid rgba(58,42,30,.12);background:var(--paper-2)}
+  .strip ul{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;list-style:none;margin:0;padding:1.15rem 0;font-weight:600;color:var(--brown-2)}
+  .strip li{display:flex;align-items:center;gap:.6rem}
+  .strip svg{width:22px;height:22px;color:var(--olive)}
+
+  section{scroll-margin-top:80px}
+  .sec{padding:clamp(4rem,9vw,7.5rem) 0}
+  .sec-head{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:end;margin-bottom:clamp(2rem,4vw,3.5rem)}
+  .sec-head p{color:var(--brown-2);margin:0}
+
+  /* services */
+  #services{background:var(--sand)}
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+  .card{background:var(--paper-2);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(58,42,30,.06)}
+  .card figure{margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:var(--radius) var(--radius) 0 0}
+  .card figure img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+  .card:hover figure img{transform:scale(1.04)}
+  .card .body{padding:1.5rem 1.5rem 1.7rem;display:flex;flex-direction:column;flex:1}
+  .card .num{font-size:.85rem;font-weight:700;color:#9a4e22;letter-spacing:.06em}
+  .card h3{margin:.3rem 0 .5rem;font-size:1.55rem}
+  .card p{color:var(--brown-2)}
+  .card h4{margin:.4rem 0 .6rem;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--olive-d)}
+  .ticks{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+  .ticks li{display:grid;grid-template-columns:22px 1fr;gap:.55rem;align-items:start;line-height:1.45}
+  .ticks svg{width:20px;height:20px;margin-top:.12rem;color:var(--olive)}
+
+  /* process */
+  .process{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:1.6rem;counter-reset:s}
+  .steps li{display:grid;grid-template-columns:62px 1fr;gap:1.1rem;align-items:start}
+  .steps .n{position:relative;width:54px;height:54px;display:grid;place-items:center;font-size:1.3rem;font-weight:700;color:var(--olive-d)}
+  .steps .n svg{position:absolute;inset:0;width:100%;height:100%}
+  .steps .n path{fill:none;stroke:var(--olive);stroke-width:2.2;stroke-linecap:round}
+  .steps h3{margin:.55rem 0 .3rem}
+  .steps p{color:var(--brown-2);margin:0}
+  .process-media{position:sticky;top:100px}
+  .process-media .ph{position:relative}
+  .pm1{aspect-ratio:16/10;transform:rotate(1deg)}
+  .caption{font-size:.88rem;color:var(--brown-2);margin-top:1rem;padding-left:.2rem}
+
+  /* why */
+  #why{background:var(--olive-d);color:var(--paper)}
+  #why h2,#why h3{color:var(--paper)}
+  #why .kicker{color:#dfe5c6}
+  .why{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+  .why .ph{position:relative}
+  .why .w1{aspect-ratio:4/5;transform:rotate(-1.5deg)}
+  .why-list{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem 2rem;margin-top:2rem}
+  .why-list div{border-top:1px solid rgba(248,243,234,.3);padding-top:1rem}
+  .why-list h3{font-size:1.18rem;margin-bottom:.4rem}
+  .why-list p{color:#e9e4d6;margin:0;font-size:1rem}
+  #why .lead{color:#ece7da}
+  #why .scribble path{stroke:#e5b07f}
+
+  /* faq */
+  .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,5vw,4.5rem)}
+  details{border-bottom:1px solid rgba(58,42,30,.18)}
+  details:first-of-type{border-top:1px solid rgba(58,42,30,.18)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.2rem .2rem;font-weight:600;font-size:1.12rem}
+  summary::-webkit-details-marker{display:none}
+  summary .pm{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--brown);display:grid;place-items:center;transition:transform .25s,background .25s}
+  summary .pm svg{width:14px;height:14px}
+  details[open] summary .pm{transform:rotate(45deg);background:var(--sand)}
+  details .ans{padding:0 .2rem 1.3rem;color:var(--brown-2);max-width:40em}
+
+  /* contact */
+  #contact{background:var(--sand);padding-bottom:clamp(4rem,8vw,6rem)}
+  .contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+  .contact .ph{position:relative;aspect-ratio:3/2;margin-top:2rem;transform:rotate(-1.2deg)}
+  .email-line{font-size:1.1rem;margin-top:1rem}
+  .email-line strong{color:var(--brown)}
+  form{background:var(--paper-2);border-radius:var(--radius);padding:clamp(1.4rem,3vw,2.4rem);box-shadow:var(--shadow);display:grid;gap:1.1rem}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+  label{display:block;font-weight:600;font-size:.95rem;margin-bottom:.35rem}
+  input,select,textarea{width:100%;font:inherit;color:var(--brown);background:var(--paper);border:1.5px solid #b9a88c;border-radius:12px;padding:.75rem .9rem}
+  input:focus,select:focus,textarea:focus{outline:3px solid var(--clay);outline-offset:1px;border-color:var(--brown)}
+  textarea{min-height:130px;resize:vertical}
+  fieldset{border:0;margin:0;padding:0}
+  legend{font-weight:600;font-size:.95rem;margin-bottom:.45rem;padding:0}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem}
+  .chips label{margin:0;font-weight:500;display:inline-flex;align-items:center;gap:.45rem;border:1.5px solid #b9a88c;border-radius:999px;padding:.45rem .9rem;cursor:pointer;background:var(--paper)}
+  .chips input{width:auto;accent-color:var(--olive-d)}
+  .chips label:has(input:checked){background:#e6ebd3;border-color:var(--olive)}
+  .hint{font-size:.88rem;color:var(--brown-2);margin:0}
+  .confirm{display:none;background:#e6ebd3;border:1.5px solid var(--olive);border-radius:var(--radius-s);padding:1rem 1.1rem;color:var(--brown)}
+  .confirm.show{display:flex;gap:.8rem;align-items:flex-start}
+  .confirm svg{flex:none;width:26px;height:26px;color:var(--olive-d)}
+  .confirm p{margin:0}
+
+  footer{background:var(--brown);color:#e9dfcf;padding:3rem 0 2.2rem}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1.5rem;align-items:flex-end}
+  footer .wordmark{color:var(--paper)}
+  footer .wordmark span.lt{color:#cfd7ab}
+  footer a{color:#f3ead9}
+  footer ul{display:flex;flex-wrap:wrap;gap:1.2rem;list-style:none;margin:0;padding:0}
+  footer small{display:block;width:100%;color:#cbbfae;font-size:.85rem;border-top:1px solid rgba(233,223,207,.2);padding-top:1.2rem;margin-top:.6rem}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:980px){
+    .services{grid-template-columns:1fr 1fr}
+    .services .card:last-child{grid-column:1/-1;flex-direction:row}
+    .services .card:last-child figure{flex:0 0 45%;aspect-ratio:auto;border-radius:var(--radius) 0 0 var(--radius)}
+    .why-list{grid-template-columns:1fr}
+  }
+  @media (max-width:820px){
+    .nav ul,.nav .btn{display:none}
+    .menu-btn{display:inline-block}
+    .nav.open ul{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:72px;background:var(--paper);padding:1rem 1.25rem 1.4rem;gap:.9rem;border-bottom:1px solid rgba(58,42,30,.12)}
+    .hero .wrap,.sec-head,.process,.why,.faq,.contact{grid-template-columns:1fr}
+    .collage{max-width:560px;width:100%;margin-inline:auto}
+    .process-media{position:relative;top:0}
+    .why .w1{aspect-ratio:4/3}
+  }
+  @media (max-width:640px){
+    body{font-size:1rem}
+    .services{grid-template-columns:1fr}
+    .services .card:last-child{flex-direction:column}
+    .services .card:last-child figure{flex:none;aspect-ratio:4/3;border-radius:var(--radius) var(--radius) 0 0}
+    .row{grid-template-columns:1fr}
+    .note{font-size:.85rem;padding:.65rem .75rem .75rem}
+    .strip ul{justify-content:flex-start}
+    .c2,.c3{border-width:5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .scribble path,.circled path{stroke-dashoffset:0}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="wordmark" href="#top" aria-label="Femudesign, home">femu<span class="lt">design</span><span class="dot" aria-hidden="true"></span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <ul id="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">How we work</a></li>
+      <li><a href="#why">Why us</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn" href="#contact">Say hello</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="kicker">A small design studio</p>
+        <h1 id="hero-title">Marketing, apps and AI, <em>made by hand</em> with <span class="scribble">real care.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13 C 40 5, 80 4, 120 9 S 175 15, 197 6"/></svg></span></h1>
+        <p class="lead">Femudesign is a studio for people who would rather talk to a designer than a ticket queue. We sketch on paper first, test with real users, and build marketing, apps and specialized AI tools that fit how your business already works.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#contact">Start a conversation
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5c5-.6 10-.4 15 0M14 7c1.8 1.7 3.6 3.4 5 5.4-1.5 1.9-3.2 3.6-5 5.2"/></svg>
+          </a>
+          <a class="btn ghost" href="#services">See what we do</a>
+        </div>
+        <p class="hero-note">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 30c4-9 9-15 17-20M25 10l-6 .5M25 10l-.8 6"/><path d="M6 34c8 1 18 .5 28-1" opacity=".5"/></svg>
+          <span>One studio, three crafts. Bring us a fuzzy idea or a half-built product; we'll help you shape the next step.</span>
+        </p>
+      </div>
+
+      <div class="collage reveal" aria-label="Photo collage of design work in progress">
+        <figure class="ph c1">
+          <video id="hero-video" muted loop playsinline preload="metadata" poster="media/AdobeStock_592035332-poster.jpg" aria-label="Close-up video of hands sketching a plan on paper with coloured pencils">
+            <source src="media/AdobeStock_592035332.mp4" type="video/mp4">
+          </video>
+          <button class="vid-toggle" type="button" aria-pressed="false">Pause</button>
+        </figure>
+        <span class="tape t1" aria-hidden="true"></span>
+        <figure class="ph c2"><img src="media/AdobeStock_500885055.jpg" width="1600" height="1066" alt="Hands holding fanned paper colour swatches in warm oranges and greens over a desk" loading="eager"></figure>
+        <span class="tape t2" aria-hidden="true"></span>
+        <figure class="ph c3"><img src="media/AdobeStock_573426298.jpg" width="1600" height="1066" alt="A designer sketching with a pencil at a sunlit desk covered in paper" loading="eager"></figure>
+        <div class="note" aria-hidden="true"><b>On the desk</b>Sketch first.<br>Then test.<br>Then build.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" aria-label="Services at a glance">
+    <ul class="wrap">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 15c3-1 5-4 7-8 1 4 4 7 9 8M5 19c4 .5 10 .4 14-.3"/></svg>Marketing</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3"/></svg>App development</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M7 7l1.8 1.8M15.2 15.2 17 17M17 7l-1.8 1.8M8.8 15.2 7 17"/><circle cx="12" cy="12" r="2.6"/></svg>Specialized AI</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12c2.5 2 4.5 4.5 6 7 3-6 6.5-10.5 10-14"/></svg>One team, start to finish</li>
+    </ul>
+  </div>
+
+  <section class="sec" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="kicker">Services</p>
+          <h2 id="services-title">Three crafts, <span class="circled">one table.<svg viewBox="0 0 220 80" preserveAspectRatio="none" aria-hidden="true"><path d="M30 12 C 90 -2, 200 2, 212 36 C 222 70, 120 82, 50 72 C 2 64, 4 26, 46 14"/></svg></span></h2>
+        </div>
+        <p>Pick one service or combine them. Because the same people work on your brand, your product and your AI tools, nothing gets lost in hand-offs.</p>
+      </div>
+
+      <div class="services">
+        <article class="card reveal">
+          <figure><img src="media/AdobeStock_1745966245.jpg" width="1600" height="1066" alt="People planning on a wall covered in colourful sticky notes in a bright room" loading="lazy"></figure>
+          <div class="body">
+            <span class="num">01</span>
+            <h3>Marketing</h3>
+            <p>Clear stories and campaigns that sound like you, built on what your customers actually care about.</p>
+            <h4>What's included</h4>
+            <ul class="ticks">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Brand voice, messaging and positioning</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Campaign planning and creative direction</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Social, email and website content</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Simple reporting on what's working</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <figure><img src="media/AdobeStock_243630738.jpg" width="1600" height="1068" alt="Hands holding a hand-drawn paper wireframe of a web page above a desk of sketches" loading="lazy"></figure>
+          <div class="body">
+            <span class="num">02</span>
+            <h3>App Development</h3>
+            <p>Web and mobile apps that start as paper sketches and end as dependable products your team can grow.</p>
+            <h4>What's included</h4>
+            <ul class="ticks">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Discovery, user flows and wireframes</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Interface design and clickable prototypes</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Web and mobile app build</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Launch support and ongoing care</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <figure><img src="media/AdobeStock_1861277102.jpg" width="1600" height="1067" alt="Three people working together at a wooden table with notebooks, a laptop and plants" loading="lazy"></figure>
+          <div class="body">
+            <span class="num">03</span>
+            <h3>Specialized AI</h3>
+            <p>Focused AI tools for one job done well, shaped around your data, your people and your day-to-day work.</p>
+            <h4>What's included</h4>
+            <ul class="ticks">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Finding where AI genuinely helps (and where it doesn't)</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Custom assistants and workflow automation</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Connecting AI to the tools you already use</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>Testing, guardrails and team training</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="process" aria-labelledby="process-title">
+    <div class="wrap process">
+      <div>
+        <div class="reveal">
+          <p class="kicker">How we work</p>
+          <h2 id="process-title">Slow enough to <span class="scribble">listen,<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 50 16, 110 3, 196 11"/></svg></span> quick enough to ship.</h2>
+          <p class="lead">Every project follows the same four honest steps. You'll always know what we're doing, why, and what comes next.</p>
+        </div>
+        <ol class="steps">
+          <li class="reveal">
+            <span class="n"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 4c13 0 23 9 23 22 0 14-10 24-23 24C13 50 4 40 4 27 4 15 12 5 25 5"/></svg>1</span>
+            <div><h3>Sit down and listen</h3><p>A relaxed first conversation about your goals, your customers and what's getting in the way. No pitch deck required.</p></div>
+          </li>
+          <li class="reveal">
+            <span class="n"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M28 5c12 1 22 10 21 23-1 13-11 22-23 21C13 48 5 39 5 26 6 14 15 5 30 6"/></svg>2</span>
+            <div><h3>Sketch it on paper</h3><p>Rough ideas, wireframes and message drafts you can react to quickly, before anything expensive gets built.</p></div>
+          </li>
+          <li class="reveal">
+            <span class="n"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M26 5c14 0 24 10 23 23-1 12-11 21-23 21C13 49 4 40 5 26 6 13 16 4 28 6"/></svg>3</span>
+            <div><h3>Make and test</h3><p>We build in small pieces and put them in front of real people early, adjusting as we learn.</p></div>
+          </li>
+          <li class="reveal">
+            <span class="n"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="M27 5c13 0 22 9 22 22s-9 23-22 23S5 40 5 27 14 4 29 6"/></svg>4</span>
+            <div><h3>Launch and look after it</h3><p>We hand over everything clearly, show your team how it works, and stay around for what comes after launch.</p></div>
+          </li>
+        </ol>
+      </div>
+      <div class="process-media reveal">
+        <figure class="ph pm1"><img src="media/AdobeStock_1209321619.jpg" width="1600" height="534" alt="Two people arranging printed app screen sketches on a long work table" loading="lazy" style="object-position:40% 50%"></figure>
+        <p class="caption">Paper first: printed screens and sketches are cheaper to change than code.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="why" aria-labelledby="why-title">
+    <div class="wrap why">
+      <figure class="ph w1 reveal"><img src="media/AdobeStock_541192790.jpg" width="1600" height="1067" alt="Afternoon sun falling across a rustic wooden desk with an open notebook, glasses and a mug" loading="lazy"></figure>
+      <div class="reveal">
+        <p class="kicker">Why Femudesign</p>
+        <h2 id="why-title">A studio, not a <span class="scribble">factory.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 45 4, 95 15, 140 8 S 185 7, 197 12"/></svg></span></h2>
+        <p class="lead">We keep things small on purpose, so the people you meet at the start are the people doing the work.</p>
+        <div class="why-list">
+          <div><h3>You talk to the makers</h3><p>No layers of account managers between you and the people designing and building.</p></div>
+          <div><h3>Three skills under one roof</h3><p>Marketing, apps and AI planned together, so your message, product and tools pull the same way.</p></div>
+          <div><h3>Plain language, always</h3><p>We explain choices without jargon and tell you when something isn't worth doing.</p></div>
+          <div><h3>Built to be handed over</h3><p>Clear files, notes and training, so you're never locked in or left guessing.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq">
+      <div class="reveal">
+        <p class="kicker">FAQ</p>
+        <h2 id="faq-title">Good questions we hear a lot.</h2>
+        <p class="lead">Something else on your mind? <a href="#contact">Ask us directly</a>.</p>
+      </div>
+      <div class="reveal">
+        <details>
+          <summary>Do I need all three services?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span></summary>
+          <div class="ans"><p>Not at all. Many projects start with one, like a marketing refresh or a single app. Combining them simply means fewer hand-offs when you need more than one.</p></div>
+        </details>
+        <details>
+          <summary>What does "specialized AI" actually mean?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span></summary>
+          <div class="ans"><p>Small, focused tools built for one clear job in your business, such as answering common customer questions or sorting incoming requests, instead of a general chatbot bolted onto your site.</p></div>
+        </details>
+        <details>
+          <summary>How does a project start?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span></summary>
+          <div class="ans"><p>With a conversation. Send us a note through the form below, and we'll set up a call to understand what you need before suggesting anything.</p></div>
+        </details>
+        <details>
+          <summary>How much does it cost?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span></summary>
+          <div class="ans"><p>Every project is scoped individually, so we'll share a clear written estimate once we understand what you need. [Pricing details: to be confirmed by Femudesign]</p></div>
+        </details>
+        <details>
+          <summary>Can you work with our existing team or tools?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span></summary>
+          <div class="ans"><p>Yes. We're happy to slot in alongside your people and build on what you already use rather than starting from scratch.</p></div>
+        </details>
+        <details>
+          <summary>What happens after launch?<span class="pm" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span></summary>
+          <div class="ans"><p>You get everything handed over with clear notes. If you'd like ongoing help with updates, content or improvements, we can agree on that together.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact">
+      <div class="reveal">
+        <p class="kicker">Contact</p>
+        <h2 id="contact-title">Pull up a chair. <span class="scribble">Let's talk.<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 50 15, 120 2, 197 10"/></svg></span></h2>
+        <p class="lead">Tell us a little about what you're working on. We'll reply personally.</p>
+        <p class="email-line">Prefer email? Write to <strong>[contact@femudesign.com — confirm]</strong></p>
+        <figure class="ph"><img src="media/AdobeStock_476054129.jpg" width="1600" height="1066" alt="Two people talking over coffee and a laptop at a wooden café table" loading="lazy"></figure>
+      </div>
+
+      <form id="contact-form" class="reveal" novalidate aria-describedby="form-hint">
+        <div class="row">
+          <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+          <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <fieldset>
+          <legend>What can we help with?</legend>
+          <div class="chips">
+            <label><input type="checkbox" name="service" value="marketing"> Marketing</label>
+            <label><input type="checkbox" name="service" value="app"> App development</label>
+            <label><input type="checkbox" name="service" value="ai"> Specialized AI</label>
+            <label><input type="checkbox" name="service" value="unsure"> Not sure yet</label>
+          </div>
+        </fieldset>
+        <div><label for="msg">Tell us about your project</label><textarea id="msg" name="message" required></textarea></div>
+        <p class="hint" id="form-hint">All fields except services are required. This form doesn't send anything yet.</p>
+        <div><button class="btn" type="submit">Send message</button></div>
+        <div class="confirm" id="confirm" role="status" aria-live="polite" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13c2 1.6 3.6 3.6 5 6 3-6 6.6-10.6 11-14"/></svg>
+          <p><strong>Thanks, your note is on our desk.</strong> <span id="confirm-text"></span> You can also reach us at <strong>[contact@femudesign.com — confirm]</strong>.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="wordmark" href="#top" aria-label="Femudesign, back to top">femu<span class="lt">design</span><span class="dot" aria-hidden="true"></span></a>
+      <p style="margin:.5rem 0 0">Marketing · App Development · Specialized AI</p>
+    </div>
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">How we work</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <small>© Femudesign. Photography and video: Adobe Stock, used for illustration only.</small>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // mobile menu
+  const nav = document.querySelector('.nav'), mb = document.querySelector('.menu-btn');
+  mb.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    mb.setAttribute('aria-expanded', open);
+    mb.textContent = open ? 'Close' : 'Menu';
+  });
+  nav.querySelectorAll('#nav-links a').forEach(a => a.addEventListener('click', () => {
+    nav.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); mb.textContent = 'Menu';
+  }));
+
+  // hero video: play only when motion is allowed
+  const v = document.getElementById('hero-video'), vt = document.querySelector('.vid-toggle');
+  const setBtn = () => { vt.textContent = v.paused ? 'Play' : 'Pause'; vt.setAttribute('aria-pressed', String(v.paused)); };
+  if (reduce) { setBtn(); }
+  else { v.play().then(setBtn).catch(setBtn); }
+  vt.addEventListener('click', () => { (v.paused ? v.play() : Promise.resolve(v.pause())).then(setBtn).catch(setBtn); });
+
+  // reveal on scroll
+  const els = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) els.forEach(e => e.classList.add('in'));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(e => io.observe(e));
+  }
+
+  // contact form (no backend)
+  const f = document.getElementById('contact-form'), c = document.getElementById('confirm');
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = [...f.querySelectorAll('[required]')].find(i => !i.checkValidity());
+    if (bad) { bad.reportValidity(); bad.focus(); return; }
+    const name = document.getElementById('name').value.trim().split(' ')[0];
+    document.getElementById('confirm-text').textContent = `We'll be in touch soon, ${name}.`;
+    c.classList.add('show'); c.focus();
+    f.reset();
+  });
+})();
+</script>
+</body>
+</html>
