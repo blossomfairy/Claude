@@ -1,0 +1,11 @@
+# Agent 3 — "Plant Floor"
+- Idea: talks like a site supervisor. Short, verb-first lines ("We design it. We install it. We keep it running."), contractor tone, phone number always one tap away.
+- Layout: sticky black bar (nav + email + yellow tap-to-call), full-screen welding video hero, big-numeral fact strip, services as numbered equipment tags, yellow "Breakdown? Call us." band, 6-step "How a job runs", values, About, offices.
+- Services: 7 tags (incl. business consulting); each has a plain "What this means for you" line, then the full brief equipment/task list as chips.
+- Fonts: Barlow Condensed 600–800 (headings, numerals), Barlow 400–700 (body). Google Fonts only.
+- Palette: charcoal #1d2023 / #16181a, steel #272b2f, hi-vis yellow #ffd100, off-white #f3f3f0, muted grey #b4b9be. No gradients except a thin hazard-stripe rule.
+- Video: 503084134 (hero, with poster), 480122487 lathe loop (values split).
+- Images: 294087621 vibration tester (breakdown band), 1897341721, 577107042, 650270831 (About), 348206801 pipeline trench (strip).
+- Logo set in type ("Triple AEC" with yellow AEC) since the black wordmark doesn't read on dark.
+- Facts only from BRIEF: 24+ yrs, potash/uranium/bauxite, SK 2023 / JM 2024, both offices, 3 phones, fax, email, Mon–Fri 8:30–4:30. No 24/7 claim; hours shown under breakdown numbers.
+- Different: dark industrial tag/lockout-label system, yellow-on-black safety signage feel, call-first UX rather than a brochure.
