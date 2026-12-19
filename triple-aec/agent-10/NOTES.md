@@ -6,5 +6,8 @@
 - Video: 480122487 (technician at a lathe, Home hero), 501253304 (two engineers explaining, About story).
 - Portraits: 577148841, 526721716, 1236611716, 717855172, 498471228, 1244517052, 329693781, plus 650270831 (mentorship).
 - Service/other photos: 474989378, 208120293, 1875110596, 1869476040, 167682966, 294087621, 286622406, 356133952, 192252387, 168775500, 715342917, 733933432.
-- Pages: index.html, about.html, services.html (#mechanical #piping #install #project-management #maintenance #construction #consulting), contact.html. Shared styles.css + site.js (mobile menu, form message).
+- Pages (13): index.html, about.html, services.html, contact.html, mechanical-engineering.html, piping-engineering.html, design-install-commission.html, project-management.html, maintenance.html, construction.html, business-consulting.html, industries.html, 404.html.
+- Nav: Home / About / Services / Industries / Contact (Services marked current on service pages). Service pages have breadcrumb + a services sub-nav strip; footer lists all 7 services.
+- contact.html?topic=<mechanical|piping|install|project-management|maintenance|construction|consulting> preselects the form's service (site.js).
+- Shared styles.css + site.js (mobile menu, form message, topic preselect).
 - Screenshots: shots/<page>-desktop.jpg.

@@ -9,6 +9,9 @@
     m.innerHTML='Thanks. This form is not connected yet. Please email your message to <a href="mailto:info@tripleaec.com">info@tripleaec.com</a> or call +1 (306) 203-6476.';
     m.focus();
   });
+  var s=document.getElementById('f-service'),t=new URLSearchParams(location.search).get('topic'),
+      m={mechanical:'Mechanical engineering',piping:'Piping engineering',install:'Design, installation & commissioning','project-management':'Project & construction management',maintenance:'Maintenance',construction:'Construction',consulting:'Business consulting'};
+  if(s&&t&&m[t])s.value=m[t];
   var v=window.matchMedia('(prefers-reduced-motion: reduce)');
   if(v.matches)document.querySelectorAll('video[autoplay]').forEach(function(x){x.pause()});
 })();

@@ -39,6 +39,12 @@
     } else { inView = true; sync(); }
   });
 
+  // Contact form: preselect service from ?topic=
+  var sel = document.getElementById('f-service');
+  var topic = (location.search.match(/[?&]topic=([\w-]+)/) || [])[1];
+  var topics = { 'mechanical-engineering': 'Mechanical engineering', 'piping-engineering': 'Piping engineering', 'design-install-commission': 'Design, installation & commissioning', 'project-management': 'Project & construction management', 'maintenance': 'Maintenance', 'construction': 'Construction', 'business-consulting': 'Business consulting' };
+  if (sel && topic && topics[topic]) sel.value = topics[topic];
+
   // Contact form: not connected yet
   var form = document.getElementById('contact-form');
   if (form) {

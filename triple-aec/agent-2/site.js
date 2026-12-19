@@ -13,4 +13,7 @@
       m.hidden=false;m.focus&&m.setAttribute('tabindex','-1');m.focus();
     });
   }
+  /* Preselect the service on contact.html?topic=... */
+  var sel=document.getElementById('f-service'),t=new URLSearchParams(location.search).get('topic');
+  if(sel&&t){var o=sel.querySelector('option[data-topic="'+t.replace(/[^a-z-]/g,'')+'"]');if(o)o.selected=true;}
 })();

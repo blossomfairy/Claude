@@ -44,7 +44,7 @@ p{margin:0 0 1em}
   border:1px solid var(--manila-edge);border-bottom:0;border-radius:10px 10px 0 0;
   font-weight:700;text-decoration:none;color:#3a3020;box-shadow:inset 0 -6px 8px -6px rgba(0,0,0,.15)}
 .tabs a:hover{background:#f2e2b3}
-.tabs a[aria-current="page"]{background:var(--paper);border-color:#c9d1b4;box-shadow:none;padding-bottom:11px;top:2px;color:var(--ink)}
+.tabs a[aria-current]{background:var(--paper);border-color:#c9d1b4;box-shadow:none;padding-bottom:11px;top:2px;color:var(--ink)}
 
 /* ---------- the sheet ---------- */
 .sheet{position:relative;max-width:1240px;margin:0 auto;background-color:var(--paper);
@@ -212,7 +212,7 @@ address{font-style:normal;margin-bottom:12px}
   .quick{text-align:left;font-size:.8rem}
   .tabs ul{padding-left:12px;gap:3px}
   .tabs a{padding:9px 11px 8px;font-size:.92rem}
-  .tabs a[aria-current="page"]{padding-bottom:10px}
+  .tabs a[aria-current]{padding-bottom:10px}
   .sheet{padding:22px 16px 44px calc(var(--margin) + 16px);background-size:0 0,100% 100%,22px 22px,22px 22px}
   .padhead{grid-template-columns:1fr 1fr}
   .padhead div:last-child{display:none}
@@ -230,5 +230,28 @@ address{font-style:normal;margin-bottom:12px}
   .foot{grid-template-columns:1fr}
   .tilt-l,.tilt-r,.card:nth-child(n),.sticky{transform:none}
   .taped::before{left:-6px} .taped::after{right:-6px}
+}
+/* ---------- added pages (services, industries, 404) ---------- */
+.crumbs{font-family:var(--mono);font-size:.8rem;margin:-14px 0 26px}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 0}
+.crumbs li+li::before{content:"/";margin:0 8px;color:var(--pencil)}
+.crumbs [aria-current]{color:var(--pencil)}
+.svc-link{margin-top:20px}
+.split .log th{width:150px}
+.svc-detail{align-items:start}
+.when{list-style:none;margin:0;padding:0}
+.when li{position:relative;padding:10px 0 10px 30px;border-bottom:1.5px dashed var(--grid-strong)}
+.when li::before{content:"→";position:absolute;left:2px;top:9px;font-weight:700;color:var(--red-ink)}
+.sub{margin:22px 0 10px}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{padding:4px 10px;background:var(--manila);border:1px solid var(--manila-edge);font-size:.92rem}
+.sectors.tall p{margin:6px 0 0;font-size:.98rem;color:var(--pencil)}
+.office h3{font-size:1.4rem}
+.foot b{font-weight:700}
+@media (max-width:700px){
+  .tabs ul{gap:2px;padding-left:4px}
+  .tabs a{padding:8px 7px 7px;font-size:.84rem;border-radius:8px 8px 0 0}
+  .sectors.tall{grid-template-columns:1fr}
+  .crumbs{margin-top:-4px}
 }
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

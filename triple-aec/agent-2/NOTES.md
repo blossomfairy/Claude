@@ -15,3 +15,16 @@ Shared `styles.css` + `site.js` (film pause/play, placeholder form handler). Sam
 - `services.html`: Section C, The Field Guide. Anchors #mechanical #piping #install #project-management #maintenance #construction #consulting, each with "In plain terms" line, full detail list and photo (356133952, 717855172, 1869476040, 208120293, 294087621, 286622406, 474989378).
 - `contact.html`: Section D, Correspondence. Enquiry form (name, company, email, phone, service, message), not connected: submit is blocked in site.js and tells visitors to email info@tripleaec.com. Details panel with all phones, fax, email, hours, both addresses; office photos.
 - Screenshots: `shots/<page>-desktop.jpg` (1440 wide, full page).
+
+## Full site (2026-12-19, 13 pages)
+Nav: Home / About / Services / Industries / Contact (aria-current). Footer lists all 7 department pages + pages. Service pages are "Section C · Dept. 0N" journal departments: breadcrumb, standfirst + CTA to `contact.html?topic=<key>` (site.js preselects the form's service), hero photo, "When you need it", full verified list, "How we work" (QS system, urgency, every job matters, mentoring), related departments, contact block.
+- `mechanical-engineering.html` (1244517052, 167682966)
+- `piping-engineering.html` (1875110596, 577107042)
+- `design-install-commission.html` (236137150, 1869476040)
+- `project-management.html` (139707336, 733933432)
+- `maintenance.html` (450942442, 294087621)
+- `construction.html` (325942289, 348206801, video 503084134 with poster)
+- `business-consulting.html` (498471228, 145966400)
+- `industries.html` Section E, Who We Work For: sectors, 24+ yrs bauxite/alumina, potash, uranium, Saskatchewan + Jamaica bases (524359974, 192252387, 168775500, 297186057)
+- `404.html` "Correction" (537718542), links home/services/contact
+- services.html links each article to its page; index.html contents now link to the department pages.

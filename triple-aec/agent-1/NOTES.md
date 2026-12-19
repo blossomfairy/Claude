@@ -15,3 +15,12 @@ Shared `styles.css` + `site.js`; same header (Home/About/Services/Contact, aria-
 - `services.html` — S-100 Services: index + sections #mechanical M-101, #piping P-201, #install E-250, #project-management PM-301, #maintenance MT-401, #construction C-501, #consulting BC-701 (474989378); hero 524359974.
 - `contact.html` — A-601 Contact: phones/fax/email/hours (text + links), both offices, form (name, company, email, phone, service, message) marked for later hookup.
 - Screenshots: `shots/<page>-desktop.jpg` (1440 wide, full page). Build/check scripts lived in scratch only.
+
+## Full site (13 pages, 2026-12-19)
+Nav now Home G-001 / About G-002 / Services S-100 / Industries G-003 / Contact A-601 (identical on all pages; current item highlighted). Footer identical everywhere; sheet number filled from `<body data-sheet>` by site.js; footer row lists all 7 service sheets.
+- Service pages (3 sheets each: overview, scope schedule, how we work + related + CTA to `contact.html?topic=`):
+  `mechanical-engineering.html` M-101–103 (356133952, 1244517052) · `piping-engineering.html` P-201–203 (1875110596, 271112819) · `design-install-commission.html` E-250–252 (236137150, 1897341721) · `project-management.html` PM-301–303 (139707336, 208120293) · `maintenance.html` MT-401–403 (579069995, 450942442) · `construction.html` C-501–503 (286622406, 619503244) · `business-consulting.html` BC-701–703 (650270831, 498471228)
+- `industries.html` G-003–005: sectors, mineral processing (192252387), two bases (168775500, 101369543); hero 145966400.
+- `404.html` G-404 "This sheet is not in the set" (537718542).
+- services.html + index.html service index now link to the new pages; each services.html section has "Open full sheet".
+- contact.html?topic=mechanical|piping|install|project-management|maintenance|construction|consulting preselects the service.

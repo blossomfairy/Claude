@@ -338,3 +338,73 @@ footer .cols{display:flex;gap:40px;flex-wrap:wrap}
   form.f{padding:22px 18px}
   .vm .card{padding:24px 20px}
 }
+
+/* ---------- full-site additions ---------- */
+/* footer: site, services, follow columns */
+footer{padding:48px 0 40px}
+footer .wrap{align-items:flex-start}
+footer p{margin:0 0 6px}
+.f-name{font-family:var(--slab);font-size:1.3rem;color:#fff;font-weight:600}
+.f-copy{margin-top:14px!important;font-size:.85rem}
+footer .cols{gap:56px}
+footer .cols ul{flex-direction:column;align-items:flex-start;gap:6px}
+.fh{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre-lt);margin:0 0 10px!important}
+
+/* service page sub-nav */
+.svc-index.sub{padding:34px 0 0}
+.svc-index .back{margin:0 0 10px;font-weight:700}
+.svc-index .back a{color:var(--brick);text-decoration-color:var(--ochre);text-underline-offset:3px}
+.svc-index a[aria-current="page"]{color:var(--brick);box-shadow:inset 0 -3px 0 var(--ochre)}
+.svc-detail.svc-page{background:var(--wheat);border-bottom:0;padding-top:56px}
+.svc-page .grid{grid-template-columns:1fr 1.1fr}
+.svc-page .intro{color:var(--ink)}
+.when-h{font-size:1.3rem!important;color:var(--brick)!important;margin-top:1.4em}
+.when{list-style:none;padding:0;margin:0 0 30px}
+.when li{padding:8px 0 8px 26px;position:relative;border-bottom:1px solid var(--line)}
+.when li::before{content:"\2192";position:absolute;left:0;color:var(--ochre);font-weight:700}
+.svc-page figure{margin-top:10px}
+.page-link-p{margin:22px 0 0}
+.svc-detail.dark .page-link{color:var(--ochre-lt)}
+
+/* how we work */
+.how{background:var(--wheat-dk);padding:70px 0}
+.how h2{color:var(--forest);max-width:22ch}
+.how-list{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);counter-reset:h}
+.how-list li{padding:22px 24px 6px 0;counter-increment:h}
+.how-list li+li{padding-left:24px;border-left:1px solid var(--line)}
+.how-list li::before{content:"0" counter(h);font-family:var(--slab);font-weight:700;color:var(--ochre)}
+.how-list h3{color:var(--forest);font-size:1.2rem;margin:.3em 0 .4em}
+.how-list p{color:var(--muted);margin:0}
+
+/* related services */
+.related{padding:70px 0}
+.related h2{color:var(--forest)}
+
+/* industries */
+.cell-links{margin-top:10px!important;font-size:.95rem}
+.offices .office .body{padding-top:30px}
+
+/* 404 */
+.nf{padding:80px 0 90px}
+.nf .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.nf h1{font-size:clamp(2rem,4vw,3rem);color:var(--forest)}
+.nf .direct a{font-family:var(--slab);font-size:1.3rem;color:var(--brick)}
+.nf .direct span{text-transform:none;letter-spacing:0;font-weight:400;font-size:.95rem}
+.nf figure{margin:0}
+.nf img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.nf figcaption{font-size:.85rem;color:var(--muted);padding-top:8px}
+
+@media (max-width:1000px){
+  .how-list{grid-template-columns:1fr 1fr}
+  .how-list li:nth-child(3){padding-left:0;border-left:0}
+}
+@media (max-width:900px){
+  .svc-page .grid,.nf .grid{grid-template-columns:1fr;gap:30px}
+  .svc-index.sub ol{grid-template-columns:1fr 1fr}
+  footer .cols{gap:32px}
+}
+@media (max-width:480px){
+  .how-list{grid-template-columns:1fr}
+  .how-list li,.how-list li+li{padding:18px 0 4px;border-left:0}
+  .svc-index.sub ol{grid-template-columns:1fr}
+}

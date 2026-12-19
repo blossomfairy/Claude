@@ -311,3 +311,16 @@ button.btn:hover{color:var(--ink)}
   .form-box{padding:14px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* ---------- full-site additions ---------- */
+.aside-note.when{max-width:60ch}
+.tbl.rel{margin-top:0}
+.tbl.rel td a{font-weight:600}
+footer.foot .foot-svc{grid-column:1/-1;border-left:0;border-top:1px solid var(--rule)}
+footer.foot .foot-svc ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+footer.foot .foot-svc a{font:600 13px/1.3 var(--mono);text-decoration:none}
+footer.foot .foot-svc a:hover{color:var(--orange-text);text-decoration:underline}
+footer.foot .foot-svc i{font-style:normal;color:var(--orange-text);margin-right:6px}
+@media (max-width:720px){
+  nav.main a{font-size:13px;letter-spacing:0;padding:12px 2px}
+  footer.foot .foot-svc ul{flex-direction:column}
+}

@@ -21,6 +21,11 @@
     });
   }
   window.addEventListener('load',draw);window.addEventListener('resize',draw);
+  var sn=document.querySelector('.sheet-no'); if(sn&&document.body.dataset.sheet) sn.textContent=document.body.dataset.sheet;
+  /* contact.html?topic=... preselects the service */
+  var sel=document.getElementById('f-service'), tp=new URLSearchParams(location.search).get('topic');
+  var map={mechanical:1,piping:2,install:3,'project-management':4,maintenance:5,construction:6,consulting:7};
+  if(sel&&tp&&map[tp]) sel.selectedIndex=map[tp];
   var yr=document.getElementById('yr'); if(yr) yr.textContent=new Date().getFullYear();
 
   /* contact form: NOT CONNECTED YET. Hook up to a form service or mail handler later.

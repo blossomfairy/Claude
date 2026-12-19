@@ -14,3 +14,10 @@
 - Selector "Talk to us about this" → `contact.html?topic=<service id>`. FAQ moved to Contact.
 - Extra photos: 208120293, 1869476040, 294087621, 168775500, 715342917, 577107042, 524359974.
 - Screenshots: `shots/<page>-desktop.jpg`.
+
+## Full site (13 pages, 2026-12-19)
+- Added: `mechanical-engineering.html`, `piping-engineering.html`, `design-install-commission.html`, `project-management.html`, `maintenance.html`, `construction.html`, `business-consulting.html`, `industries.html`, `404.html`.
+- Service pages: breadcrumb + all-services sub-nav, what it is / when you need it, full verified list, "How we work" (quality & safety system, urgency, every job important, mentoring), related services, CTA → `contact.html?topic=<id>`.
+- Nav adds Industries (service pages highlight Services). New 4-column footer lists all service pages; identical on all 13 pages.
+- Home selector panels and service-area list link to the service pages; services.html headings + "Full … page" links too.
+- Photos used: 356133952, 717855172, 236137150, 139707336, 450942442, 325942289, 1897341721, 192252387, 271112819, 236504466, 101369543, 537718542.

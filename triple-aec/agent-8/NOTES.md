@@ -6,3 +6,7 @@
 - Stills: 1897341721, 356133952, 474989378, 1244517052, 619503244, plus 717855172, 1869476040, 208120293, 294087621 for the service sections. Logo appears on an off-white "end slate" in the footer.
 - Pages: index.html, about.html, services.html (#mechanical #piping #install #project-management #maintenance #construction #consulting), contact.html (the form is not connected and tells visitors to email info@tripleaec.com).
 - Files: styles.css, site.js, shots/*-desktop.jpg
+- Full site (13 pages): index, about, services, contact, mechanical-engineering, piping-engineering, design-install-commission, project-management, maintenance, construction, business-consulting, industries, 404.
+- Nav: Home / About / Services / Industries / Contact (identical on all pages). Service pages have a "reel" sub-nav strip of all 7 services, breadcrumb, 3 chapters (full scope, how we work, related) and a CTA to contact.html?topic=<slug> (site.js preselects the service).
+- Service-page stills: 271112819, 1236611716, 1875110596, 577107042, 524359974, 733933432, 139707336, 329693781, 579069995, 450942442, 348206801, 286622406, 650270831, 498471228. Industries: video 683142399 + 236137150, 192252387, 715342917. 404: 537718542.
+- Footer now lists all service pages plus Industries.

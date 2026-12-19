@@ -26,6 +26,10 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('is-open')){nav.classList.remove('is-open');btn.setAttribute('aria-expanded','false');btn.focus();}});
   }
 
+  // Preselect service from contact.html?topic=<value>
+  var sel=document.getElementById('f-service'),topic=new URLSearchParams(location.search).get('topic');
+  if(sel&&topic&&sel.querySelector('option[value="'+topic.replace(/[^a-z-]/g,'')+'"]'))sel.value=topic;
+
   // Contact form: NOT CONNECTED YET. Replace this handler when a form backend is chosen.
   var form=document.getElementById('enquiry-form');
   if(form){

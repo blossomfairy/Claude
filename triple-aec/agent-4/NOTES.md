@@ -15,3 +15,11 @@
 - `contact.html`: two office cards (live time, open/closed), hours/email/fax band, enquiry form (name, company, email, phone, service, office chooser with local times, message). Form NOT connected: `site.js` prevents submit and asks people to email info@tripleaec.com.
 - Shared `styles.css` and `site.js` (clocks, mobile menu, form stub). Screenshots in `shots/<page>-desktop.jpg`.
 - Added images: 650270831, 329693781, 1244517052, 1897341721, 733933432, 236137150, 208120293, 1875110596, 1869476040, 167682966, 294087621, 286622406, 524359974.
+
+## Full website (13 pages)
+- Existing: `index.html`, `about.html`, `services.html` (each section now links to its page), `contact.html` (`?topic=<key>` preselects the service via `site.js`).
+- Service pages: `mechanical-engineering.html`, `piping-engineering.html`, `design-install-commission.html`, `project-management.html`, `maintenance.html`, `construction.html`, `business-consulting.html`. Each: photo head + breadcrumb, all-services sub-nav (current marked), what it is / when you need it, full brief list, "How we work" (QSMS, urgency, no job too small, mentoring), 3 related services, CTA band with live office clocks linking `contact.html?topic=<key>#enquiry`.
+- `industries.html`: split Saskatoon/Falmouth hero with clocks, construction/commercial/industrial sectors, minerals band (potash, uranium, bauxite/alumina), two-base timeline, two base cards with live time + open/closed.
+- `404.html` (noindex): links to Home, Services, Contact.
+- Nav: Home / About / Services / Industries / Contact + Get in touch (identical on all pages). Footer: Site, Services, Follow columns.
+- Added images: 356133952, 474989378, 577107042, 733933432, 524359974, 537718542, 139707336, 145966400, 450942442, 290427227, 650270831, 1236611716, 101369543. Videos: 511392349 (install), 213458434 (construction), 683142399 (industries).
