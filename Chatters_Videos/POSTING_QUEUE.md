@@ -20,6 +20,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 14 | Mon Dec 14 (asap) | "Last stop on your list?" holiday shopping reel (real Lawson Heights salon + 3 stock mall shots) | `xmas_last_shop/` | A / B / C (Jingle Bells) | `caption.txt` + `first_comment.txt` |
 | 15 | Thu Dec 17 (today) | Asma ash blonde + Friends & Family Event "3 days left" | `asma_flash_sale/` or pick from `asma_ff_versions/` (A countdown, B glow-up, C gift list) | D / E / F | `caption.txt` + `first_comment.txt` |
 | 16 | Sat Dec 19 (or Sun Dec 20 a.m.) | Fola + Friends & Family "Last day: Sunday" | pick from `fola_ff_versions/` (A last call, B showcase, C last gift) | A F_funk / B E_lofi / C celesta | `caption.txt` + `first_comment.txt` |
+| 17 | Sun Dec 20 – Wed Dec 23 | Fola holiday shopping, no sale ("save one stop for you"), all-new stock | `fola_holiday_shopping/` | B_piano (Jingle Bells) | `caption.txt` + `first_comment.txt` |
 
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 
