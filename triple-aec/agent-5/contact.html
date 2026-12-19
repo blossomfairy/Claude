@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Triple AEC Ltd.: Saskatoon, Canada and Clarendon, Jamaica</title>
+<meta name="description" content="Contact Triple AEC Ltd.: email info@tripleaec.com, call +1 (306) 203-6476, +1 (306) 979-9558 or +1 (876) 594-5396. Offices in Saskatoon, Saskatchewan and Hayes, Clarendon, Jamaica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Triple AEC Ltd. home">
+      <img src="../brand/logo-original.png" alt="Triple AEC" width="64" height="64">
+      <span>Engineering · Maintenance<br>Construction</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+        <li class="hide-s"><a class="tel" href="tel:+13062036476">+1 (306) 203-6476</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="page-head" aria-labelledby="ph">
+  <div class="wrap grid">
+    <div class="t">
+      <p class="label"><b>Contact</b> · Saskatoon &amp; Clarendon</p>
+      <h1 id="ph">Tell us what's going on.</h1>
+    </div>
+    <p class="lede">A few lines about the equipment, plant or project is enough to start. We reply during business hours.</p>
+  </div>
+</section>
+
+<section class="sec c-grid" aria-label="Contact details and enquiry form">
+  <div class="wrap grid">
+    <div class="formcol">
+      <p class="label"><b>01</b> · Enquiry</p>
+      <h2 style="margin-top:12px">Send us a message.</h2>
+      <!-- FORM NOT CONNECTED: hook up to a form service or mail endpoint later. site.js currently blocks submit and shows #form-msg. -->
+      <p class="formnote"><strong>Note:</strong> this form is not connected yet. Until it is, please email <a href="mailto:info@tripleaec.com">info@tripleaec.com</a> or call us.</p>
+      <form class="enquiry" id="enquiry" action="#" method="post" novalidate>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="f-company">Company <span class="opt">(optional)</span></label><input id="f-company" name="company" autocomplete="organization"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="field full"><label for="f-service">Which service?</label><select id="f-service" name="service"><option value="">Choose one…</option><option value="mechanical">Mechanical engineering</option><option value="piping">Piping engineering</option><option value="install">Design, installation &amp; commissioning</option><option value="project-management">Project &amp; construction management</option><option value="maintenance">Maintenance</option><option value="construction">Construction</option><option value="consulting">Business consulting</option><option value="not-sure">Not sure / something else</option></select></div>
+        <div class="field full"><label for="f-msg">Message</label><textarea id="f-msg" name="message" placeholder="What equipment, plant or project is it about, and what's happening?"></textarea></div>
+        <div class="send"><button class="btn" type="submit">Send enquiry <span class="arr" aria-hidden="true">→</span></button><small>We reply Monday–Friday, 8:30am–4:30pm.</small></div>
+        <p class="form-msg" id="form-msg" tabindex="-1" role="status" hidden>Thank you. This form isn't connected yet, so your message has <strong>not</strong> been sent. Please email it to <a href="mailto:info@tripleaec.com">info@tripleaec.com</a> or call +1 (306) 203-6476.</p>
+      </form>
+    </div>
+    <div class="infocol">
+      <div class="block">
+        <p class="label">Email</p>
+        <a class="mail" href="mailto:info@tripleaec.com">info@tripleaec.com</a>
+      </div>
+      <div class="block">
+        <p class="label">Canada</p>
+        <h3>Saskatoon</h3>
+        <address>PO Box 33083<br>Saskatoon PRO Confed Park<br>Saskatchewan S7L 1J2<br>Canada</address>
+        <ul class="ph">
+          <li><span>Phone</span><a href="tel:+13062036476">+1 (306) 203-6476</a></li>
+          <li><span>Phone</span><a href="tel:+13069799558">+1 (306) 979-9558</a></li>
+          <li><span>Fax</span>+1 (306) 954-8232</li>
+        </ul>
+      </div>
+      <div class="block">
+        <p class="label">Jamaica</p>
+        <h3>Clarendon</h3>
+        <address>P.O. Box 66<br>Hayes, Clarendon<br>Jamaica</address>
+        <ul class="ph">
+          <li><span>Phone</span><a href="tel:+18765945396">+1 (876) 594-5396</a></li>
+        </ul>
+      </div>
+      <div class="block">
+        <p class="label">Hours</p>
+        <p style="margin-top:8px">Monday–Friday<br>8:30am–4:30pm</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <div class="wrap grid">
+    <div class="l">
+      <p class="label"><b>02</b> · Questions</p>
+      <h2 id="faq-h">Straight answers.</h2>
+    </div>
+    <dl>
+      <div><dt>Where are you based?</dt><dd>Saskatoon, Saskatchewan, Canada, and Hayes, Clarendon, Jamaica.</dd></div>
+      <div><dt>Do you take small jobs?</dt><dd>Yes. We treat every job as important, whatever its size, and bring the same urgency to small tasks as large ones.</dd></div>
+      <div><dt>Which industries do you work in?</dt><dd>Construction, commercial and industrial. Our background is in mineral processing: bauxite/alumina, potash and uranium.</dd></div>
+      <div><dt>What are your hours?</dt><dd>Monday to Friday, 8:30am to 4:30pm.</dd></div>
+      <div><dt>How do I start?</dt><dd>Use the form above, email <a href="mailto:info@tripleaec.com">info@tripleaec.com</a> or call one of our offices and describe the problem or project.</dd></div>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Triple AEC Ltd. · <span class="tag">Determined. Innovative. Practical.</span></span>
+    <ul><li><a href="index.html">Home</a></li> <li><a href="about.html">About</a></li> <li><a href="services.html">Services</a></li> <li><a href="contact.html">Contact</a></li></ul>
+    <span><a href="mailto:info@tripleaec.com">info@tripleaec.com</a> · <a class="tag" href="tel:+13062036476">+1 (306) 203-6476</a></span>
+    <!-- Social URLs not verified: replace # with real profile links -->
+    <ul>
+      <li><a href="#">Facebook</a></li>
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

@@ -9,3 +9,8 @@
 - Logo set in type ("Triple AEC" with yellow AEC) since the black wordmark doesn't read on dark.
 - Facts only from BRIEF: 24+ yrs, potash/uranium/bauxite, SK 2023 / JM 2024, both offices, 3 phones, fax, email, Mon–Fri 8:30–4:30. No 24/7 claim; hours shown under breakdown numbers.
 - Different: dark industrial tag/lockout-label system, yellow-on-black safety signage feel, call-first UX rather than a brochure.
+
+## Multi-page site (2026-12-19)
+- Pages: `index.html` (Home: video hero, fact strip, what/who/where, 7 service cards → services.html anchors, breakdown band, About teaser, CTA), `about.html` (story, 24+ yrs sectors, vision/mission, values, team roles, history 2023/2024, quality & safety), `services.html` (#mechanical #piping #install #project-management #maintenance #construction #consulting, breakdown band, 6-step job sequence), `contact.html` (offices, hours, phones, fax, email, form).
+- Shared: `styles.css`; `site.js` only for the contact form (not connected: submit shows "email info@tripleaec.com" message). Pages are generated from one script, so header/footer are identical; current page marked with aria-current.
+- Screenshots: `shots/<page>-desktop.jpg` (1440 wide, full page).

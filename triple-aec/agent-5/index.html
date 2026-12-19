@@ -8,243 +8,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#0f1e33; --ink-2:#3b4a5e; --ink-3:#5d6b7d;
-  --navy:#133664; --cyan:#00adee;
-  --bg:#ffffff; --bg-2:#f4f5f7; --line:#d9dde3;
-  --col-gap:24px; --pad:clamp(20px,4vw,56px); --max:1320px;
-  --f:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --m:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  /* scale 1.25 */
-  --t-xs:.8rem; --t-s:.9rem; --t-b:1.0625rem; --t-m:1.25rem; --t-l:1.625rem; --t-xl:2.25rem; --t-xxl:clamp(2.1rem,4.2vw,3.6rem);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{font-family:var(--f);font-size:var(--t-b);line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
-img,video{display:block;max-width:100%;height:auto}
-a{color:var(--navy);text-underline-offset:3px}
-a:hover{color:var(--ink)}
-:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
-.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;z-index:50}
-.skip:focus{left:8px}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap)}
-.label{font-family:var(--m);font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
-.label b{color:var(--navy);font-weight:500}
-hr,.rule{border:0;border-top:1px solid var(--line)}
-h1,h2,h3{font-weight:600;letter-spacing:-.02em;line-height:1.12}
-h2{font-size:var(--t-xl)}
-h3{font-size:var(--t-m);letter-spacing:-.01em}
-p{max-width:62ch}
-.btn{display:inline-flex;align-items:center;gap:10px;font:600 var(--t-s)/1 var(--f);padding:14px 20px;border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--navy);border-color:var(--navy);color:#fff}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.ghost:hover{background:var(--ink);color:#fff}
-.btn .arr{font-family:var(--m);font-weight:400}
-
-/* header */
-header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand img{width:64px;height:64px;object-fit:contain;margin:-4px 0}
-.brand span{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);border-left:1px solid var(--line);padding-left:12px;line-height:1.3}
-nav ul{list-style:none;display:flex;gap:32px;align-items:center}
-nav a{text-decoration:none;color:var(--ink);font-weight:500;font-size:var(--t-s)}
-nav a:hover{color:var(--navy);text-decoration:underline}
-nav .tel{font-family:var(--m);font-weight:400}
-
-/* hero */
-.hero{padding:clamp(40px,6vw,88px) 0 clamp(40px,5vw,72px)}
-.hero .copy{grid-column:1/7;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
-.hero h1{font-size:var(--t-xxl);margin-top:20px}
-.hero h1 em{font-style:normal;color:var(--navy)}
-.hero .lede{font-size:var(--t-m);color:var(--ink-2);margin-top:24px;max-width:34ch;line-height:1.45}
-.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
-.facts div{padding:16px 16px 0 0}
-.facts div+div{padding-left:16px;border-left:1px solid var(--line)}
-.facts dt{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
-.facts dd{font-size:var(--t-s);font-weight:500;margin-top:6px;line-height:1.35}
-.hero figure{grid-column:7/13;border:1px solid var(--line);padding:10px;background:var(--bg)}
-.hero figure video{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--bg-2);filter:saturate(.8)}
-.hero figcaption{display:flex;justify-content:space-between;padding:10px 2px 0;font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3)}
-
-/* selector */
-.need{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(56px,7vw,104px) 0}
-.sec-head{grid-column:1/13;display:grid;grid-template-columns:subgrid;align-items:end;margin-bottom:40px}
-.sec-head .t{grid-column:1/8}
-.sec-head .t h2{margin-top:12px}
-.sec-head p{grid-column:8/13;color:var(--ink-2)}
-.picker{grid-column:1/13;display:grid;grid-template-columns:subgrid;border-top:1px solid var(--ink)}
-.tabs{grid-column:1/5;display:flex;flex-direction:column}
-.tabs button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:36px 1fr 16px;align-items:start;gap:8px;padding:18px 12px 18px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:var(--t-b);font-weight:500;line-height:1.35;color:var(--ink-2)}
-.tabs button .n{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);padding-top:3px}
-.tabs button .a{font-family:var(--m);opacity:0;transition:opacity .15s}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 3px 0 0 var(--navy);padding-left:14px;background:#fff}
-.tabs button[aria-selected="true"] .n{color:var(--navy)}
-.tabs button[aria-selected="true"] .a{opacity:1}
-.tabs button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
-.panels{grid-column:5/13}
-.panel{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--col-gap);padding:28px 0 8px;background:transparent}
-.panel+.panel{border-top:1px solid var(--line)}
-.js .panel+.panel{border-top:0}
-.js .panel[hidden]{display:none}
-.panel .txt{grid-column:1/6}
-.panel .q{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
-.panel h3{font-size:var(--t-l);margin:10px 0 16px;letter-spacing:-.02em}
-.panel p{color:var(--ink-2)}
-.panel ul{list-style:none;margin:20px 0 24px;border-top:1px solid var(--line)}
-.panel li{padding:9px 0 9px 22px;border-bottom:1px solid var(--line);font-size:var(--t-s);position:relative}
-.panel li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:1px;background:var(--navy)}
-.panel .who{font-size:var(--t-s);color:var(--ink-3);margin-bottom:24px}
-.panel .who strong{color:var(--ink);font-weight:600}
-.panel figure{grid-column:6/9}
-.panel figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
-.panel figcaption{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);margin-top:8px}
-.not-sure{grid-column:1/13;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
-.not-sure p{font-size:var(--t-m);max-width:none}
-
-/* about */
-.about{padding:clamp(56px,7vw,104px) 0}
-.about .l{grid-column:1/5}
-.about .l h2{margin-top:12px}
-.about .r{grid-column:6/13}
-.about .r p{font-size:var(--t-m);line-height:1.5;color:var(--ink);max-width:none}
-.about .r p+p{margin-top:20px;font-size:var(--t-b);color:var(--ink-2)}
-.timeline{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin-top:56px;border-top:1px solid var(--ink)}
-.timeline > div{grid-column:span 3;padding:18px 16px 0 0}
-.timeline > div+div{border-left:1px solid var(--line);padding-left:16px}
-.timeline .k{font-family:var(--m);font-size:var(--t-xs);color:var(--navy);letter-spacing:.04em}
-.timeline .v{font-size:var(--t-s);margin-top:8px;color:var(--ink-2)}
-.timeline .v strong{display:block;font-size:var(--t-b);color:var(--ink);font-weight:600;margin-bottom:4px}
-.photos{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin-top:56px;row-gap:24px}
-.photos figure:nth-child(1){grid-column:1/8}
-.photos figure:nth-child(2){grid-column:8/13}
-.photos img{width:100%;height:440px!important;object-fit:cover}
-.photos figcaption{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);margin-top:8px}
-.values{grid-column:1/13;display:grid;grid-template-columns:subgrid;margin-top:56px}
-.values h3{grid-column:1/5;font-size:var(--t-m)}
-.values ol{grid-column:5/13;list-style:none;counter-reset:v}
-.values li{counter-increment:v;display:grid;grid-template-columns:48px 1fr;padding:16px 0;border-top:1px solid var(--line)}
-.values li:last-child{border-bottom:1px solid var(--line)}
-.values li::before{content:"0" counter(v);font-family:var(--m);font-size:var(--t-xs);color:var(--navy);padding-top:4px}
-
-/* services index */
-.services{padding:clamp(56px,7vw,104px) 0;border-top:1px solid var(--line)}
-.svc{grid-column:1/13;border-top:1px solid var(--ink)}
-.svc details{border-bottom:1px solid var(--line)}
-.svc summary{list-style:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);padding:22px 0;cursor:pointer;align-items:baseline}
-.svc summary::-webkit-details-marker{display:none}
-.svc summary .n{grid-column:1/2;font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3)}
-.svc summary h3{grid-column:2/7;font-size:var(--t-m)}
-.svc summary .s{grid-column:7/12;color:var(--ink-2);font-size:var(--t-s)}
-.svc summary .pm{grid-column:12/13;justify-self:end;font-family:var(--m);color:var(--navy)}
-.svc details[open] .pm::after{content:"−"} .svc details:not([open]) .pm::after{content:"+"}
-.svc summary:hover h3{color:var(--navy)}
-.svc summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
-.svc .body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);padding:0 0 28px}
-.svc .body ul{grid-column:2/12;list-style:none;columns:3;column-gap:var(--col-gap)}
-.svc .body li{break-inside:avoid;font-size:var(--t-s);padding:7px 0;border-top:1px solid var(--line);color:var(--ink-2)}
-
-/* faq */
-.faq{padding:clamp(56px,7vw,104px) 0;background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.faq .l{grid-column:1/5}
-.faq .l h2{margin-top:12px}
-.faq dl{grid-column:5/13;border-top:1px solid var(--ink)}
-.faq dl div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--col-gap);padding:20px 0;border-bottom:1px solid var(--line)}
-.faq dt{grid-column:1/4;font-weight:600}
-.faq dd{grid-column:4/9;color:var(--ink-2)}
-
-/* contact */
-.contact{padding:clamp(56px,7vw,104px) 0 clamp(40px,5vw,64px)}
-.contact .l{grid-column:1/6}
-.contact .l h2{margin-top:12px}
-.contact .l p{margin-top:16px;color:var(--ink-2)}
-.contact .l .btn{margin-top:28px}
-.contact .mail{display:block;font-size:var(--t-l);font-weight:600;margin-top:28px;letter-spacing:-.01em}
-.offices{grid-column:7/13;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--col-gap);border-top:1px solid var(--ink)}
-.office{padding-top:18px}
-.office h3{font-size:var(--t-m);margin:8px 0 12px}
-.office address{font-style:normal;font-size:var(--t-s);color:var(--ink-2);line-height:1.6}
-.office .ph{margin-top:16px;font-family:var(--m);font-size:var(--t-s)}
-.office .ph a{text-decoration:none;display:block;padding:4px 0}
-.office .ph a:hover{text-decoration:underline}
-.office .muted{color:var(--ink-3);font-family:var(--m);font-size:var(--t-xs)}
-.hours{grid-column:7/13;margin-top:32px;border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:var(--t-s)}
-.hours .k{font-family:var(--m);font-size:var(--t-xs);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
-
-footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:var(--t-xs);color:var(--ink-3)}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
-footer ul{list-style:none;display:flex;gap:20px}
-footer a{color:var(--ink-2)}
-footer .tag{font-family:var(--m);letter-spacing:.04em}
-
-/* responsive */
-@media (max-width:1000px){
-  .hero .copy{grid-column:1/13}
-  .hero figure{grid-column:1/13;margin-top:40px}
-  .hero figure video{aspect-ratio:16/10}
-  .tabs{grid-column:1/13}
-  .panels{grid-column:1/13}
-  .sec-head .t,.sec-head p{grid-column:1/13}
-  .sec-head p{margin-top:16px}
-  .about .l,.about .r,.faq .l,.faq dl,.contact .l,.offices,.hours,.values h3,.values ol{grid-column:1/13}
-  .about .r,.faq dl,.offices,.values ol{margin-top:28px}
-  .timeline > div{grid-column:span 6;padding-bottom:18px}
-  .timeline > div:nth-child(3){border-left:0;padding-left:0}
-  .svc .body ul{columns:2}
-}
-@media (max-width:720px){
-  :root{--col-gap:16px}
-  nav .hide-s{display:none}
-  nav ul{gap:18px}
-  .brand span{display:none}
-  .brand img{width:52px;height:52px}
-  .facts{grid-template-columns:1fr}
-  .facts div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);margin-top:14px}
-  .facts div{padding-top:14px}
-  .hero figure video{aspect-ratio:4/5}
-  .js .tabs{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;border-bottom:1px solid var(--line);margin:0 calc(-1*var(--pad));padding:0 var(--pad)}
-  .js .tabs button{flex:0 0 72%;scroll-snap-align:start;border-bottom:0;border-right:1px solid var(--line);padding:16px 14px;grid-template-columns:28px 1fr}
-  .js .tabs button .a{display:none}
-  .js .tabs button[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--navy)}
-  .panel .txt,.panel figure{grid-column:1/9}
-  .panel figure{margin-top:28px}
-  .panel figure img{aspect-ratio:4/3}
-  .svc summary .n{display:none}
-  .svc summary h3{grid-column:1/11}
-  .svc summary .s{grid-column:1/12;grid-row:2;margin-top:6px}
-  .svc summary .pm{grid-column:11/13;grid-row:1}
-  .svc .body ul{grid-column:1/13;columns:1}
-  .timeline > div{grid-column:1/13;border-left:0!important;padding-left:0!important;border-top:1px solid var(--line)}
-  .timeline > div:first-child{border-top:0}
-  .photos figure:nth-child(n){grid-column:1/13}
-  .photos img{height:280px!important}
-  .faq dt,.faq dd{grid-column:1/9}
-  .faq dd{margin-top:6px}
-  .offices{grid-template-columns:1fr}
-  .office+.office{margin-top:24px;border-top:1px solid var(--line)}
-  .contact .mail{font-size:var(--t-m)}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Triple AEC Ltd. home">
+    <a class="brand" href="index.html" aria-label="Triple AEC Ltd. home">
       <img src="../brand/logo-original.png" alt="Triple AEC" width="64" height="64">
       <span>Engineering · Maintenance<br>Construction</span>
     </a>
     <nav aria-label="Main">
       <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">Services</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
         <li class="hide-s"><a class="tel" href="tel:+13062036476">+1 (306) 203-6476</a></li>
       </ul>
     </nav>
@@ -253,7 +33,7 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
 
 <main id="main">
 
-<section class="hero" id="top">
+<section class="hero">
   <div class="wrap grid">
     <div class="copy">
       <div>
@@ -262,7 +42,7 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
         <p class="lede">Engineering, maintenance, project management and construction for industrial, commercial and construction work, backed by over 24 years in mineral processing plants.</p>
         <div class="acts">
           <a class="btn" href="#need">Start with your problem <span class="arr" aria-hidden="true">↓</span></a>
-          <a class="btn ghost" href="#contact">Contact us</a>
+          <a class="btn ghost" href="contact.html">Contact us</a>
         </div>
       </div>
       <dl class="facts">
@@ -277,6 +57,16 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
       </video>
       <figcaption><span>Plant walk-through</span><span>Industrial · Mechanical</span></figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="glance" aria-label="Triple AEC at a glance">
+  <div class="wrap grid">
+    <dl class="summary">
+      <div><dt>What we do</dt><dd>Mechanical and piping engineering, equipment installation, maintenance, project management and construction.<small>Plus business consulting: strategy, lean and quality systems, problem solving.</small></dd></div>
+      <div><dt>Who it's for</dt><dd>Construction, commercial and industrial clients, from plant floors to building sites.<small>Our background is in mineral processing: bauxite/alumina, potash and uranium.</small></dd></div>
+      <div><dt>Where</dt><dd>Saskatoon, Saskatchewan, Canada, and Hayes, Clarendon, Jamaica.<small>Monday–Friday, 8:30am–4:30pm.</small></dd></div>
+    </dl>
   </div>
 </section>
 
@@ -299,116 +89,79 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
         <button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1"><span class="n">05</span><span>We need welding, pipe fitting or fabrication</span><span class="a" aria-hidden="true">→</span></button>
         <button role="tab" id="t6" aria-controls="p6" aria-selected="false" tabindex="-1"><span class="n">06</span><span>We want leaner, higher-quality operations</span><span class="a" aria-hidden="true">→</span></button>
       </div>
-
       <div class="panels">
-        <article class="panel" id="p1" data-tab="t1">
+        <article class="panel" id="p1">
           <div class="txt">
             <p class="q">"A pump, conveyor or crusher keeps breaking down"</p>
             <h3>We find out why it fails, fix it, and help keep it running.</h3>
             <p>We troubleshoot and repair rotating and process equipment, then set up preventive maintenance so the same failure doesn't keep coming back.</p>
-            <ul>
-              <li>Vibration analysis to find the cause, not just the symptom</li>
-              <li>Equipment alignment and fan balancing</li>
-              <li>Preventive maintenance planning</li>
-              <li>Repairs on pumps, compressors, blowers, boilers, turbines, agitators, rakes, crystallizers, thickeners, clarifiers, furnaces, belt conveyors, pan feeders, scrubbers, rod mills, heat exchangers and tanks</li>
-            </ul>
-            <a class="btn" href="mailto:info@tripleaec.com?subject=Equipment%20keeps%20breaking%20down">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
+            <ul><li>Vibration analysis to find the cause, not just the symptom</li><li>Equipment alignment and fan balancing</li><li>Preventive maintenance planning</li><li>Repairs on pumps, compressors, blowers, boilers, turbines, agitators, rakes, crystallizers, thickeners, clarifiers, furnaces, belt conveyors, pan feeders, scrubbers, rod mills, heat exchangers and tanks</li></ul>
+            <a class="btn" href="contact.html?topic=maintenance">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
           </div>
           <figure>
             <img src="../stock/images/AdobeStock_474989378.jpg" alt="Engineer in a high-visibility vest inspecting machinery with a tablet" loading="lazy" width="600" height="800">
             <figcaption>Maintenance &amp; repairs</figcaption>
           </figure>
         </article>
-
-        <article class="panel" id="p2" data-tab="t2">
+        <article class="panel" id="p2">
           <div class="txt">
             <p class="q">"We're building or expanding a plant"</p>
             <h3>We do the mechanical and piping engineering, from layout to drawings.</h3>
             <p>For new (greenfield) or existing (brownfield) sites, we size the equipment, lay out the plant and produce the drawings and documents your contractors build from.</p>
-            <ul>
-              <li>Plant and site layout, equipment sizing and equipment lists</li>
-              <li>Engineering calculations and technical specifications</li>
-              <li>3D models, 2D drawings and design reviews</li>
-              <li>Piping hydraulics, P&amp;IDs (piping and instrumentation diagrams), line lists, tie-in and valve lists, material take-off</li>
-              <li>Construction scope of work</li>
-            </ul>
-            <a class="btn" href="mailto:info@tripleaec.com?subject=Building%20or%20expanding%20a%20plant">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
+            <ul><li>Plant and site layout, equipment sizing and equipment lists</li><li>Engineering calculations and technical specifications</li><li>3D models, 2D drawings and design reviews</li><li>Piping hydraulics, P&amp;IDs (piping and instrumentation diagrams), line lists, tie-in and valve lists, material take-off</li><li>Construction scope of work</li></ul>
+            <a class="btn" href="contact.html?topic=mechanical">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
           </div>
           <figure>
             <img src="../stock/images/AdobeStock_1875110596.jpg" alt="Worker in an orange high-visibility vest inspecting plant piping" loading="lazy" width="600" height="800">
             <figcaption>Mechanical &amp; piping engineering</figcaption>
           </figure>
         </article>
-
-        <article class="panel" id="p3" data-tab="t3">
+        <article class="panel" id="p3">
           <div class="txt">
             <p class="q">"We need equipment installed and commissioned"</p>
             <h3>We design, install and start up mechanical systems.</h3>
             <p>We can take a system from design through installation to commissioning, so it runs properly on day one.</p>
-            <ul>
-              <li>Slurry pumping and piping; cooling water and compressed air systems</li>
-              <li>Material handling equipment, vibrating screens, compactors and crushers</li>
-              <li>Crystallizers, rakes, agitators, centrifuges and flotation cells</li>
-              <li>Noise reduction systems</li>
-            </ul>
-            <a class="btn" href="mailto:info@tripleaec.com?subject=Equipment%20installation%20and%20commissioning">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
+            <ul><li>Slurry pumping and piping; cooling water and compressed air systems</li><li>Material handling equipment, vibrating screens, compactors and crushers</li><li>Crystallizers, rakes, agitators, centrifuges and flotation cells</li><li>Noise reduction systems</li></ul>
+            <a class="btn" href="contact.html?topic=install">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
           </div>
           <figure>
             <img src="../stock/images/AdobeStock_733933432.jpg" alt="Person in protective equipment with a folder checking a pump room" loading="lazy" width="600" height="800">
             <figcaption>Design, installation &amp; commissioning</figcaption>
           </figure>
         </article>
-
-        <article class="panel" id="p4" data-tab="t4">
+        <article class="panel" id="p4">
           <div class="txt">
             <p class="q">"Our project needs a manager"</p>
             <h3>We plan it, run it, report on it and close it out.</h3>
             <p>Our project and construction managers handle the project from start to finish and act as your point of contact on site.</p>
-            <ul>
-              <li>Initiating, planning, organizing, controlling and closing</li>
-              <li>Job task planning, scheduling and progress reporting</li>
-              <li>Change management</li>
-              <li>Client management and interface; site support engineering</li>
-            </ul>
-            <a class="btn" href="mailto:info@tripleaec.com?subject=Project%20management">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
+            <ul><li>Initiating, planning, organizing, controlling and closing</li><li>Job task planning, scheduling and progress reporting</li><li>Change management</li><li>Client management and interface; site support engineering</li></ul>
+            <a class="btn" href="contact.html?topic=project-management">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
           </div>
           <figure>
             <img src="../stock/images/AdobeStock_167682966.jpg" alt="Engineers and a builder reviewing a blueprint on a construction site" loading="lazy" width="600" height="800">
             <figcaption>Project &amp; construction management</figcaption>
           </figure>
         </article>
-
-        <article class="panel" id="p5" data-tab="t5">
+        <article class="panel" id="p5">
           <div class="txt">
             <p class="q">"We need welding, pipe fitting or fabrication"</p>
             <h3>Our tradespeople build and install it.</h3>
             <p>We have trades persons and construction managers for hands-on mechanical construction work.</p>
-            <ul>
-              <li>Equipment installation</li>
-              <li>Pipe fitting</li>
-              <li>Welding</li>
-              <li>Fabrication</li>
-            </ul>
-            <a class="btn" href="mailto:info@tripleaec.com?subject=Welding%2C%20pipe%20fitting%20or%20fabrication">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
+            <ul><li>Equipment installation</li><li>Pipe fitting</li><li>Welding</li><li>Fabrication</li></ul>
+            <a class="btn" href="contact.html?topic=construction">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
           </div>
           <figure>
             <img src="../stock/images/AdobeStock_286622406.jpg" alt="Welder in a mask welding a steel pipe" loading="lazy" width="600" height="800">
             <figcaption>Construction</figcaption>
           </figure>
         </article>
-
-        <article class="panel" id="p6" data-tab="t6">
+        <article class="panel" id="p6">
           <div class="txt">
             <p class="q">"We want leaner, higher-quality operations"</p>
             <h3>We help you set goals, fix problems and cut waste.</h3>
             <p>Business consulting for operations: practical methods your own team can keep using after we leave.</p>
-            <ul>
-              <li>Strategy and goal deployment</li>
-              <li>Quality and lean management systems</li>
-              <li>Problem solving and kaizen events</li>
-              <li>Tailor-made applications</li>
-            </ul>
-            <a class="btn" href="mailto:info@tripleaec.com?subject=Business%20consulting">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
+            <ul><li>Strategy and goal deployment</li><li>Quality and lean management systems</li><li>Problem solving and kaizen events</li><li>Tailor-made applications</li></ul>
+            <a class="btn" href="contact.html?topic=consulting">Talk to us about this <span class="arr" aria-hidden="true">→</span></a>
           </div>
           <figure>
             <img src="../stock/images/AdobeStock_329693781.jpg" alt="Older engineer and young female colleague reviewing a tablet in a factory" loading="lazy" width="600" height="800">
@@ -425,137 +178,54 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
   </div>
 </section>
 
-<section class="about" id="about" aria-labelledby="about-h">
-  <div class="wrap grid">
-    <div class="l">
-      <p class="label"><b>02</b> · About</p>
-      <h2 id="about-h">Practical engineers and tradespeople.</h2>
-    </div>
-    <div class="r">
-      <p>Triple AEC is an engineering, consulting, project management, maintenance and construction company. Our experience comes from more than 24 years designing, installing, commissioning and maintaining mechanical equipment in bauxite/alumina, potash and uranium processing plants.</p>
-      <p>Much of the know-how once passed from one generation of engineers and trades to the next has been lost. We mentor and develop our engineers and tradespeople so they keep learning and take pride in their work, and we follow our own quality and safety management system so each job is done safely, well and at a sensible cost.</p>
-    </div>
-
-    <div class="timeline" aria-label="Company facts">
-      <div><p class="k">MAR 2023</p><p class="v"><strong>Incorporated in Saskatchewan</strong>Office in Saskatoon, Canada</p></div>
-      <div><p class="k">JUN 2024</p><p class="v"><strong>Incorporated in Jamaica</strong>Office in Hayes, Clarendon</p></div>
-      <div><p class="k">24+ YEARS</p><p class="v"><strong>Mineral processing</strong>Bauxite/alumina, potash, uranium</p></div>
-      <div><p class="k">THE TEAM</p><p class="v"><strong>Who you'll work with</strong>Project managers, engineers, construction managers, trades persons, technicians and support staff</p></div>
-    </div>
-
-    <div class="photos">
-      <figure>
-        <img src="../stock/images/AdobeStock_1244517052.jpg" alt="Heavy-industry engineer in a blue jumpsuit standing beside a machine" loading="lazy" width="1200" height="700">
-        <figcaption>Engineering experience from the plant floor</figcaption>
-      </figure>
-      <figure>
-        <img src="../stock/images/AdobeStock_650270831.jpg" alt="Experienced trainer teaching young apprentices at a machine" loading="lazy" width="800" height="700">
-        <figcaption>Mentoring the next generation of trades</figcaption>
-      </figure>
-    </div>
-
-    <div class="values">
-      <h3>How we work</h3>
-      <ol>
-        <li><span>We treat every task with urgency, large or small.</span></li>
-        <li><span>Every job matters to us, whatever its size.</span></li>
-        <li><span>We see a problem as a chance to provide a solution.</span></li>
-        <li><span>We act with integrity: professional, trustworthy, accurate and on time.</span></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<section class="services" id="services" aria-labelledby="svc-h">
+<section class="sec" aria-labelledby="areas-h">
   <div class="wrap grid">
     <div class="sec-head">
       <div class="t">
-        <p class="label"><b>03</b> · Services</p>
-        <h2 id="svc-h">The full list.</h2>
+        <p class="label"><b>02</b> · Services</p>
+        <h2 id="areas-h">Six service areas, plus business consulting.</h2>
       </div>
-      <p>For construction, commercial and industrial clients. Open any line to see everything it covers.</p>
+      <p>Each line opens the full list of what it covers on the Services page.</p>
     </div>
-    <div class="svc">
-      <details>
-        <summary><span class="n">01</span><h3>Mechanical engineering</h3><span class="s">Calculations, specs, 3D models, drawings, plant layout</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Engineering calculations</li><li>Technical specifications</li><li>3D modeling</li><li>2D drawings</li><li>Design reviews</li><li>Equipment sizing</li><li>Plant layout</li><li>Mechanical equipment lists</li><li>Construction scope of work</li></ul></div>
-      </details>
-      <details>
-        <summary><span class="n">02</span><h3>Piping engineering</h3><span class="s">Hydraulics, P&amp;IDs, line, tie-in and valve lists, take-off</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Piping hydraulic calculations</li><li>P&amp;IDs (piping and instrumentation diagrams)</li><li>Line designation tables</li><li>Tie-in lists</li><li>Manual valve lists</li><li>Specialty item lists</li><li>Piping material take-off</li></ul></div>
-      </details>
-      <details>
-        <summary><span class="n">03</span><h3>Design, installation &amp; commissioning</h3><span class="s">Pumping, cooling, compressed air, material handling, process equipment</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Mechanical systems</li><li>Slurry pumping and piping</li><li>Cooling water systems</li><li>Compressed air systems</li><li>Material handling equipment</li><li>Crystallizers, rakes and agitators</li><li>Centrifuges</li><li>Vibrating screens</li><li>Compactors and crushers</li><li>Flotation cells</li><li>Noise reduction systems</li><li>Site layout for greenfield and brownfield plants</li></ul></div>
-      </details>
-      <details>
-        <summary><span class="n">04</span><h3>Project &amp; construction management</h3><span class="s">Planning, scheduling, reporting, change management, site support</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Initiating, planning, organizing</li><li>Controlling and change management</li><li>Closing</li><li>Job task planning</li><li>Scheduling</li><li>Progress reporting</li><li>Client management and interface</li><li>Site support engineering</li></ul></div>
-      </details>
-      <details>
-        <summary><span class="n">05</span><h3>Maintenance</h3><span class="s">Preventive maintenance, vibration analysis, alignment, repairs</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Preventive maintenance</li><li>Vibration analysis</li><li>Equipment alignment</li><li>Fan balancing</li><li>Pumps, compressors, blowers</li><li>Boilers and turbines</li><li>Agitators, rakes, crystallizers</li><li>Thickeners, classifiers, clarifiers</li><li>Furnaces</li><li>Belt conveyors and pan feeders</li><li>Scrubbers and rod mills</li><li>Heat exchangers and tanks</li></ul></div>
-      </details>
-      <details>
-        <summary><span class="n">06</span><h3>Construction</h3><span class="s">Installation, pipe fitting, welding, fabrication</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Equipment installation</li><li>Pipe fitting</li><li>Welding</li><li>Fabrication</li></ul></div>
-      </details>
-      <details>
-        <summary><span class="n">07</span><h3>Business consulting</h3><span class="s">Strategy, lean and quality systems, kaizen, custom applications</span><span class="pm" aria-hidden="true"></span></summary>
-        <div class="body"><ul><li>Strategy and goal deployment</li><li>Quality and lean management systems</li><li>Problem solving and kaizen events</li><li>Tailor-made applications</li></ul></div>
-      </details>
-    </div>
+    <ul class="areas">
+      <li><a href="services.html#mechanical"><span class="n">01</span><h3>Mechanical engineering</h3><span class="s">Calculations, specs, 3D models, drawings, plant layout</span><span class="a" aria-hidden="true">→</span></a></li>
+      <li><a href="services.html#piping"><span class="n">02</span><h3>Piping engineering</h3><span class="s">Hydraulics, P&amp;IDs, line, tie-in and valve lists, take-off</span><span class="a" aria-hidden="true">→</span></a></li>
+      <li><a href="services.html#install"><span class="n">03</span><h3>Design, installation &amp; commissioning</h3><span class="s">Pumping, cooling, compressed air, material handling, process equipment</span><span class="a" aria-hidden="true">→</span></a></li>
+      <li><a href="services.html#project-management"><span class="n">04</span><h3>Project &amp; construction management</h3><span class="s">Planning, scheduling, reporting, change management, site support</span><span class="a" aria-hidden="true">→</span></a></li>
+      <li><a href="services.html#maintenance"><span class="n">05</span><h3>Maintenance</h3><span class="s">Preventive maintenance, vibration analysis, alignment, repairs</span><span class="a" aria-hidden="true">→</span></a></li>
+      <li><a href="services.html#construction"><span class="n">06</span><h3>Construction</h3><span class="s">Equipment installation, pipe fitting, welding, fabrication</span><span class="a" aria-hidden="true">→</span></a></li>
+      <li><a href="services.html#consulting"><span class="n">07</span><h3>Business consulting</h3><span class="s">Strategy, lean and quality systems, kaizen, custom applications</span><span class="a" aria-hidden="true">→</span></a></li>
+    </ul>
+    <p class="more"><a class="btn ghost" href="services.html">See all services <span class="arr" aria-hidden="true">→</span></a></p>
   </div>
 </section>
 
-<section class="faq" aria-labelledby="faq-h">
+<section class="sec alt teaser" aria-labelledby="about-h">
   <div class="wrap grid">
     <div class="l">
-      <p class="label"><b>04</b> · Questions</p>
-      <h2 id="faq-h">Straight answers.</h2>
+      <p class="label"><b>03</b> · About</p>
+      <h2 id="about-h">Practical engineers and tradespeople.</h2>
+      <p class="big">Much of the know-how once passed from one generation of engineers and trades to the next has been lost. We mentor our people so they keep learning and take pride in their work.</p>
+      <p>Triple AEC was incorporated in Saskatchewan in March 2023 and in Jamaica in June 2024. Our experience comes from more than 24 years in bauxite/alumina, potash and uranium processing plants.</p>
+      <a class="btn" href="about.html">About Triple AEC <span class="arr" aria-hidden="true">→</span></a>
     </div>
-    <dl>
-      <div><dt>Where are you based?</dt><dd>Saskatoon, Saskatchewan, Canada, and Hayes, Clarendon, Jamaica.</dd></div>
-      <div><dt>Do you take small jobs?</dt><dd>Yes. We treat every job as important, whatever its size, and bring the same urgency to small tasks as large ones.</dd></div>
-      <div><dt>Which industries do you work in?</dt><dd>Construction, commercial and industrial. Our background is in mineral processing: bauxite/alumina, potash and uranium.</dd></div>
-      <div><dt>What are your hours?</dt><dd>Monday to Friday, 8:30am to 4:30pm.</dd></div>
-      <div><dt>How do I start?</dt><dd>Email <a href="mailto:info@tripleaec.com">info@tripleaec.com</a> or call one of our offices and describe the problem or project.</dd></div>
-    </dl>
+    <figure>
+      <img src="../stock/images/AdobeStock_650270831.jpg" alt="Experienced trainer teaching young apprentices at a machine" loading="lazy" width="1200" height="900">
+      <figcaption class="cap">Mentoring the next generation of trades</figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="contact" id="contact" aria-labelledby="contact-h">
+<section class="cta" aria-labelledby="cta-h">
   <div class="wrap grid">
-    <div class="l">
-      <p class="label"><b>05</b> · Contact</p>
-      <h2 id="contact-h">Tell us what's going on.</h2>
-      <p>A few lines about the equipment, plant or project is enough to start. We'll reply during business hours.</p>
+    <div class="t">
+      <p class="label">Contact</p>
+      <h2 id="cta-h">Describe the problem. We'll tell you if we can help.</h2>
+    </div>
+    <div class="r">
       <a class="mail" href="mailto:info@tripleaec.com">info@tripleaec.com</a>
-      <a class="btn" href="mailto:info@tripleaec.com?subject=Enquiry%20from%20website">Write to us <span class="arr" aria-hidden="true">→</span></a>
-    </div>
-    <div class="offices">
-      <div class="office">
-        <p class="label">Canada</p>
-        <h3>Saskatoon</h3>
-        <address>PO Box 33083<br>Saskatoon PRO Confed Park<br>Saskatchewan S7L 1J2<br>Canada</address>
-        <div class="ph">
-          <a href="tel:+13062036476">+1 (306) 203-6476</a>
-          <a href="tel:+13069799558">+1 (306) 979-9558</a>
-          <span class="muted">Fax +1 (306) 954-8232</span>
-        </div>
-      </div>
-      <div class="office">
-        <p class="label">Jamaica</p>
-        <h3>Clarendon</h3>
-        <address>P.O. Box 66<br>Hayes, Clarendon<br>Jamaica</address>
-        <div class="ph">
-          <a href="tel:+18765945396">+1 (876) 594-5396</a>
-        </div>
-      </div>
-    </div>
-    <div class="hours">
-      <span class="k">Hours</span>
-      <span>Monday–Friday, 8:30am–4:30pm</span>
+      <p class="tels"><a href="tel:+13062036476">+1 (306) 203-6476</a><a href="tel:+13069799558">+1 (306) 979-9558</a><a href="tel:+18765945396">+1 (876) 594-5396</a></p>
+      <a class="btn" href="contact.html">Send an enquiry <span class="arr" aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -565,6 +235,8 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
 <footer>
   <div class="wrap">
     <span>© Triple AEC Ltd. · <span class="tag">Determined. Innovative. Practical.</span></span>
+    <ul><li><a href="index.html">Home</a></li> <li><a href="about.html">About</a></li> <li><a href="services.html">Services</a></li> <li><a href="contact.html">Contact</a></li></ul>
+    <span><a href="mailto:info@tripleaec.com">info@tripleaec.com</a> · <a class="tag" href="tel:+13062036476">+1 (306) 203-6476</a></span>
     <!-- Social URLs not verified: replace # with real profile links -->
     <ul>
       <li><a href="#">Facebook</a></li>
@@ -573,32 +245,6 @@ footer .tag{font-family:var(--m);letter-spacing:.04em}
     </ul>
   </div>
 </footer>
-
-<script>
-(function(){
-  document.documentElement.classList.add('js');
-  var list=document.querySelector('.tabs'); if(!list) return;
-  list.hidden=false;
-  var tabs=[].slice.call(list.querySelectorAll('[role=tab]'));
-  function show(t,focus){
-    tabs.forEach(function(b){
-      var on=b===t; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
-      var p=document.getElementById(b.getAttribute('aria-controls'));p.hidden=!on;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);
-    });
-    if(focus) t.focus();
-  }
-  tabs.forEach(function(t,i){
-    t.addEventListener('click',function(){show(t)});
-    t.addEventListener('keydown',function(e){
-      var k=e.key,n=null;
-      if(k==='ArrowDown'||k==='ArrowRight') n=tabs[(i+1)%tabs.length];
-      if(k==='ArrowUp'||k==='ArrowLeft') n=tabs[(i-1+tabs.length)%tabs.length];
-      if(k==='Home') n=tabs[0]; if(k==='End') n=tabs[tabs.length-1];
-      if(n){e.preventDefault();show(n,true);}
-    });
-  });
-  show(tabs[0]);
-})();
-</script>
+<script src="site.js"></script>
 </body>
 </html>

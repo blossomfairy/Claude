@@ -7,3 +7,11 @@
 - Texture: hand-drawn topographic contour SVG at 13% in the minerals band.
 - Images: 236504466, 297186057 (hero); 192252387 (potash); 717855172, 526721716, 577148841 (people); 168775500, 715342917 (office cards). Video: 683142399 crusher aerial loop in minerals section. Logo: ../brand/logo-original.png.
 - Different: place-first, not trade-first; the site is organised around the two regions and their ores, with working clocks that tell a caller which office is open.
+
+## Full site (multi-page)
+- `index.html` Home: split Saskatoon/Jamaica hero with clocks, what/who/where, 6 services + consulting linking to `services.html#mechanical|piping|install|project-management|maintenance|construction|consulting`, About teaser, contact band with live office times.
+- `about.html`: story (lost tacit knowledge, mentorship), vision, mission, values, timeline (24+ yrs, Mar 2023 SK, Jun 2024 JA), "Minerals we know" + crusher video, team roles (no names), quality & safety.
+- `services.html`: index + one section per service with full brief lists, plain intro line and photo.
+- `contact.html`: two office cards (live time, open/closed), hours/email/fax band, enquiry form (name, company, email, phone, service, office chooser with local times, message). Form NOT connected: `site.js` prevents submit and asks people to email info@tripleaec.com.
+- Shared `styles.css` and `site.js` (clocks, mobile menu, form stub). Screenshots in `shots/<page>-desktop.jpg`.
+- Added images: 650270831, 329693781, 1244517052, 1897341721, 733933432, 236137150, 208120293, 1875110596, 1869476040, 167682966, 294087621, 286622406, 524359974.
