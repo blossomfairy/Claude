@@ -37,14 +37,17 @@ def build(W, H, name, ty, by):
     txt(img, ty, "Merry Christmas", ht.fit("Merry Christmas", ht.serif, 128, int(W * .86)))
     txt(img, ty + .062 * 1920 / H * .75, "from all of us at Chatters Lawson Heights",
         ht.fit("from all of us at Chatters Lawson Heights", ht.script, 76, int(W * .86)))
-    scrim(img, H * (by - .08), H * (by + .12), 165)
+    scrim(img, H * (by - .08), H * (by + .17), 165)
     txt(img, by, "We're closed Friday, December 25", ht.fit("We're closed Friday, December 25", ht.sans, 50, int(W * .84)))
-    txt(img, by + .035 * 1920 / H * .8, "Lawson Heights Mall, Saskatoon", ht.sans(36, "SemiBold"))
+    k = 1920 / H * .8
+    txt(img, by + .040 * k, "Open Saturday, December 26 · 10 am – 6 pm",
+        ht.fit("Open Saturday, December 26 · 10 am – 6 pm", lambda z: ht.sans(z, "SemiBold"), 42, int(W * .84)))
+    txt(img, by + .075 * k, "Lawson Heights Mall, Saskatoon", ht.sans(34, "SemiBold"))
     lg = ht.logo("white", 0.30)
-    img.alpha_composite(lg, ((W - lg.width) // 2, int(H * (by + .085 * 1920 / H * .7)) - lg.height // 2))
+    img.alpha_composite(lg, ((W - lg.width) // 2, int(H * (by + .125 * k)) - lg.height // 2))
     img.convert("RGB").save(f"{D}/{name}", quality=94)
 
 
-build(1080, 1350, "CHATTERS_merry_christmas_closed_feed.jpg", .17, .80)
-build(1080, 1920, "CHATTERS_merry_christmas_closed_story.jpg", .22, .74)
+build(1080, 1350, "CHATTERS_merry_christmas_closed_feed.jpg", .17, .74)
+build(1080, 1920, "CHATTERS_merry_christmas_closed_story.jpg", .22, .70)
 print("ok")
