@@ -23,6 +23,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 17 | Sun Dec 20 – Wed Dec 23 | Fola holiday shopping, no sale ("save one stop for you"), all-new stock | `fola_holiday_shopping/` | B_piano (Jingle Bells) | `caption.txt` + `first_comment.txt` |
 | 18 | Mon Dec 21 – Wed Dec 23 | Rose holiday shopping, no sale ("save one stop for you"), all-new stock; client consent needed | `rose_holiday_shopping/` | C_musicbox (Jingle Bells) | `caption.txt` + `first_comment.txt` |
 | 19 | Thu Dec 24 (a.m.) + story Dec 25 | Merry Christmas, closed Fri Dec 25, open Sat Dec 26 10-6 (feed 4:5 + story) | `xmas_closed_post/` | image | `caption.txt` + `first_comment.txt` |
+| 20 | asap (confirm offer dates) | Gift sets "Buy 2, get 1 free*" (offer per salon; not on chatters.ca) | `giftsets_b2g1/` | A_celesta (Jingle Bells) | `caption.txt` + `first_comment.txt` |
 
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 
