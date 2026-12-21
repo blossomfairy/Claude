@@ -1,71 +1,54 @@
-"""Plate: the real Chatters Lawson Heights "happy" wall over a grey station counter.
-Words are real lettering cut from in-house footage (lorne_perm_trend/src/lorne_ask_a_stylist.mp4, t=1 s), re-laid in the
-wall's own staggered pattern (no tile repeats), on neutral cool white (no beige), with panel seams like the real backdrop.
-Counter = the grey stone-look station top seen in gabby_colour_cut_style/src/p1.jpg. Writes wall plate + counter mask.
+"""Plate: the real Chatters Lawson Heights "happy" wall above a grey station counter with the black cabinet front.
+Wall lettering = real words cut from our own footage/photos (lorne_perm_trend, asma_before_after), re-laid at the real
+wall's sparse spacing and lens-blurred (disc bokeh, no gaussian double-edges) — reuses olaplex_jumbo_post/build_post.py.
+Counter/cabinet = the grey laminate + black drawers seen in gabby_colour_cut_style/src/p1.jpg. Cool white, never beige.
 """
 import os
-import random
-import subprocess
+import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
+from scipy import ndimage
 
 D = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, f"{os.path.dirname(D)}/olaplex_jumbo_post")
+from build_post import lens_blur, wall  # noqa: E402
+
 S = "/tmp/claude-0/s/092276988535/scratchpad/sales"
-W, H, K = 1080, 1920, 1.30
-HORIZON = 1400  # wall meets counter
-raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1", "-i", f"{D}/../lorne_perm_trend/src/lorne_ask_a_stylist.mp4",
-                      "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
-fr = np.frombuffer(raw, np.uint8).reshape(1920, 1080, 3).astype(np.float32).mean(2)
-BOX = [(275, 140, 430, 250), (560, 140, 725, 220), (115, 320, 268, 385), (725, 285, 900, 370),
-       (140, 620, 292, 705), (745, 615, 882, 692), (52, 1652, 200, 1714)]
-stamps = []
-for x0, y0, x1, y1 in BOX:
-    c = fr[y0 - 30:y1 + 30, x0 - 30:x1 + 30]
-    bg = np.asarray(Image.fromarray(np.uint8(c)).filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(12)), np.float32)
-    v = c / np.maximum(bg, 1)
-    a = np.clip((0.86 - v) / 0.42, 0, 1)[30:-30, 30:-30]
-    m = Image.fromarray(np.uint8(a * 255))
-    stamps.append(m.resize((int(m.width * K), int(m.height * K)), Image.LANCZOS))
-
-random.seed(7)
-ink = np.zeros((H, W), np.float32)
-pitch, step, stag = int(165 * K), int(310 * K), int(155 * K)
-last = -1
-for r in range(-1, H // pitch + 2):
-    off = (stag if r % 2 else 0) - 120
-    for c in range(-1, W // step + 2):
-        k = random.choice([i for i in range(len(stamps)) if i != last])
-        last = k
-        s = np.asarray(stamps[k], np.float32) / 255
-        x = off + c * step + random.randint(-18, 18) - s.shape[1] // 2
-        y = r * pitch + random.randint(-12, 12) - s.shape[0] // 2
-        xa, ya, xb, yb = max(x, 0), max(y, 0), min(x + s.shape[1], W), min(y + s.shape[0], H)
-        if xa < xb and ya < yb:
-            ink[ya:yb, xa:xb] = np.maximum(ink[ya:yb, xa:xb], s[ya - y:yb - y, xa - x:xb - x])
-for sx in (196, 922):  # panel seams
-    ink[:, sx:sx + 3] = np.maximum(ink[:, sx:sx + 3], 0.55)
-
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-light = 1.0 - 0.07 * ((xx - W * .5) / W) ** 2 * 4 - 0.06 * (yy / H) - 0.03 * ((yy - H * .3) / H) ** 2 * 4
-wall = np.array([241, 242, 244], np.float32)[None, None] * light[..., None]
-a = ink[..., None] * 0.70  # ink toward charcoal
-wall = wall * (1 - a) + np.array([44, 44, 46], np.float32) * a
-ao = np.clip((yy - (HORIZON - 70)) / 70, 0, 1) ** 2 * 0.10  # soft shade where wall meets counter
-wall *= (1 - ao)[..., None]
-
-rng = np.random.default_rng(3)
-def noise(sd, blur):
-    n = Image.fromarray(np.uint8(np.clip(128 + rng.normal(0, sd, (H, W)), 0, 255))).filter(ImageFilter.GaussianBlur(blur))
-    return np.asarray(n, np.float32) - 128
+W, H = 1080, 1920
+BACK, FRONT = 1180, 1400  # counter back edge (meets wall) / lit front edge
 
 
-speck = noise(22, 1.0) * 0.35 + noise(60, 9) * 0.5 + noise(90, 28) * 0.6  # stone-look grain + mottling
-depth = np.clip((yy - HORIZON) / (H - HORIZON), 0, 1)
-counter = (150 + 26 * (1 - depth) ** 2 - 8 * ((xx - W * .5) / W) ** 2 * 4 + speck)[..., None] * np.array([1.0, 1.003, 1.012])[None, None]
-out = np.where((yy >= HORIZON)[..., None], counter, wall)
-edge = np.abs(yy - HORIZON) < 2  # crisp back edge of the counter
-out[edge] = out[edge] * 0.9
-img = Image.fromarray(np.uint8(np.clip(out, 0, 255)))
-img.filter(ImageFilter.GaussianBlur(4.6)).save(f"{S}/steals_plate.png")
-print("plate ok", HORIZON)
+def plate():
+    wl = wall(W, BACK + 40, seed=21)
+    yy = np.arange(wl.shape[0], dtype=np.float32)
+    wl *= (1 - .10 * np.clip((yy - (BACK - 70)) / 110, 0, 1))[:, None, None]  # contact shade above counter
+    wl = lens_blur(wl, 6)
+    sc = np.zeros((H, W, 3), np.float32)
+    sc[:BACK + 40] = wl
+    rng = np.random.default_rng(7)
+    ct = FRONT - BACK
+    t = np.linspace(0, 1, ct)[:, None, None]
+    top = np.array([176, 177, 180], np.float32) * (1 - t) + np.array([156, 157, 160], np.float32) * t
+    mirror = ndimage.gaussian_filter(wl[BACK - ct:BACK][::-1], (6, 6, 0))  # soft glow of the wall in the laminate
+    top = top * np.ones((1, W, 1))
+    top = top * (1 - .3 * (1 - t) ** 2) + mirror * .3 * (1 - t) ** 2
+    top = top * np.linspace(1.03, .95, W)[None, :, None]
+    top += ndimage.gaussian_filter(rng.normal(0, 5, (ct, W)), .7)[..., None]
+    top += ndimage.gaussian_filter(rng.normal(0, 30, (ct, W)), (3, 40))[..., None] * .5
+    top *= (1 - .18 * np.exp(-np.arange(ct) / 10))[:, None, None]
+    sc[BACK:FRONT] = top
+    sc[FRONT:FRONT + 5] = np.array([208, 209, 211])
+    sc[FRONT + 5:FRONT + 9] = np.array([120, 120, 122])
+    fh = H - FRONT - 9
+    cab = np.array([26, 26, 28], np.float32) + 14 * np.exp(-np.linspace(0, 4, fh))[:, None, None]
+    sc[FRONT + 9:] = cab * np.ones((1, W, 1)) * np.linspace(1.08, .9, W)[None, :, None]
+    gy = 1700  # drawer gap
+    sc[gy:gy + 3] = np.array([8, 8, 9])
+    sc[gy + 3:gy + 5] = np.array([58, 58, 60])
+    return Image.fromarray(np.clip(sc, 0, 255).astype(np.uint8))
+
+
+if __name__ == "__main__":
+    plate().save(f"{S}/steals_plate.png")
+    print("plate ok", BACK, FRONT)

@@ -1,6 +1,7 @@
-"""Music for Beauty Steals 75% off reel (adapted from the Lorne highlight beds; only F_funk is muxed):
+"""Music for the Beauty Steals 75% off reel (copied from fola_ff_versions/B_showcase; only E_lofi is used):
 92 BPM, Am7-Dm7-G7-Cmaj7 (own composition), drum kit on channel 10.
-F_funk (clav + slap bass, pop kit). Final Cmaj7 + crash rings from END_BEAT (the CTA shot)."""
+E_lofi: soft EP, swung hats, no snare backbeat until bar 3.
+Final Cmaj7 rings from the END beat (CTA shot)."""
 import subprocess
 import sys
 
@@ -11,7 +12,7 @@ import os
 BPM, TPB = 92, 480
 END = float(os.environ.get("END_BEAT", "26.5"))
 CH = [(45, [57, 60, 64, 67]), (50, [57, 60, 62, 65]), (43, [55, 59, 62, 65]), (48, [55, 59, 64, 67])]
-OPTS = {"F_funk": (7, 36, 0.0, True)}
+OPTS = {"E_lofi": (4, 32, 0.12, False)}
 
 
 def build(name, cprog, bprog, swing, backbeat):

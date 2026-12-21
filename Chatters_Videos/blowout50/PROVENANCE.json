@@ -1,13 +1,29 @@
 {
  "offer": "chatters.ca homepage 2026-12-21: 'Good Hair Days for $50', '$50 Blowout & Treatment', 'Limited time offer', 'Select stylists only', 'earn points on your service'. No end date published. Confirm Lawson Heights participation and which stylists before posting.",
  "stock": [
-  {"id": "313935132", "use": "brushing glossy copper hair, soft white background", "url": "https://stock.adobe.com/313935132"},
-  {"id": "2081940790", "use": "glossy straight hair, back view (background replaced)", "url": "https://stock.adobe.com/2081940790"},
-  {"id": "1677054804", "use": "hand through shiny hair, back view (background replaced)", "url": "https://stock.adobe.com/1677054804"},
-  {"id": "1358036619", "use": "two champagne flutes, gold bokeh (CTA)", "url": "https://stock.adobe.com/1358036619"}
+  {
+   "id": "2081940790",
+   "use": "glossy straight hair, back view (background replaced)",
+   "url": "https://stock.adobe.com/2081940790"
+  },
+  {
+   "id": "1677054804",
+   "use": "hand through shiny hair, back view (background replaced)",
+   "url": "https://stock.adobe.com/1677054804"
+  }
  ],
  "stock_source": "Adobe Stock, free, isGenTech=false. No faces.",
- "licensed_not_used": ["416724532 (window in background)", "416749132 (mirror, wall notices, second person)", "1079386497 (brown table/curtains)", "922744578 (face)", "753675834 (mirror, people)", "1645079552 (face)"],
+ "licensed_not_used": [
+  "416724532 (window in background)",
+  "416749132 (mirror, wall notices, second person)",
+  "1079386497 (brown table/curtains)",
+  "922744578 (face)",
+  "753675834 (mirror, people)",
+  "1645079552 (face)",
+  "313935132 (cut in review: different person, warm tones, no dryer)",
+  "1358036619 (cut in review: champagne CTA read as stock)"
+ ],
  "background": "Hair shots cut out (rembg u2net + u2net_human_seg) and set on a rebuilt soft-focus plate of the real Lawson Heights 'happy' wall (make_plate.py; lettering cut from lorne_perm_trend/src and asma_before_after/src/after1.jpg).",
- "music": "F_funk, original composition (build_music.py), CTA crash on beat 24."
+ "music": "F_funk, original composition (build_music.py), CTA crash on beat 10.",
+ "edit_notes": "v2 after review 2026-12-21: only hand-free/arm-free moments (1677054804 cropped past stylist arm; 2081940790 at 9.15 s, 0.45x from 60 fps); mask eroded 1 px; clean-frame reference mask on the reveal; dark ink type with soft white glow, no scrims; CTA on the happy wall with black logo."
 }
