@@ -24,6 +24,6 @@
   "1358036619 (cut in review: champagne CTA read as stock)"
  ],
  "background": "Hair shots cut out (rembg u2net + u2net_human_seg) and set on a rebuilt soft-focus plate of the real Lawson Heights 'happy' wall (make_plate.py; lettering cut from lorne_perm_trend/src and asma_before_after/src/after1.jpg).",
- "music": "F_funk, original composition (build_music.py), CTA crash on beat 10.",
+ "music": "Adobe Stock audio 513024601 'Fashion Show (Loop 2)' (free, isGenTech=false, licensed 2026-12-21), mux_stock.py: strong downbeat aligned to the CTA cut, 1.4 s fade, -14 LUFS. Replaced the synthesized bed after user feedback 'Better music'.",
  "edit_notes": "v2 after review 2026-12-21: only hand-free/arm-free moments (1677054804 cropped past stylist arm; 2081940790 at 9.15 s, 0.45x from 60 fps); mask eroded 1 px; clean-frame reference mask on the reveal; dark ink type with soft white glow, no scrims; CTA on the happy wall with black logo."
 }
