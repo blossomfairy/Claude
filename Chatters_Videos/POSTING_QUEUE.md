@@ -36,3 +36,6 @@ Test: #1 (Marina, before first) and #2 (Asma, after first) are the hook test. Lo
 - Kept: all cuts (20-26 s), SILENT versions, dates. Max 5 hashtags confirmed. Reels series linking removed (28 Oct 2026): don't plan "Part 1/2".
 - #1-3 were due Nov 24-28: if already posted, leave them.
 - Dec 1 clashes with Seniors Day: put Seniors Day in a story, not a second reel.
+| 22 | Mon Dec 21 eve or Tue Dec 22 a.m. (confirm LH runs it + which stylists) | $50 Blowout & Treatment "Good Hair Days" reel (chatters.ca promo) | `blowout50/` | F_funk | `caption.txt` + `first_comment.txt` |
+| 23 | Tue Dec 22 | Olaplex Jumbo Bottles up to 30% off — feed + story (online offer) | `olaplex_jumbo_post/` | — | `caption.txt` + `first_comment.txt` |
+| 24 | Wed Dec 23 | Beauty Steals 75% off reel (online, chatters.ca/75-off) | `steals75/` | F_funk | `caption.txt` + `first_comment.txt` |

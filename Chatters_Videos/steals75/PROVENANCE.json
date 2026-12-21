@@ -1,0 +1,15 @@
+{
+ "offer": "Beauty Steals 75% Off! - chatters.ca homepage banner -> https://chatters.ca/75-off (category uid Njg5OA==), verified 2026-12-21. Every product used showed final price = 25% of regular price and IN_STOCK that day. Online offer; no prices or end dates shown (none published).",
+ "products": [
+  "INTELLIGENT NUTRIENTS Bell-curve Curl Cream", "INTELLIGENT NUTRIENTS Pure Plenty Nourishing Scalp Serum",
+  "ETHIQUE BEAUTY Repairing Solid Shampoo Bar", "ETHIQUE BEAUTY Purple Solid Shampoo Bar",
+  "FANOLA No Yellow Mask", "FANOLA Thermo Protective Cream",
+  "LAKME Teknia Organic Balance Oil", "LAKME Teknia Frizz Control Cream"
+ ],
+ "packshots": "Official chatters.ca product images (catalog/product/2/9/298011083-2_1, 298011081-1_1, 298011313-1, 298011323-1, 298011129-1_2, 298011183-1, 298011135-1, 298011139-1), cut out with rembg u2net. Checked: no faces/people. Kept in the scratchpad, not in the public repo.",
+ "set": "make_plate.py: real Chatters Lawson Heights 'happy' wall lettering cut from in-house footage (lorne_perm_trend/src/lorne_ask_a_stylist.mp4, t=1 s), re-laid in the wall's staggered pattern on neutral white, soft focus; grey stone-look station counter (as in gabby_colour_cut_style/src/p1.jpg). No windows, no brown/beige, no mirrors.",
+ "stock": "none",
+ "people": "none (no faces, no stock people)",
+ "music": "F_funk, original MIDI composition (build_music.py, copied from blowout50), END_BEAT=30 = CTA.",
+ "note": "Products composited onto the plate (not photographed in salon); caption avoids saying they are on our counter."
+}
