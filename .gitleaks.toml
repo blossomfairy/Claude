@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "claude-colab-connection-string"
+description = "claude-colab connection string (full remote control of a Colab machine)"
+regex = '''cc://[0-9a-f]{32,}:[A-Za-z0-9_\-]{40,}={0,2}@'''
+
+[allowlist]
+description = "Commits before this scan existed: leaked colab string expired (temporary tunnel, per-run key)"
+commits = ["30c0d388517b94885acd24f17d4c498a21f9a375"]
+# comp200 web app: localStorage key name, not a secret
+regexes = ['''inheritance-slow-v1''']
