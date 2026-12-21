@@ -1,0 +1,32 @@
+name: security
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan for leaked secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+  notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if a notebook was saved with outputs
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          bad = [str(p) for p in pathlib.Path('.').rglob('*.ipynb')
+                 if any(c.get('outputs') for c in json.load(open(p))['cells'])]
+          if bad:
+              sys.exit('Notebooks saved with outputs (may contain secrets). Clear all outputs first:\n' + '\n'.join(bad))
+          print('No notebook outputs committed.')
+          PY
