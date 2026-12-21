@@ -25,6 +25,9 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 19 | Thu Dec 24 (a.m.) + story Dec 25 | Merry Christmas, closed Fri Dec 25, open Sat Dec 26 10-6 (feed 4:5 + story) | `xmas_closed_post/` | image | `caption.txt` + `first_comment.txt` |
 | 20 | asap (confirm offer dates) | Gift sets "Buy 2, get 1 free*" (offer per salon; not on chatters.ca) | `giftsets_b2g1/` | A_celesta (Jingle Bells) | `caption.txt` + `first_comment.txt` |
 | 21 | asap, after #20 (confirm offer dates) | Holiday kits "Buy 2, get 1 free*" (offer per salon; not on chatters.ca) | `kits_b2g1/` | B_piano (Jingle Bells) | `caption.txt` + `first_comment.txt` |
+| 22 | Mon Dec 21 eve or Tue Dec 22 a.m. (confirm LH runs it + which stylists) | $50 Blowout & Treatment "Good Hair Days" reel (chatters.ca promo) | `blowout50/` | F_funk | `caption.txt` + `first_comment.txt` |
+| 23 | Tue Dec 22 | Olaplex Jumbo Bottles up to 30% off — feed + story (online offer) | `olaplex_jumbo_post/` | — | `caption.txt` + `first_comment.txt` |
+| 24 | Wed Dec 23 | Beauty Steals 75% off reel (online, chatters.ca/75-off) | `steals75/` | F_funk | `caption.txt` + `first_comment.txt` |
 
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 
@@ -36,6 +39,3 @@ Test: #1 (Marina, before first) and #2 (Asma, after first) are the hook test. Lo
 - Kept: all cuts (20-26 s), SILENT versions, dates. Max 5 hashtags confirmed. Reels series linking removed (28 Oct 2026): don't plan "Part 1/2".
 - #1-3 were due Nov 24-28: if already posted, leave them.
 - Dec 1 clashes with Seniors Day: put Seniors Day in a story, not a second reel.
-| 22 | Mon Dec 21 eve or Tue Dec 22 a.m. (confirm LH runs it + which stylists) | $50 Blowout & Treatment "Good Hair Days" reel (chatters.ca promo) | `blowout50/` | F_funk | `caption.txt` + `first_comment.txt` |
-| 23 | Tue Dec 22 | Olaplex Jumbo Bottles up to 30% off — feed + story (online offer) | `olaplex_jumbo_post/` | — | `caption.txt` + `first_comment.txt` |
-| 24 | Wed Dec 23 | Beauty Steals 75% off reel (online, chatters.ca/75-off) | `steals75/` | F_funk | `caption.txt` + `first_comment.txt` |
