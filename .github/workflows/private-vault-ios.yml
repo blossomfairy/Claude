@@ -1,0 +1,64 @@
+name: Private Vault iPhone build
+
+on:
+  push:
+    branches: [claude/ios-intel-build]
+    paths:
+      - 'private-vault-ios/**'
+      - '.github/workflows/private-vault-ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Intel hosts: the arm64 pool had no capacity on 2026-12-22.
+        os: [macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: private-vault-ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build unsigned app for iPhone
+        run: |
+          set +e
+          xcodebuild -version
+          xcodebuild build -project PrivateVault.xcodeproj -scheme PrivateVault -configuration Release \
+            -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > build.log 2>&1
+          rc=$?
+          tail -n 60 build.log
+          if [ $rc -ne 0 ]; then
+            msg=$(grep -E 'error:' build.log | sed "s|$PWD/||g" | sort -u | head -40 | python3 -c "import sys;print(sys.stdin.read().replace('%','%25').replace('\n','%0A'))")
+            echo "::error title=Compile errors::${msg:-no error lines, see log}"
+          fi
+          exit $rc
+      - name: Unit tests (simulator)
+        continue-on-error: true
+        run: |
+          set +e
+          DEST=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -project PrivateVault.xcodeproj -scheme PrivateVault -destination "id=$DEST" CODE_SIGNING_ALLOWED=NO > test.log 2>&1
+          rc=$?
+          tail -n 60 test.log
+          msg=$(grep -E 'error:|Executed [0-9]+ test|TEST (SUCC|FAIL)' test.log | sed "s|$PWD/||g" | sort -u | head -40 | python3 -c "import sys;print(sys.stdin.read().replace('%','%25').replace('\n','%0A'))")
+          echo "::notice title=Unit tests rc=$rc::${msg:-no summary, see log}"
+          exit $rc
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PrivateVault.app Payload/
+          zip -qry PrivateVault-unsigned.ipa Payload
+          echo "::notice title=IPA sha256::$(shasum -a 256 PrivateVault-unsigned.ipa)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrivateVault-iOS-unsigned-${{ matrix.os }}
+          path: private-vault-ios/PrivateVault-unsigned.ipa
+          if-no-files-found: error
