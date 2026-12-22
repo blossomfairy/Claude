@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Private Vault</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="screen-loading" class="center"><p>Loading…</p></main>
+
+<main id="screen-setup" class="center" hidden>
+  <form id="setup-form" class="card" autocomplete="off">
+    <h1>Create your vault</h1>
+    <p>Choose a password. Everything you add is encrypted with it on this PC.</p>
+    <label for="setup-pw">Password</label>
+    <input id="setup-pw" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024" required>
+    <label for="setup-pw2">Repeat password</label>
+    <input id="setup-pw2" type="password" autocomplete="new-password" spellcheck="false" maxlength="1024" required>
+    <p id="setup-rule" class="hint">At least 10 characters. A few random words work well.</p>
+    <p class="warn">There is no password reset. If you forget this password, the vault cannot be opened by anyone.</p>
+    <p id="setup-os" class="hint" hidden>This vault will also be tied to your user account on this computer: a copy of its folder cannot be opened anywhere else, even with the password.</p>
+    <p id="setup-error" class="error" role="alert"></p>
+    <button id="setup-go" type="submit" class="primary">Create vault</button>
+  </form>
+</main>
+
+<main id="screen-unlock" class="center" hidden>
+  <form id="unlock-form" class="card" autocomplete="off">
+    <h1>Private Vault</h1>
+    <p>Locked. Enter your password.</p>
+    <label for="unlock-pw">Password</label>
+    <input id="unlock-pw" type="password" autocomplete="off" spellcheck="false" maxlength="1024" required>
+    <p id="unlock-error" class="error" role="alert"></p>
+    <button id="unlock-go" type="submit" class="primary">Unlock</button>
+    <button id="unlock-wipe" type="button" class="link danger">Wipe vault…</button>
+  </form>
+</main>
+
+<main id="screen-vault" hidden>
+  <header class="bar">
+    <button id="btn-import" type="button" class="primary">Add photos / videos</button>
+    <label class="check" title="Originals are overwritten and deleted after the encrypted copy is verified. SSDs and cloud-synced folders (OneDrive) may still keep copies.">
+      <input id="chk-remove" type="checkbox"> Remove originals after import
+    </label>
+    <button id="btn-camera" type="button">Camera</button>
+    <button id="btn-share" type="button">Sharing</button>
+    <span id="status" class="status" role="status"></span>
+    <span class="spacer"></span>
+    <button id="btn-wipe" type="button" class="danger">Wipe vault…</button>
+    <button id="btn-lock" type="button">Lock</button>
+  </header>
+  <p id="remove-note" class="note" hidden>Originals will be overwritten and deleted (not sent to the Recycle Bin) once each encrypted copy has been re-read and verified. This is best effort: SSDs, backups and cloud-synced folders such as OneDrive can still hold older copies. Delete those yourself.</p>
+  <p id="empty" class="empty" hidden>The vault is empty. Add photos or videos to encrypt them.</p>
+  <section id="grid" class="grid" aria-label="Vault items"></section>
+</main>
+
+<div id="viewer" class="overlay" hidden>
+  <header class="bar">
+    <span id="viewer-name" class="name"></span>
+    <span class="spacer"></span>
+    <button id="viewer-send" type="button">Send to contact…</button>
+    <button id="viewer-delete" type="button" class="danger">Delete</button>
+    <button id="viewer-close" type="button">Close</button>
+  </header>
+  <div id="viewer-stage" class="stage"></div>
+</div>
+
+<div id="camera" class="overlay" hidden>
+  <header class="bar">
+    <span id="cam-title" class="name">Camera</span>
+    <span id="cam-status" class="status" role="status"></span>
+    <span class="spacer"></span>
+    <label class="check cam-only" title="The microphone is used only while a recording with sound is running."><input id="cam-sound" type="checkbox"> Record sound</label>
+    <button id="cam-photo" type="button" class="primary cam-only" disabled>Take photo</button>
+    <button id="cam-rec" type="button" class="cam-only" disabled>Record video</button>
+    <button id="cam-close" type="button">Close</button>
+  </header>
+  <div id="cam-stage" class="stage"></div>
+  <p class="note cam-only">Photos and videos go straight into the vault, encrypted. Nothing is saved anywhere else.</p>
+</div>
+
+<div id="share" class="overlay" hidden>
+  <header class="bar">
+    <span class="name">Sharing</span>
+    <span id="share-msg" class="status" role="status"></span>
+    <span class="spacer"></span>
+    <button id="share-receive" type="button" class="primary">Receive a package…</button>
+    <button id="share-close" type="button">Close</button>
+  </header>
+  <div class="panes">
+    <section class="pane">
+      <h2>My vault code</h2>
+      <p id="share-warning" class="error" role="alert" hidden></p>
+      <p class="hint">Show this QR code (or send the code) to the person you want to exchange photos with. It contains only public keys.</p>
+      <canvas id="my-qr" class="qr" width="10" height="10"></canvas>
+      <label for="my-name">Name shown to your contacts</label>
+      <p id="name-hint" class="warn" hidden>Your vault still has the default name. Choose a name so your contacts can tell your vault apart from other PC vaults.</p>
+      <div class="row-inline"><input id="my-name" type="text" maxlength="64" autocomplete="off" spellcheck="false"><button id="my-name-save" type="button">Save name</button></div>
+      <label for="my-code">Vault code</label>
+      <textarea id="my-code" class="code-text" readonly rows="4"></textarea>
+      <div class="row-inline"><button id="my-save" type="button">Save as .pvid file…</button></div>
+    </section>
+    <section class="pane">
+      <h2>Contacts</h2>
+      <p id="contacts-empty" class="hint">No contacts yet.</p>
+      <ul id="contacts" class="contacts"></ul>
+      <h2>Add a contact</h2>
+      <label for="add-text">Their vault code</label>
+      <textarea id="add-text" class="code-text" rows="4" placeholder="PVID1:…" spellcheck="false"></textarea>
+      <div class="row-inline">
+        <button id="add-check" type="button">Check code</button>
+        <button id="add-scan" type="button">Scan QR with camera</button>
+        <button id="add-file" type="button">Open .pvid file…</button>
+      </div>
+      <div id="add-confirm" class="confirm" hidden>
+        <p>Vault: <b id="add-name"></b></p>
+        <p>Safety code:</p>
+        <p id="add-code" class="safety"></p>
+        <p class="warn">Compare this code with the one on the other person's screen, in person or on a voice call you trust. Only if every digit matches, confirm. Never confirm a code you only received in the same message as the vault code.</p>
+        <label for="add-label">Save this contact as</label>
+        <input id="add-label" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+        <div class="row-inline"><button id="add-yes" type="button" class="primary">The codes match – add contact</button><button id="add-no" type="button">Cancel</button></div>
+      </div>
+      <p id="add-error" class="error" role="alert"></p>
+    </section>
+  </div>
+</div>
+
+<div id="picker" class="overlay modal" hidden>
+  <div class="card" role="dialog" aria-modal="true">
+    <p id="picker-text">Send to which contact? The encrypted package can be opened only by that vault.</p>
+    <div id="picker-list" class="picker-list"></div>
+    <div class="row"><button id="picker-cancel" type="button">Cancel</button></div>
+  </div>
+</div>
+
+<div id="modal" class="overlay modal" hidden>
+  <div class="card" role="dialog" aria-modal="true">
+    <p id="modal-text"></p>
+    <input id="modal-input" type="text" autocomplete="off" spellcheck="false" hidden>
+    <div class="row">
+      <button id="modal-cancel" type="button">Cancel</button>
+      <button id="modal-ok" type="button" class="danger">OK</button>
+    </div>
+  </div>
+</div>
+<div id="pwmodal" class="overlay modal" hidden>
+  <form id="pw-form" class="card" role="dialog" aria-modal="true">
+    <p id="pw-text"></p>
+    <input id="pw-input" type="password" autocomplete="off">
+    <p id="pw-error" class="error" role="alert"></p>
+    <div class="row">
+      <button id="pw-cancel" type="button">Cancel</button>
+      <button id="pw-ok" type="submit" class="primary">OK</button>
+    </div>
+  </form>
+</div>
+<script src="/vendor/qrcode.js"></script>
+<script src="/vendor/jsQR.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
