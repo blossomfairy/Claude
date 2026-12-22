@@ -1,0 +1,12 @@
+# Agent 8 — "The Documentary"
+- Concept: the site plays like a short industrial documentary. Near-black page, 2.39:1 letterboxed frames with subtitle captions, chapter cards ("Chapter 1 — The work"), sparse timecode labels, slow fade-in on scroll. Copy stays plain about services.
+- Fonts (Google): Red Hat Display (titles), Red Hat Text (body).
+- Palette: black #000 bars, page #11100e, warm off-white #ece5d8, muted #a9a195, one tungsten amber #c8954a used sparingly.
+- Video: 80499855 (home hero), 511392349 (home Chapter 1), 213458434 (about, services hero). Muted loops with posters, preload="metadata", they play only while in view (IntersectionObserver), have a Play/Pause button and never autoplay under prefers-reduced-motion.
+- Stills: 1897341721, 356133952, 474989378, 1244517052, 619503244, plus 717855172, 1869476040, 208120293, 294087621 for the service sections. Logo appears on an off-white "end slate" in the footer.
+- Pages: index.html, about.html, services.html (#mechanical #piping #install #project-management #maintenance #construction #consulting), contact.html (the form is not connected and tells visitors to email info@tripleaec.com).
+- Files: styles.css, site.js, shots/*-desktop.jpg
+- Full site (13 pages): index, about, services, contact, mechanical-engineering, piping-engineering, design-install-commission, project-management, maintenance, construction, business-consulting, industries, 404.
+- Nav: Home / About / Services / Industries / Contact (identical on all pages). Service pages have a "reel" sub-nav strip of all 7 services, breadcrumb, 3 chapters (full scope, how we work, related) and a CTA to contact.html?topic=<slug> (site.js preselects the service).
+- Service-page stills: 271112819, 1236611716, 1875110596, 577107042, 524359974, 733933432, 139707336, 329693781, 579069995, 450942442, 348206801, 286622406, 650270831, 498471228. Industries: video 683142399 + 236137150, 192252387, 715342917. 404: 537718542.
+- Footer now lists all service pages plus Industries.
