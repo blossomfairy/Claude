@@ -17,6 +17,9 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: PrivateVault
+    scheme:
+      testTargets:
+        - PrivateVaultTests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.privatevault.PrivateVault
