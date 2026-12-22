@@ -1,0 +1,57 @@
+{
+ "source": "Adobe Stock via Adobe for creativity connector, pricing=free, isGenTech=false (not AI-generated)",
+ "licensed": "2026-12-13",
+ "assets": [
+  {
+   "id": "308853494",
+   "title": "Young woman with shopping bags at shopping mall, Christmas sale concept",
+   "url": "https://stock.adobe.com/308853494"
+  },
+  {
+   "id": "399372360",
+   "title": "Happy family members shopping in the mall for Christmas",
+   "url": "https://stock.adobe.com/399372360"
+  },
+  {
+   "id": "549330107",
+   "title": "Hands tie a gift wrapping bow",
+   "url": "https://stock.adobe.com/549330107"
+  }
+ ],
+ "also_licensed_unused": [
+  "1645079552",
+  "367512148",
+  "495136830",
+  "526166758",
+  "707204899",
+  "739159066",
+  "756000172"
+ ],
+ "note": "Stock (3 mall/gift shots) are models: never caption as Chatters clients or stylists. All salon shots are real Chatters Lawson Heights footage. Raw 4K stock kept out of the public repo.",
+ "real_footage": [
+  {
+   "file": "src/hiring_ig.mp4",
+   "what": "Chatters Lawson Heights hiring reel (user upload 2026-12-13): empty styling station + chair, red-hair blow-dry. Burned captions, IG handle and the mirror's waxing-offer sign cropped out."
+  },
+  {
+   "file": "src/afia_wash_blowout_ig.mp4",
+   "what": "Afia's wash + blowout reel: rinse at the bowl, hands + hair only."
+  },
+  {
+   "file": "src/marina_curls_ig.mp4",
+   "what": "Marina's curly cut reel (user upload 2026-12-13): cutting shot, client's face left of the crop."
+  },
+  {
+   "file": "../asma_xmas_before_after/src/after_video.mp4",
+   "what": "Asma's finished curls, back view, salon stations behind (15-17 s and 20-25 s have no faces)."
+  },
+  {
+   "file": "../rose_layers_trend/src/after_video.mov",
+   "what": "Rose's layered cut, back view (4K)."
+  },
+  {
+   "file": "src_flyer_WrappedInBeauty.jpg",
+   "what": "chatters.ca/flyer 'Wrapped in Beauty' panel (user screenshot). No flash sale per the user."
+  }
+ ]
+}
