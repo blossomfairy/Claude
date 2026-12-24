@@ -28,6 +28,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 22 | Mon Dec 21 eve or Tue Dec 22 a.m. (confirm LH runs it + which stylists) | $50 Blowout & Treatment "Good Hair Days" reel (chatters.ca promo), v2 10.4 s after review | `blowout50/` | Stock: Fashion Show | `caption.txt` + `first_comment.txt` |
 | 23 | Tue Dec 22 | Olaplex Jumbo Bottles up to 30% off — feed + story (online offer) | `olaplex_jumbo_post/` | — | `caption.txt` + `first_comment.txt` |
 | 24 | Wed Dec 23 | Beauty Steals 75% off reel (online, chatters.ca/75-off) | `steals75/` | Stock: Dance Pop Party | `caption.txt` + `first_comment.txt` |
+| 25 | Sat Dec 26 a.m. (Boxing Day; confirm in-salon pricing at LH) | Boxing Week 30% off reel: Redken, Biolage, Matrix, Goldwell, DesignMe (chatters.ca banners, regular sizes only; 1 L not discounted) | `boxing30/` | Stock: Groovy Hip-Hop | `caption.txt` + `first_comment.txt` |
 
 October deliverables (Lorne cut/perm/style + carousel, Rose layers, reviews set, They-listen carousel/stories, Gabby intro, Afia blowout, Seniors Day v7, silent-service FINAL) are on Google Drive in `Chatters Lawson Heights\2026-10\`; slot them between these on Mon/Wed/Fri as carousels and stories.
 

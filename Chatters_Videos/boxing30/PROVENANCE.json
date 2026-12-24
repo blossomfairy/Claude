@@ -1,0 +1,7 @@
+{
+ "offer": "chatters.ca homepage 2026-12-24: brand banners (Redken, Biolage, Matrix, Goldwell, DesignMe) '30% off* Limited time offer'; footer '*Exclusions apply'. Banner files named 'boxingweek'. No end date published. Prices verified via chatters.ca GraphQL 2026-12-24 on the sizes shown: Redken All Soft Shampoo 300 ml $30->$21, Biolage Color Last Shampoo 400 ml $34->$23.80, Matrix Mega Sleek Shampoo 300 ml $26->$18.20, Goldwell Dualsenses Color Brilliance Shampoo 300 ml $26->$18.20, DesignMe Puff.Me Volumizing Mousse 250 ml $36->$25.20. The 1 L sizes are full price, so none are shown. Online pricing; confirm in-salon pricing at Lawson Heights before posting.",
+ "products": "Official chatters.ca packshots of the sizes on sale, cut out with rembg (scratchpad only, never committed). Heights estimated from pack sizes (see CM in build_video.py).",
+ "set": "steals75 plate: rebuilt Lawson Heights 'happy' wall + station counter (steals75/make_plate.py).",
+ "stock_video": [],
+ "music": "Adobe Stock audio 481021430 'Groovy Hip-Hop' (free, isGenTech=false, licensed 2026-12-21), mux_stock.py: strong downbeat aligned to the CTA cut, 1.4 s fade, -14 LUFS."
+}
