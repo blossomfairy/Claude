@@ -1,0 +1,17 @@
+{
+  "reel": "CHATTERS_bw_v1 - Boxing Week 30% off, concept: the chatters.ca banner comes to life",
+  "music": {"source": "Adobe Stock", "id": "429390565", "title": "Vlog Future Bass", "license": "free, licensed",
+            "tempo_bpm": 143.55, "track_start_s": 35.28, "downbeat_on_cta_s": 15.87, "loudness": "-13.8 LUFS / -5.2 dBTP"},
+  "stock_images": [],
+  "products": "official chatters.ca packshots (cut-outs kept in scratchpad only), true relative scale from real heights",
+  "design_reference": "chatters.ca homepage Boxing Week banners (boxingweek cardlist images): gradient, red sampled RGB(201,36,52), 30% OFF*, LIMITED TIME OFFER, red strip with sparkles",
+  "fonts": "house: Montserrat (stand-in for Gilroy), Playfair Display, Great Vibes; house logo black/white",
+  "facts_used": [
+    "Homepage banners Redken, Biolage, Matrix, Goldwell, DesignMe: 30% OFF* + LIMITED TIME OFFER, *Exclusions apply (checked 2026-12-24)",
+    "Regular sizes on sale: Redken All Soft Shampoo 300 ml, Biolage Color Last Shampoo 400 ml, Matrix Mega Sleek Shampoo 300 ml, Goldwell Dualsenses Color Brilliance Shampoo 300 ml, DesignMe Puff.Me Volumizing Mousse 250 ml",
+    "No 1 L sizes shown; no prices, no end date on screen",
+    "Pack sub-lines: for dry, brittle hair / for colour-treated hair / smoothing, for frizzy hair / for fine to medium hair / whip it up",
+    "CTA: Shop at chatters.ca, Chatters Lawson Heights 306-931-3010, Lawson Heights Mall, Saskatoon, Limited time offer. Exclusions apply."
+  ],
+  "build": ["build_video.py (frames -> CHATTERS_bw_v1_SILENT.mp4)", "mux_stock.py SILENT 429390565.wav 15.874 OUT"]
+}
