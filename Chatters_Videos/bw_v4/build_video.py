@@ -22,7 +22,7 @@ import house_titles as ht  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 B = 60 / 112
-TX = 465            # text/product centre: right ~15 % (IG buttons) stays clear
+TX = 540            # true frame centre (user: nothing shifted left)
 INK, GREY, RED = (28, 28, 31), (92, 92, 97), (178, 34, 40)
 WALL = (236, 238, 239)
 FRONT_EDGE = 1558   # marble front lip (make_plate.py)
@@ -84,7 +84,8 @@ SOLOS = [  # (cut, brand, name, pack sub-line)
 K, BASE = 25.0, 1362
 # styled cluster beside the towels, left -> right: (cut, base, scale, gap to the next pack); lower base = nearer
 CLUSTER = [("designme", BASE, 1.0, -16), ("biolage", BASE - 38, .97, -14), ("matrix", BASE - 4, 1.0, -8), ("redken", BASE, 1.0, 0)]
-GX, x = {}, 345
+_w = [cut(n).width * CM[n] * K * sc / cut(n).height + gap for n, _, sc, gap in CLUSTER]
+GX, x = {}, TX - sum(_w) / 2
 for n, bs, sc, gap in CLUSTER:
     GX[n] = (x, bs, sc)
     x += cut(n).width * CM[n] * K * sc / cut(n).height + gap

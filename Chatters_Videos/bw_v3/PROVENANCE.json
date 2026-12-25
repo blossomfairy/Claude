@@ -14,6 +14,7 @@
   "Pack depth: cylinder light falloff, slightly softened silhouette, extra tight occlusion line at the base; close-up stickers also wrap.",
   "Sweep re-graded to a cleaner, fresher blush (less grey at the top), lighter vignette.",
   " Rendered as 2 parallel segments, ffmpeg concat -c copy.",
-  "2026-12-25 rev 2: one brand removed (not sold at Lawson Heights); 4 brands remain. Timeline closed up to 42 beats = 17.38 s, CTA at 13.23 s (beat 32 = loop phrase downbeat), music start 13.233 s. Rows re-spaced for 4 with bigger packs (line-up 29 px/cm, hook 21 px/cm). Rendered as 2 parallel segments, concat -c copy."
+  "2026-12-25 rev 2: one brand removed (not sold at Lawson Heights); 4 brands remain. Timeline closed up to 42 beats = 17.38 s, CTA at 13.23 s (beat 32 = loop phrase downbeat), music start 13.233 s. Rows re-spaced for 4 with bigger packs (line-up 29 px/cm, hook 21 px/cm). Rendered as 2 parallel segments, concat -c copy.",
+  "2026-12-25 rev 3: composition centred on the true frame centre x=540 (replaces the right-15% rule, per user). Text centred on its ink bbox, logo on its alpha bbox, packs/rows/stickers on x=540; hook sticker's hover shadow offset made mostly vertical. Measured on rendered stills (|frame-plate|>45, cast-shadow rows excluded): every finished element L/R margin difference <=5 px; text spans x 175-908. Timing, music and start unchanged."
  ]
 }

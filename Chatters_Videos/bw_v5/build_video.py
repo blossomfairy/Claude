@@ -60,7 +60,14 @@ def text_el(text, fnt, xy, anchor="ls", fill=INK, glow=True, t_in=0.0, rise=22):
         ImageDraw.Draw(g).text(xy, text, font=fnt, fill=(255, 255, 255, 120), anchor=anchor)
         img.alpha_composite(g.filter(ImageFilter.GaussianBlur(9)))
     ImageDraw.Draw(img).text(xy, text, font=fnt, fill=fill + (255,), anchor=anchor)
-    return El(img, t_in, rise)
+    return centre_ink(El(img, t_in, rise), xy[0]) if anchor[0] == "m" else El(img, t_in, rise)
+
+
+def centre_ink(e, cx):
+    """Optical centring: put the visible ink (not the advance box) on cx."""
+    c = np.where((e.a[..., 3] > .5).any(0))[0]
+    e.x += round(cx - (e.x + (c.min() + c.max()) / 2))
+    return e
 
 
 def tracked(text, size, weight, x, y, anchor="l", spacing=.22, t_in=0.0, fill=INK):
@@ -75,11 +82,22 @@ def tracked(text, size, weight, x, y, anchor="l", spacing=.22, t_in=0.0, fill=IN
     for c in text:
         d.text((x0, y), c, font=f, fill=fill + (255,), anchor="ls")
         x0 += f.getlength(c) + sp
-    return El(img, t_in)
+    return centre_ink(El(img, t_in), x) if anchor == "m" else El(img, t_in)
+
+
+def ink_x(els):
+    xs = []
+    for e in els:
+        c = np.where((e.a[..., 3] > .5).any(0))[0]
+        xs += [e.x + c.min(), e.x + c.max()]
+    return min(xs), max(xs)
+
+
+NO_EL = False                      # measuring: render the bare set
 
 
 def comp(dst, el, a, dx=0.0, dy=0.0):
-    if a <= 0:
+    if a <= 0 or NO_EL:
         return
     x, y = int(round(el.x + dx)), int(round(el.y + dy))
     h, w = el.a.shape[:2]
@@ -176,13 +194,12 @@ HOOK_K = 32.0                      # px per cm in the hook; columns sized to eac
 
 def hook_columns():
     ws = [product(n, CM[n] * HOOK_K).width + 12 for n in ORDER]
-    pad = (918 - sum(ws)) / 2
-    xs, x = [], max(0.0, pad)
+    pad = (W - sum(ws)) / len(ws)        # full-width columns, equal padding -> packs evenly spaced, centred on 540
+    xs, x = [], 0.0
     for w in ws:
-        xs.append((x, x + w))
-        x += w
-    xs[0] = (0, xs[0][1])               # first column bleeds to the left edge
-    xs[-1] = (xs[-1][0], 918)
+        xs.append((x, x + w + pad))
+        x += w + pad
+    xs[-1] = (xs[-1][0], W)
     return xs
 
 
@@ -194,11 +211,11 @@ def shot_intro():
         x0, x1 = xs[i]
         cols.append((round(x0), round(x1), field(*FIELD[n])))
     top_bg = field((243, 243, 246), (243, 243, 246))
-    packs = [product_el(n, (xs[i][0] + xs[i][1]) / 2 + (6 if i == 0 else 0), CM[n] * HOOK_K, FIELD[n][0], FIELD[n][1], soft=.8)
+    packs = [product_el(n, (xs[i][0] + xs[i][1]) / 2, CM[n] * HOOK_K, FIELD[n][0], FIELD[n][1], soft=.8)
              for i, n in enumerate(ORDER)]
-    els = [text_el("Boxing Week", ht.script(128), (459, 290), "ms"),
-           text_el("30% OFF*", fitmin("30% OFF*", ht.serif, 260, 840), (459, 530), "ms"),
-           tracked("LIMITED TIME OFFER", 30, "SemiBold", 459, 625, "m", .3)]
+    els = [text_el("Boxing Week", ht.script(128), (540, 290), "ms"),
+           text_el("30% OFF*", fitmin("30% OFF*", ht.serif, 260, 840), (540, 530), "ms"),
+           tracked("LIMITED TIME OFFER", 30, "SemiBold", 540, 625, "m", .3)]
     CTOP = 690
 
     def render(t, g=0.0):
@@ -225,22 +242,23 @@ def shot_single(n, fade_in=False):
     wall, floor = FIELD[n]
     bg = field(wall, floor)
     brand, name, sub = INFO[n]
-    left = 72
     mf = ht.fit(brand, ht.serif, 200, 800)
-    mast = text_el(brand, mf, (left - 6, 420), "ls", t_in=.08)
+    mast = text_el(brand, mf, (540, 420), "ms", t_in=.08)
     mast_bottom = mast.y + mast.a.shape[0]                    # includes descenders (g) and glow
     hpx = min(CM[n] * 44, BASE - (mast_bottom + 60))          # clear space between masthead and cap
-    cx = 640
+    pw = product(n, hpx).width
+    col = [text_el("30%", ht.serif(178), (0, 1000), "ls", t_in=.30),
+           tracked("OFF*", 46, "SemiBold", 6, 1064, spacing=.32, t_in=.38),
+           text_el(name, fitmin(name, lambda s: ht.sans(s, "SemiBold"), 36, 400), (4, 1150), "ls", t_in=.50, rise=14),
+           text_el(sub, fitmin(sub, ht.script, 66, 400), (2, 1228), "ls", t_in=.58, rise=14)]
+    tx0, tx1 = ink_x(col)
+    gap = 60
+    L = 540 - (tx1 - tx0 + gap + pw) / 2                      # text column + pack balanced as one group on 540
+    for e in col:
+        e.x += round(L - tx0)
+    cx = L + (tx1 - tx0) + gap + pw / 2
     prod = product_el(n, cx, hpx, wall, floor)
-    avail = cx - product(n, hpx).width / 2 - left - 44
-    els = [
-        tracked("BOXING WEEK", 30, "SemiBold", left, 236, spacing=.34),
-        mast,
-        text_el("30%", ht.serif(178), (left - 4, 1000), "ls", t_in=.30),
-        tracked("OFF*", 46, "SemiBold", left + 2, 1064, spacing=.32, t_in=.38),
-        text_el(name, fitmin(name, lambda s: ht.sans(s, "SemiBold"), 36, avail), (left, 1150), "ls", t_in=.50, rise=14),
-        text_el(sub, fitmin(sub, ht.script, 66, avail), (left - 2, 1228), "ls", t_in=.58, rise=14),
-    ]
+    els = [tracked("BOXING WEEK", 30, "SemiBold", 540, 236, "m", .34), mast] + col
 
     def render(t):
         f = bg.copy()
@@ -270,7 +288,7 @@ def shot_lineup():
     fw = {n: product(n, CM[n] * k).width for n in front}
     gap = 34
     total = sum(fw.values()) + gap * 2
-    x = 470 - total / 2
+    x = 540 - total / 2
     fx = {}
     for n in front:
         fx[n] = x + fw[n] / 2
@@ -283,12 +301,12 @@ def shot_lineup():
         items.append(product_el(n, fx[n], CM[n] * k, wall, floor, base=1355, t_in=.30 + .12 * i, rise=40, soft=.85))
     sw = Image.new("RGBA", (W, H), (255, 255, 255, 0))
     for i, n in enumerate(ORDER):
-        x0 = 470 - len(ORDER) * 46 / 2 + 46 * i
+        x0 = 540 - (len(ORDER) * 46 - 6) / 2 + 46 * i
         ImageDraw.Draw(sw).rectangle((x0, 520, x0 + 40, 530), fill=FIELD[n][1] + (255,))
-    els = [text_el("Boxing Week", ht.script(110), (470, 300), "ms"),
-           text_el("All four, 30% off*", fitmin("All four, 30% off*", ht.serif, 116, 820), (470, 450), "ms", t_in=.12),
+    els = [text_el("Boxing Week", ht.script(110), (540, 300), "ms"),
+           text_el("All four, 30% off*", fitmin("All four, 30% off*", ht.serif, 116, 820), (540, 450), "ms", t_in=.12),
            El(sw, .25, 0),
-           tracked("LIMITED TIME OFFER · EXCLUSIONS APPLY", 28, "SemiBold", 470, 1440, "m", .14, t_in=.9)]
+           tracked("LIMITED TIME OFFER · EXCLUSIONS APPLY", 28, "SemiBold", 540, 1440, "m", .14, t_in=.9)]
 
     def render(t):
         f = bg.copy()
@@ -305,7 +323,7 @@ def shot_lineup():
 def shot_cta():
     wall, floor = (250, 250, 251), (238, 237, 241)
     bg = field(wall, floor, horizon=1330)
-    cx = 470
+    cx = 540
     lg = ht.logo("black", .56)
     lim = Image.new("RGBA", (W, H), (255, 255, 255, 0))
     lim.alpha_composite(lg, (round(cx - lg.width / 2), 250))
@@ -389,6 +407,18 @@ def frame(T):
 
 GRAIN = [np.random.default_rng(i).normal(0, 1.8, (H, W, 1)).astype(np.float32) for i in range(6)]
 PREV = [float(v) for v in os.environ.get("PREVIEW", "").split(",") if v]
+if os.environ.get("MEASURE"):      # ink bounds on settled rendered stills: pixels differing from the bare set by > 40
+    for name, a, b, r in shots:
+        T = b - .1
+        full = frame(T)
+        NO_EL = True
+        bare = frame(T)
+        NO_EL = False
+        cols = np.where((np.abs(full - bare).max(2) > 40).any(0))[0]
+        print(f"{name:9s} t={T:5.2f}  ink x {cols.min():4d}-{cols.max():4d}  margins L {cols.min():4d} R {W - 1 - cols.max():4d}"
+              f"  diff {abs(cols.min() - (W - 1 - cols.max())):3d}")
+        Image.fromarray(np.uint8(np.clip(full, 0, 255))).save(f"{S}/v5_meas_{name}.png")
+    sys.exit()
 if PREV:
     for v in PREV:
         Image.fromarray(np.uint8(np.clip(frame(v), 0, 255))).save(f"{S}/v5_prev_{v:.2f}.png")

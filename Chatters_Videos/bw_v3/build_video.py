@@ -22,7 +22,7 @@ import house_titles as ht  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 B = 60 / 145                     # track tempo: 32 beats = 13.24 s loop
-TX = 459                         # centre of the usable width (right 15 % kept clear)
+TX = 540                         # true frame centre (user request); ink bounds centred on it
 INK = (112, 18, 36)              # wine ink for type
 RED = (200, 39, 54)              # chatters.ca banner red, sampled
 SHADOW = (96, 34, 46)            # shadows are a deep rose, never grey, on pink paper
@@ -178,7 +178,7 @@ def wrap(st, x, axis, r):
     return Image.fromarray(np.uint8(np.clip(out, 0, 255)), "RGBA"), round(axis + X[0])
 
 
-def put_sticker(arr_img, d, cx, cy, rot, p, star=False, shadow_surface=SHADOW, cyl=None, hover=None):
+def put_sticker(arr_img, d, cx, cy, rot, p, star=False, shadow_surface=SHADOW, cyl=None, hover=None, sdx=.6):
     if p < -2:
         return
     sc, dr_, lift = slap_pose(p) if hover is None else hover
@@ -193,7 +193,7 @@ def put_sticker(arr_img, d, cx, cy, rot, p, star=False, shadow_surface=SHADOW, c
     sh = Image.new("L", (st.width + 2 * pad, st.height + 2 * pad), 0)
     sh.paste(st.getchannel("A").point(lambda v: v * (.45 if lift else .55)), (pad, pad))
     multiply_shadow(arr_img, (sh.filter(ImageFilter.GaussianBlur(bl)),
-                              (x + round(off * .6) - pad, y + round(off) - pad)), shadow_surface)
+                              (x + round(off * sdx) - pad, y + round(off) - pad)), shadow_surface)
     return st, (x, y)
 
 
@@ -262,7 +262,11 @@ class Frame:
         key = (s, fnt.path, fnt.size, y, x, fill, sc, anchor)
         if key not in _txt:
             lay = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-            ImageDraw.Draw(lay).text((x, y), s, font=fnt, fill=fill + (255,), anchor=anchor)
+            if anchor == "ms":   # centre the visible ink, not the advance box
+                l, _, r, _ = fnt.getbbox(s, anchor="ls")
+                ImageDraw.Draw(lay).text((x - (l + r) / 2, y), s, font=fnt, fill=fill + (255,), anchor="ls")
+            else:
+                ImageDraw.Draw(lay).text((x, y), s, font=fnt, fill=fill + (255,), anchor=anchor)
             if sc != 1:   # scale the rendered type about its centre (keeps the variable-font weight)
                 bb = lay.getbbox()
                 c = lay.crop(bb)
@@ -284,7 +288,8 @@ class Frame:
         lg = Image.fromarray(np.uint8(np.asarray(lg, np.float32) * [1, 1, 1, 1]), "RGBA")
         ink = Image.new("RGBA", lg.size, INK + (0,))
         ink.putalpha(lg.getchannel("A"))
-        pos = (round(TX - lg.width / 2), round(y))
+        bb = lg.getchannel("A").getbbox()
+        pos = (round(TX - (bb[0] + bb[2]) / 2), round(y))
         glow = Image.new("RGBA", (W, H), (255, 255, 255, 0))
         gl = Image.new("L", (W, H), 0)
         gl.paste(lg.getchannel("A").point(lambda v: v * .6), pos)
@@ -343,7 +348,7 @@ def render(f):
         fr.text("Boxing Week", ht.serif(128), 318)
         sp = pose(f, 2)                 # sticker hovers (readable) and slaps down on the first kick
         hov = None if sp >= -2 else (1.14, 5 + (seed % 2) * 2, 20 + (seed % 3) * 3)
-        put = put_sticker(fr.a, 420, TX, 680, -7, sp if sp >= -2 else 0, star=True, hover=hov)
+        put = put_sticker(fr.a, 420, TX, 680, -7, sp if sp >= -2 else 0, star=True, hover=hov, sdx=.1)
         fr._paste(*put)
         fr.text("LIMITED TIME OFFER", ht.sans(40, "ExtraBold"), 948, pop=pose(f, 3))
         fr.text("*Exclusions apply", ht.sans(26, "Medium"), 984, pop=pose(f, 3))

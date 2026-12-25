@@ -24,7 +24,7 @@ W, H, FPS = 1080, 1920, 30
 B = 60 / 143.5547            # one beat of the track
 N = round(42 * B * FPS)      # 42 beats = 17.55 s
 CTA = 32                     # beat of the CTA cut (music downbeat aligned here by mux_stock.py)
-TX = 470                     # content centre: right 15 % kept clear for IG buttons
+TX = 540                     # v1.2: everything centred on the true frame centre
 RED = (201, 36, 52)          # sampled from the banner strip and numerals (median of red pixels)
 INK, GREY = (34, 30, 31), (96, 84, 80)
 PEACH, CREAM = np.array([249, 226, 228.]), np.array([255, 249, 246.])  # blush edge, cream-white centre (v1.1: no beige)
@@ -186,6 +186,8 @@ def place_lockup(frame, b, cx, cy, s):
     L = lockup(b)
     if s != 1:
         L = L.resize((round(BW_ * s), round(BH_ * s)), Image.LANCZOS)
+    # while only "30" is built it sits centred on its own, then glides to make room for % and OFF*
+    cx += (LOCK_CX - (P3.getbbox()[0] + P0.getbbox()[2]) / 2) * s * (1 - eio(prog(b, 0.9, 2.6)))
     frame.alpha_composite(L, (int(round(cx - LOCK_CX * s)), int(round(cy - BH_ / 2 * s))))
 
 
@@ -275,7 +277,7 @@ def bottle_states(b):
                 st = (rx, ROW_BASE + (1 - rise) * 60, ROW_PX, ra)
             else:
                 k = eio(prog(b, 7.6, 9.2))
-                st = (lerp(rx, HERO[0], k), lerp(ROW_BASE, HERO[1], k), lerp(ROW_PX, HERO_PX, k), lerp(ra, HERO[2], k))
+                st = (lerp(rx, HX[n], k), lerp(ROW_BASE, HERO[1], k), lerp(ROW_PX, HERO_PX, k), lerp(ra, HERO[2], k))
         elif n == "designme":
             if b < 7.4:
                 rise = eo(prog(b, -0.3, 1.7))
@@ -285,10 +287,10 @@ def bottle_states(b):
                 st = (rx, ROW_BASE + k * 700, ROW_PX, ra + 4 * k)
             elif b < CTA - 0.4:
                 k = eback(prog(b, k0 - 0.2, k0 + 1.3), 1.0)
-                st = (lerp(-340, HERO[0], k), HERO[1], HERO_PX, lerp(26, HERO[2], k))
+                st = (lerp(-340, HX[n], k), HERO[1], HERO_PX, lerp(26, HERO[2], k))
             else:
                 k = eio(prog(b, CTA - 0.4, CTA + 1.2))
-                st = (lerp(HERO[0], rx, k), lerp(HERO[1], ROW_BASE, k), lerp(HERO_PX, ROW_PX, k), lerp(HERO[2], ra, k))
+                st = (lerp(HX[n], rx, k), lerp(HERO[1], ROW_BASE, k), lerp(HERO_PX, ROW_PX, k), lerp(HERO[2], ra, k))
         else:
             i = ORDER.index(n)
             if b < 7.4:
@@ -299,10 +301,10 @@ def bottle_states(b):
                 st = (rx, ROW_BASE + k * 700, ROW_PX, ra + 4 * k)
             elif b < k0 + 5.4:
                 k = eback(prog(b, k0 - 0.2, k0 + 1.3), 1.0)
-                st = (lerp(-340, HERO[0], k), HERO[1], HERO_PX, lerp(26, HERO[2], k))
+                st = (lerp(-340, HX[n], k), HERO[1], HERO_PX, lerp(26, HERO[2], k))
             elif b < CTA - 0.2:
                 k = ei(prog(b, k0 + 5.4, k0 + 6.4))
-                st = (HERO[0] - 30 * k, HERO[1] + k * 760, HERO_PX, HERO[2] + 5 * k)
+                st = (HX[n] - 30 * k, HERO[1] + k * 760, HERO_PX, HERO[2] + 5 * k)
             else:  # rise back into the family row for the CTA
                 j = [m for m in ORDER if m != "designme"].index(n)
                 k = eo(prog(b, CTA + .1 + .3 * j, CTA + 1.6 + .3 * j))
@@ -310,7 +312,7 @@ def bottle_states(b):
         if n == "redken" and b >= 13.4:
             k = ei(prog(b, 13.4, 14.4))
             if b < CTA - 0.2:
-                st = (HERO[0] - 30 * k, HERO[1] + k * 760, HERO_PX, HERO[2] + 5 * k)
+                st = (HX[n] - 30 * k, HERO[1] + k * 760, HERO_PX, HERO[2] + 5 * k)
             else:
                 k = eo(prog(b, CTA + .1, CTA + 1.6))
                 st = (ROW["redken"][0], ROW_BASE + (1 - k) * 700, ROW_PX, 4 * (1 - k))
@@ -358,11 +360,18 @@ SA_HALF = F_STRIP.getlength("SHOP AT CHATTERS.CA") / 2 + 4 * 9 + 44
 SB_HALF = F_STRIP.getlength("LIMITED TIME OFFER") / 2 + 4 * 8 + 44
 
 BRAND_L, COL_L = {}, {}
-for n, (brand, name, size, sub) in INFO.items():
-    BRAND_L[n] = text_layer([(TX, 292, brand, F_BRAND, INK, 12, "ms", True)])
+HX = {}
+
+
+def ink_x(L):
+    bb = L.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox()
+    return (bb[0], bb[2]) if bb else None
+
+
+def column(n, X):
+    brand, name, size, sub = INFO[n]
     lines = []
     fn = ht.fit(name[0], ht.serif, 64, 355)
-    X = 545
     lines.append([(X, 960, name[0], fn, INK, 0, "ls", True)])
     lines.append([(X, 960 + fn.size + 6, name[1], ht.fit(name[1], ht.serif, min(fn.size, 52), 355), INK, 0, "ls", True)])
     y = 960 + fn.size + 6 + 56
@@ -370,7 +379,28 @@ for n, (brand, name, size, sub) in INFO.items():
     fs = ht.script(70)
     for i, s_ in enumerate(sub):
         lines.append([(X - 4, y + 104 + i * 66, s_, fs, RED, 0, "ls", False)])
-    COL_L[n] = [text_layer(l) for l in lines]
+    return [text_layer(l) for l in lines]
+
+
+# centre the row on x=540 by its rendered ink bounds (lean + differing widths make the box-maths off by ~13 px)
+_f = Image.new("RGBA", (W, H), (255, 255, 255, 0))
+for n, (rx, ra) in ROW.items():
+    put_bottle(_f.copy(), _f, n, rx, ROW_BASE, ROW_PX, ra)
+_l, _r = ink_x(_f)
+_dx = TX - (_l + _r) / 2
+ROW = {n: (rx + _dx, ra) for n, (rx, ra) in ROW.items()}
+
+for n in INFO:
+    BRAND_L[n] = text_layer([(TX, 292, INFO[n][0], F_BRAND, INK, 12, "ms", True)])
+    # centre the bottle + text pair as ONE group on x=540 (ink bounds, glow excluded)
+    _f = Image.new("RGBA", (W, H), (255, 255, 255, 0))
+    put_bottle(_f.copy(), _f, n, HERO[0], HERO[1], HERO_PX, HERO[2])
+    bl, br = ink_x(_f)
+    cols = [ink_x(L) for L in column(n, 545)]
+    cl_, cr_ = min(c[0] for c in cols), max(c[1] for c in cols)
+    dx = round(TX - (min(bl, cl_) + max(br, cr_)) / 2)
+    HX[n] = HERO[0] + dx
+    COL_L[n] = column(n, 545 + dx)
 
 LOGO = ht.logo("black", 0.38)
 L_LOGO = Image.new("RGBA", (W, H), (255, 255, 255, 0))
@@ -451,7 +481,7 @@ def render(fi):
     fade_layer(frame, STRIP_B, kb)
     half = SA_HALF if ka >= kb else SB_HALF
     for j, sx in enumerate((TX - half, TX + half)):
-        tw = .82 + .18 * math.sin(t * 3.1 + j * 2.0)
+        tw = .82 + .18 * math.sin(t * 3.1)  # both sides twinkle together (symmetric bounds)
         put_sparkle(frame, sx, 1549, 17 * tw, max(ka, kb) * .95)
         put_sparkle(frame, sx + (22 if j else -22), 1528, 7 * (1.8 - tw), max(ka, kb) * .8)
 

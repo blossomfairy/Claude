@@ -21,7 +21,7 @@ import house_titles as ht  # noqa: E402
 
 W, H, FPS = 1080, 1920, 30
 B = 60 / 92
-TX = 470            # text/product centre: keeps the right ~15 % (IG buttons) free
+TX = 540  # true frame centre
 INK, GREY = (30, 30, 32), (88, 88, 92)
 WALL = (242, 243, 245)
 FRONT_EDGE = 1440   # table front lip (make_plate.py); reflections stop here

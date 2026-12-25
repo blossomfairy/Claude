@@ -20,6 +20,7 @@
   "All top text white with a soft dark shadow (30% OFF and logo now white) so it reads across its full width.",
   "Packs seated: placed on their true bottom row 2 px into the counter, dark contact line + ambient occlusion touching the base, faint laminate reflection, softer alpha edges, tone matched (less saturation, matte).",
   "Drawer handles removed from the cabinets behind the bottom text.",
-  "Brand removed on user request (not sold at Lawson Heights): its shot, line-up bottle, background bottles and every text mention. Line-up re-spaced for four; timeline closed up (20.27 s -> 18.17 s), CTA 14.65 s -> 12.60 s, re-muxed on a downbeat."
+  "Brand removed on user request (not sold at Lawson Heights): its shot, line-up bottle, background bottles and every text mention. Line-up re-spaced for four; timeline closed up (20.27 s -> 18.17 s), CTA 14.65 s -> 12.60 s, re-muxed on a downbeat.",
+  "Composition centred on the true frame centre x=540 (replaces the 'right 15% clear' rule): text centred at x=540 within x 110-970; line-ups and hero packs centred by their visible bounds; background packs placed with outer edges equidistant from centre; sideways hand sway reduced to <=3 px so margins stay symmetric. Measured |L-R| <= 6 px for all text and packs (logo tagline excepted, offset is in the official logo art)."
  ]
 }

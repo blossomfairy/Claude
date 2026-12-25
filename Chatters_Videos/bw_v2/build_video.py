@@ -98,6 +98,19 @@ def put(layer, n, cx, base, k, blur=0.0):
     layer.alpha_composite(im, (x, y))
 
 
+CX = 650                     # plate x that the camera centres on (frame x 540)
+
+
+def centred(L, cx=CX):
+    """Shift a product layer so the bottles' visible bounds are symmetric about the camera centre."""
+    a = np.asarray(L.getchannel("A"))
+    cols = np.where((a > 200).any(0))[0]
+    dx = round(cx - (cols[0] + cols[-1] + 1) / 2)
+    out = Image.new("RGBA", L.size, (0, 0, 0, 0))
+    out.alpha_composite(L, (dx, 0)) if dx >= 0 else out.alpha_composite(L.crop((-dx, 0, L.width, L.height)), (0, 0))
+    return out
+
+
 def lineup():
     L = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
     k = 30
@@ -105,14 +118,17 @@ def lineup():
     put(L, "redken", 362, BASE, k)
     put(L, "matrix", 702, BASE, k)
     put(L, "designme", 884, BASE, k)
-    return L
+    return centred(L)
 
 
-def hero(n, cx, others):
+def hero(n, others, d=372):
+    """Hero pack on the centre line; two soft packs further back, their outer edges d px either side of it."""
     L = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
-    for (o, ox) in others:                                 # soft, further back on the counter
-        put(L, o, ox, BASE - 150, 20, 7)
-    put(L, n, cx, BASE - 10, 39)
+    for o, sgn in zip(others, (-1, 1)):
+        im = cut(o)
+        w = im.width * CM[o] * 20 / im.height
+        put(L, o, CX + sgn * (d - w / 2), BASE - 150, 20, 7)
+    put(L, n, CX, BASE - 10, 39)
     return L
 
 
@@ -134,8 +150,8 @@ def white_text(img, xy, text, fnt, anchor="ms"):
     ht.shadow_text(img, xy, text, fnt, WHITE, anchor=anchor, blur=6, alpha=120)
 
 
-TX = 470                     # text centre: keeps the right 15 % clear for IG buttons
-MAXW = 820
+TX = 540                     # true frame centre
+MAXW = 860                   # text stays inside x 110-970
 
 
 def f_sans(t, s, wgt="Bold"):
@@ -144,7 +160,7 @@ def f_sans(t, s, wgt="Bold"):
 
 def txt_hook():
     T = ht.canvas()
-    glow_text(T, (TX, 314), "Boxing Week", ht.script(108), INK)
+    glow_text(T, (TX - 4, 314), "Boxing Week", ht.script(108), INK)
     glow_text(T, (TX, 480), "30% OFF", f_sans("30% OFF", 200, "ExtraBold"), RED)
     white_text(T, (TX, 1318), "Redken · Biolage · Matrix · DesignMe", f_sans("Redken · Biolage · Matrix · DesignMe", 40, "SemiBold"))
     white_text(T, (TX, 1384), "Picks from our station at Lawson Heights", f_sans("Picks from our station at Lawson Heights", 34, "Medium"))
@@ -178,12 +194,12 @@ def txt_cta():
 # ---------------- shots ----------------
 # (beats, product layer, text, camera: (cx0, cx1), (cy0, cy1), (z0, z1)), seed for the hand
 SHOTS = [
-    (6, lineup(), txt_hook(), (655, 640), (1160, 1150), (1.00, 1.055), 1),
-    (3, hero("redken", 600, [("biolage", 300), ("designme", 920)]), txt_hero("Dry, brittle hair?", "Redken All Soft Shampoo", "30% off · for dry, brittle hair"), (650, 640), (1185, 1180), (1.0, 1.04), 2),
-    (3, hero("biolage", 640, [("redken", 330), ("matrix", 930)]), txt_hero("Colour-treated hair?", "Biolage Color Last Shampoo", "30% off · for colour-treated hair"), (690, 680), (1185, 1180), (1.0, 1.04), 3),
-    (3, hero("matrix", 620, [("designme", 320), ("biolage", 925)]), txt_hero("Fighting frizz?", "Matrix Mega Sleek Shampoo", "30% off · smoothing, for frizzy hair"), (670, 662), (1185, 1180), (1.0, 1.04), 4),
-    (3, hero("designme", 640, [("biolage", 330), ("redken", 930)]), txt_hero("Want more volume?", "DesignMe Puff.Me Mousse", "30% off · whip it up"), (690, 680), (1185, 1180), (1.0, 1.04), 6),
-    (8, lineup(), txt_cta(), (650, 655), (1240, 1236), (1.0, 1.035), 7),
+    (6, lineup(), txt_hook(), (CX, CX), (1160, 1150), (1.00, 1.055), 1),
+    (3, hero("redken", ["biolage", "designme"]), txt_hero("Dry, brittle hair?", "Redken All Soft Shampoo", "30% off · for dry, brittle hair"), (CX, CX), (1185, 1180), (1.0, 1.04), 2),
+    (3, hero("biolage", ["redken", "matrix"]), txt_hero("Colour-treated hair?", "Biolage Color Last Shampoo", "30% off · for colour-treated hair"), (CX, CX), (1185, 1180), (1.0, 1.04), 3),
+    (3, hero("matrix", ["designme", "biolage"]), txt_hero("Fighting frizz?", "Matrix Mega Sleek Shampoo", "30% off · smoothing, for frizzy hair"), (CX, CX), (1185, 1180), (1.0, 1.04), 4),
+    (3, hero("designme", ["biolage", "redken"]), txt_hero("Want more volume?", "DesignMe Puff.Me Mousse", "30% off · whip it up"), (CX, CX), (1185, 1180), (1.0, 1.04), 6),
+    (8, lineup(), txt_cta(), (CX, CX), (1240, 1236), (1.0, 1.035), 7),
 ]
 
 
@@ -191,7 +207,7 @@ def hand(t, seed):
     """Smooth phone-in-hand drift: a few slow sines, a few px and a fraction of a degree."""
     r = np.random.default_rng(seed)
     ph = r.uniform(0, 2 * math.pi, 6)
-    dx = 4.0 * math.sin(2 * math.pi * .31 * t + ph[0]) + 2.0 * math.sin(2 * math.pi * .73 * t + ph[1])
+    dx = 1.6 * math.sin(2 * math.pi * .31 * t + ph[0]) + .8 * math.sin(2 * math.pi * .73 * t + ph[1])   # small sideways sway keeps the centre
     dy = 3.0 * math.sin(2 * math.pi * .27 * t + ph[2]) + 1.6 * math.sin(2 * math.pi * .61 * t + ph[3])
     rot = .16 * math.sin(2 * math.pi * .22 * t + ph[4]) + .06 * math.sin(2 * math.pi * .53 * t + ph[5])
     return dx, dy, rot
