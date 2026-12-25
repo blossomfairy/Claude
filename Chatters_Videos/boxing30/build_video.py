@@ -24,8 +24,8 @@ B = 60 / 92
 TX = 470            # text/product centre: keeps the right ~15 % (IG buttons) free
 INK, GREY = (30, 30, 32), (88, 88, 92)
 WALL = (242, 243, 245)
-FRONT_EDGE = 1400   # counter front edge (make_plate.py); reflections stop here
-PLATE = Image.open(f"{S}/steals_plate.png").convert("RGB")
+FRONT_EDGE = 1440   # table front lip (make_plate.py); reflections stop here
+PLATE = Image.open(f"{S}/bw/plate_bokeh.png").convert("RGB")  # make_plate.py (stock 303402011)
 CM = {  # real pack heights (cm), estimated from pack sizes
     "redken": 19.5,    # All Soft Shampoo 300 ml
     "biolage": 21.0,   # Color Last Shampoo 400 ml
