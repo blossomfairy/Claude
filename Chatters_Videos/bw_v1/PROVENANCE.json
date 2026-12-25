@@ -1,17 +1,35 @@
 {
-  "reel": "CHATTERS_bw_v1 - Boxing Week 30% off, concept: the chatters.ca banner comes to life",
-  "music": {"source": "Adobe Stock", "id": "429390565", "title": "Vlog Future Bass", "license": "free, licensed",
-            "tempo_bpm": 143.55, "track_start_s": 35.28, "downbeat_on_cta_s": 15.87, "loudness": "-13.8 LUFS / -5.2 dBTP"},
+  "reel": "CHATTERS_bw_v1 - Boxing Week 30% off, concept: the chatters.ca banner comes to life (v1.1)",
+  "music": {
+    "source": "Adobe Stock",
+    "id": "429390565",
+    "title": "Vlog Future Bass",
+    "license": "free, licensed",
+    "tempo_bpm": 143.55,
+    "track_start_s": 37.78,
+    "downbeat_on_cta_s": 13.38,
+    "loudness": "-13.8 LUFS / -5.1 dBTP"
+  },
   "stock_images": [],
   "products": "official chatters.ca packshots (cut-outs kept in scratchpad only), true relative scale from real heights",
-  "design_reference": "chatters.ca homepage Boxing Week banners (boxingweek cardlist images): gradient, red sampled RGB(201,36,52), 30% OFF*, LIMITED TIME OFFER, red strip with sparkles",
+  "design_reference": "chatters.ca homepage Boxing Week banners: red sampled RGB(201,36,52), 30% OFF*, LIMITED TIME OFFER, red strip with sparkles; background shifted to blush/cream-white (no beige)",
   "fonts": "house: Montserrat (stand-in for Gilroy), Playfair Display, Great Vibes; house logo black/white",
   "facts_used": [
-    "Homepage banners Redken, Biolage, Matrix, Goldwell, DesignMe: 30% OFF* + LIMITED TIME OFFER, *Exclusions apply (checked 2026-12-24)",
-    "Regular sizes on sale: Redken All Soft Shampoo 300 ml, Biolage Color Last Shampoo 400 ml, Matrix Mega Sleek Shampoo 300 ml, Goldwell Dualsenses Color Brilliance Shampoo 300 ml, DesignMe Puff.Me Volumizing Mousse 250 ml",
+    "Homepage banners Redken, Biolage, Matrix, DesignMe: 30% OFF* + LIMITED TIME OFFER, *Exclusions apply (checked 2026-12-24); only brands sold at Lawson Heights shown",
+    "Regular sizes on sale: Redken All Soft Shampoo 300 ml, Biolage Color Last Shampoo 400 ml, Matrix Mega Sleek Shampoo 300 ml, DesignMe Puff.Me Volumizing Mousse 250 ml",
     "No 1 L sizes shown; no prices, no end date on screen",
-    "Pack sub-lines: for dry, brittle hair / for colour-treated hair / smoothing, for frizzy hair / for fine to medium hair / whip it up",
+    "Pack sub-lines: for dry, brittle hair / for colour-treated hair / smoothing, for frizzy hair / whip it up",
     "CTA: Shop at chatters.ca, Chatters Lawson Heights 306-931-3010, Lawson Heights Mall, Saskatoon, Limited time offer. Exclusions apply."
   ],
-  "build": ["build_video.py (frames -> CHATTERS_bw_v1_SILENT.mp4)", "mux_stock.py SILENT 429390565.wav 15.874 OUT"]
+  "build": [
+    "build_video.py OUT --range a:b (2 parallel segments, ffmpeg concat -c copy) -> CHATTERS_bw_v1_SILENT.mp4",
+    "mux_stock.py SILENT 429390565.wav 13.375 OUT"
+  ],
+  "edit_notes": [
+    "v1.1: OFF* and % left-aligned in a column 30 px clear of the '0' (asserted >= 24 px)",
+    "v1.1: background blush edge RGB(249,226,228) to cream-white centre RGB(255,249,246); rosy drop shadows; no beige/tan",
+    "v1.1: red strip cut from 31% to 21% of the frame (y 1510+); strip text baseline ~81%; hero bottles 24->32 px/cm, row 21->28 px/cm, bases moved down to 1490",
+    "v1.1: headline slot never blank: names crossfade with lift (out k0-0.35..k0+0.05, in k0-0.15..k0+0.45); CTA logo and strip text overlap too",
+    "v1.1: fifth banner brand removed everywhere (not sold at Lawson Heights); 4 brands; timeline 42 beats = 17.55 s, CTA beat 32 = 13.375 s; music re-aligned (start 37.78 s) so a downbeat lands on the CTA"
+  ]
 }
