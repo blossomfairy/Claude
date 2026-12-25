@@ -1,9 +1,9 @@
 """Boxing Week 30% off reel, concept "on the station at Lawson Heights".
 Set: real Lawson Heights station (make_plate.py, client and clutter retouched out, depth-blurred).
-Products: official chatters.ca packshots of the regular sizes on sale (cut-outs stay in the scratchpad), true relative
+Products (Redken, Biolage, Matrix, DesignMe: the sale brands sold at Lawson Heights): official chatters.ca packshots of the regular sizes on sale (cut-outs stay in the scratchpad), true relative
 scale from real heights, contact shadows, light matched to the photo. Camera: slow handheld phone push.
 Facts: chatters.ca homepage banners 2026-12-24 "30% OFF* LIMITED TIME OFFER", "*Exclusions apply". No prices, no date.
-usage: build_video.py OUT_SILENT.mp4 [--sheet sheet.jpg]"""
+usage: build_video.py OUT_SILENT.mp4|- [--sheet sheet.jpg] [--shots a:b]  (segments joined with ffmpeg concat -c copy)"""
 import math
 import os
 import subprocess
@@ -24,7 +24,7 @@ B = 60 / 86                      # track tempo (Adobe Stock 429391261, ~86 bpm)
 INK = (34, 34, 38)
 RED = (200, 20, 46)              # chatters.ca banner red
 WHITE = ht.TITLE_WHITE
-CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "goldwell": 19.5, "designme": 20.0}
+CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "designme": 20.0}
 plate = Image.open(PLATE).convert("RGB")
 PW, PH = plate.size
 BASE = 1400                      # front-row contact line on the counter (plate px)
@@ -33,15 +33,18 @@ _cuts = {}
 
 
 def cut(n):
-    """Packshot matched to the station light: slightly cooler, top-lit, a touch less contrast, clean alpha edge."""
+    """Packshot matched to the station light: slightly cooler, top-lit, a touch less contrast and saturation,
+    softened alpha edge."""
     if n not in _cuts:
         im = Image.open(f"{CUT}/{n}.png").convert("RGBA")
         a = np.asarray(im, np.float32)
         h = a.shape[0]
-        g = np.interp(np.arange(h), [0, .5 * h, .92 * h, h], [1.03, 1.0, .93, .84])[:, None, None]
+        g = np.interp(np.arange(h), [0, .5 * h, .92 * h, h], [1.03, 1.0, .94, .86])[:, None, None]
         rgb = a[..., :3] * g * np.array([.975, .985, 1.0])
-        rgb = 128 + (rgb - 128) * .96
-        al = Image.fromarray(np.uint8(a[..., 3])).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7))
+        lum = rgb.mean(2, keepdims=True)
+        rgb = lum + (rgb - lum) * .93                       # a little less saturated, like the photo
+        rgb = 128 + (rgb - 128) * .95 + 3                  # matte, slightly lifted blacks
+        al = Image.fromarray(np.uint8(a[..., 3])).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
         out = Image.fromarray(np.uint8(np.clip(rgb, 0, 255)))
         out.putalpha(al)
         _cuts[n] = out
@@ -54,17 +57,30 @@ def put(layer, n, cx, base, k, blur=0.0):
     h = round(CM[n] * k)
     im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
     w = im.width
-    x, y = round(cx - w / 2), round(base - h)
+    al = np.asarray(im.getchannel("A"))
+    bot = int(np.where(al[:, w // 2] > 200)[0].max())       # true bottom of the pack at its centre
+    x, y = round(cx - w / 2), round(base + 2 - bot)         # sit 2 px into the counter line
+    # faint reflection in the laminate
+    ref = im.transpose(Image.FLIP_TOP_BOTTOM)
+    ra = np.asarray(ref.getchannel("A"), np.float32) * np.clip(1 - np.arange(h) / (h * .16), 0, 1)[:, None] * .11
+    ref.putalpha(Image.fromarray(np.uint8(ra)))
+    ref = ref.filter(ImageFilter.GaussianBlur(2.5 + blur))
+    rl = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    rl.alpha_composite(ref, (x, y + 2 * bot - h + 4 - (h - 1 - bot) * 0))
+    layer.alpha_composite(rl)
     sh = Image.new("L", layer.size, 0)
     d = ImageDraw.Draw(sh)
-    # broad soft shadow from the overhead light (falls slightly behind the pack) + tight contact occlusion
-    d.ellipse([cx - .66 * w, base - .09 * w, cx + .66 * w, base + .05 * w], fill=125)
+    # broad soft shadow from the overhead light (falls slightly behind the pack)
+    d.ellipse([cx - .66 * w, base - .09 * w, cx + .66 * w, base + .05 * w], fill=115)
     sh = sh.filter(ImageFilter.GaussianBlur(.09 * w))
-    tight = Image.new("L", layer.size, 0)
-    ImageDraw.Draw(tight).ellipse([cx - .5 * w, base - .022 * w, cx + .5 * w, base + .016 * w], fill=205)
-    tight = tight.filter(ImageFilter.GaussianBlur(max(2, .02 * w)))
-    s = np.maximum(np.asarray(sh), np.asarray(tight))
-    shadow = Image.new("RGBA", layer.size, (14, 14, 18, 0))
+    ao = Image.new("L", layer.size, 0)                      # ambient occlusion around the foot
+    ImageDraw.Draw(ao).ellipse([cx - .53 * w, base - .03 * w, cx + .53 * w, base + .03 * w], fill=165)
+    ao = ao.filter(ImageFilter.GaussianBlur(max(2, .025 * w)))
+    tight = Image.new("L", layer.size, 0)                   # dark contact line touching the base
+    ImageDraw.Draw(tight).ellipse([cx - .45 * w, base - .01 * w, cx + .45 * w, base + .012 * w], fill=235)
+    tight = tight.filter(ImageFilter.GaussianBlur(max(1.5, .007 * w + blur * .6)))
+    s = np.maximum(np.maximum(np.asarray(sh), np.asarray(ao)), np.asarray(tight))
+    shadow = Image.new("RGBA", layer.size, (12, 12, 16, 0))
     shadow.putalpha(Image.fromarray(np.uint8(s)))
     layer.alpha_composite(shadow)
     if blur:
@@ -85,11 +101,10 @@ def put(layer, n, cx, base, k, blur=0.0):
 def lineup():
     L = Image.new("RGBA", (PW, PH), (0, 0, 0, 0))
     k = 30
-    put(L, "biolage", 522, BASE - 70, k * .93, 1.4)      # back row, a little further from the lens
-    put(L, "goldwell", 790, BASE - 70, k * .93, 1.4)
-    put(L, "redken", 330, BASE, k)
-    put(L, "matrix", 652, BASE, k)
-    put(L, "designme", 922, BASE, k)
+    put(L, "biolage", 560, BASE - 70, k * .93, 1.4)      # back row, a little further from the lens
+    put(L, "redken", 362, BASE, k)
+    put(L, "matrix", 702, BASE, k)
+    put(L, "designme", 884, BASE, k)
     return L
 
 
@@ -102,7 +117,12 @@ def hero(n, cx, others):
 
 
 # ---------------- text (frame space, static per shot) ----------------
-def glow_text(img, xy, text, fnt, fill, anchor="ms"):
+def glow_text(img, xy, text, fnt, fill=None, anchor="ms"):
+    """Top text over the grey tile: white with a soft dark shadow, legible across its full width."""
+    ht.shadow_text(img, xy, text, fnt, WHITE, anchor=anchor, blur=7, alpha=140)
+
+
+def _unused_glow(img, xy, text, fnt, fill, anchor="ms"):
     """Dark ink on the light wall: soft WHITE glow, never a dark smudge."""
     g = Image.new("RGBA", img.size, (255, 255, 255, 0))
     ImageDraw.Draw(g).text(xy, text, font=fnt, fill=(255, 255, 255, 150), anchor=anchor)
@@ -126,7 +146,7 @@ def txt_hook():
     T = ht.canvas()
     glow_text(T, (TX, 314), "Boxing Week", ht.script(108), INK)
     glow_text(T, (TX, 480), "30% OFF", f_sans("30% OFF", 200, "ExtraBold"), RED)
-    white_text(T, (TX, 1318), "Redken · Biolage · Matrix · Goldwell · DesignMe", f_sans("Redken · Biolage · Matrix · Goldwell · DesignMe", 40, "SemiBold"))
+    white_text(T, (TX, 1318), "Redken · Biolage · Matrix · DesignMe", f_sans("Redken · Biolage · Matrix · DesignMe", 40, "SemiBold"))
     white_text(T, (TX, 1384), "Picks from our station at Lawson Heights", f_sans("Picks from our station at Lawson Heights", 34, "Medium"))
     return T
 
@@ -141,10 +161,10 @@ def txt_hero(q, name, sub):
 
 def txt_cta():
     T = ht.canvas()
-    lg = ht.logo("black", .44)
+    lg = ht.logo("white", .44)
     pos = (TX - lg.width // 2, 236)
-    gl = Image.new("RGBA", T.size, (255, 255, 255, 0))
-    gl.paste((255, 255, 255, 140), pos, lg)
+    gl = Image.new("RGBA", T.size, (0, 0, 0, 0))
+    gl.paste((0, 0, 0, 120), pos, lg)
     T.alpha_composite(gl.filter(ImageFilter.GaussianBlur(10)))
     T.alpha_composite(lg, pos)
     glow_text(T, (TX, 436), "30% OFF", f_sans("30% OFF", 112, "ExtraBold"), RED)
@@ -159,11 +179,10 @@ def txt_cta():
 # (beats, product layer, text, camera: (cx0, cx1), (cy0, cy1), (z0, z1)), seed for the hand
 SHOTS = [
     (6, lineup(), txt_hook(), (655, 640), (1160, 1150), (1.00, 1.055), 1),
-    (3, hero("redken", 600, [("biolage", 300), ("goldwell", 920)]), txt_hero("Dry, brittle hair?", "Redken All Soft Shampoo", "30% off · for dry, brittle hair"), (650, 640), (1185, 1180), (1.0, 1.04), 2),
+    (3, hero("redken", 600, [("biolage", 300), ("designme", 920)]), txt_hero("Dry, brittle hair?", "Redken All Soft Shampoo", "30% off · for dry, brittle hair"), (650, 640), (1185, 1180), (1.0, 1.04), 2),
     (3, hero("biolage", 640, [("redken", 330), ("matrix", 930)]), txt_hero("Colour-treated hair?", "Biolage Color Last Shampoo", "30% off · for colour-treated hair"), (690, 680), (1185, 1180), (1.0, 1.04), 3),
     (3, hero("matrix", 620, [("designme", 320), ("biolage", 925)]), txt_hero("Fighting frizz?", "Matrix Mega Sleek Shampoo", "30% off · smoothing, for frizzy hair"), (670, 662), (1185, 1180), (1.0, 1.04), 4),
-    (3, hero("goldwell", 600, [("matrix", 310), ("redken", 905)]), txt_hero("Fine to medium hair?", "Goldwell Color Brilliance Shampoo", "30% off · Dualsenses"), (650, 642), (1185, 1180), (1.0, 1.04), 5),
-    (3, hero("designme", 640, [("goldwell", 330), ("redken", 930)]), txt_hero("Want more volume?", "DesignMe Puff.Me Mousse", "30% off · whip it up"), (690, 680), (1185, 1180), (1.0, 1.04), 6),
+    (3, hero("designme", 640, [("biolage", 330), ("redken", 930)]), txt_hero("Want more volume?", "DesignMe Puff.Me Mousse", "30% off · whip it up"), (690, 680), (1185, 1180), (1.0, 1.04), 6),
     (8, lineup(), txt_cta(), (650, 655), (1240, 1236), (1.0, 1.035), 7),
 ]
 
@@ -225,6 +244,7 @@ def main():
     out = sys.argv[1]
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     total = sum(round(s[0] * B * FPS) for s in SHOTS)
+    lo, hi = (map(int, sys.argv[sys.argv.index("--shots") + 1].split(":")) if "--shots" in sys.argv else (0, len(SHOTS)))
     p = None
     if out != "-":
         p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -232,14 +252,14 @@ def main():
                               "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
                               "-color_trc", "bt709", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     g = 0
-    picks = set(np.linspace(0, total - 1, 12).astype(int)) if sheet else set()
+    picks = set(np.linspace(10, total - 10, 12).astype(int)) if sheet else set()
     thumbs = []
     starts = []
-    for sh in SHOTS:
+    for si, sh in enumerate(SHOTS):
         n = round(sh[0] * B * FPS)
         starts.append(g / FPS)
         for i in range(n):
-            if p is None and g not in picks:
+            if not lo <= si < hi or (p is None and g not in picks):
                 g += 1
                 continue
             im = frame(sh, i / FPS, n / FPS, g)

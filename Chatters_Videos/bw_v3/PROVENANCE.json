@@ -1,10 +1,19 @@
 {
- "concept": "Stop-motion on a blush-pink seamless paper sweep: each pack drops on a downbeat (on twos, squash + rebound + hold, real contact shadow), a printed round '30% OFF' sticker slaps on two beats later; ends on the 5-pack line-up and CTA.",
- "offer": "chatters.ca homepage, checked 2026-12-24: Redken, Biolage, Matrix, Goldwell, DesignMe banners '30% OFF*' + 'LIMITED TIME OFFER', footer '*Exclusions apply'. No end date published, none stated. Regular sizes only: Redken All Soft Shampoo 300 ml, Biolage Color Last Shampoo 400 ml, Matrix Mega Sleek Shampoo 300 ml, Goldwell Dualsenses Color Brilliance Shampoo 300 ml, DesignMe Puff.Me Volumizing Mousse 250 ml. 1 L sizes not discounted, not shown. No prices on screen.",
+ "concept": "Stop-motion on a blush-pink seamless paper sweep: hook shows all 4 packs standing under a hovering '30% OFF*' sticker that slaps down on the first kick; each pack then drops on a downbeat (on twos) and gets a printed sticker; ends on the line-up with packs hopping one per beat under the CTA.",
+ "offer": "chatters.ca homepage, checked 2026-12-24: brand banners '30% OFF*' + 'LIMITED TIME OFFER', footer '*Exclusions apply'; this reel shows only the 4 brands sold at Lawson Heights: Redken, Biolage, Matrix, DesignMe. No end date published, none stated. Regular sizes only: Redken All Soft Shampoo 300 ml, Biolage Color Last Shampoo 400 ml, Matrix Mega Sleek Shampoo 300 ml, DesignMe Puff.Me Volumizing Mousse 250 ml. 1 L sizes not discounted, not shown. No prices on screen.",
  "products": "Official chatters.ca packshot cut-outs (scratchpad only), scaled by real height (CM in build_video.py) within every shot.",
  "set": "Procedural paper sweep (build_video.py plate()): no stock photo, no windows, no people, no brown.",
  "stock_photo": [],
  "stock_video": [],
- "music": "Adobe Stock audio 1536842257 'Cool Creatives (Groove Upbeat Fashion Happy Funk)' (free, assigned by coordinator). 13.24 s = 32 beats at 145 bpm; looped 3x with 4 ms crossfades, track offset 11.568 s so reel beat 0 = bar downbeat and the CTA lands on the loop's phrase downbeat. mux_stock.py (with forced START), 1.4 s fade, -14 LUFS / -1.3 dBTP.",
- "fonts_logo": "chatters-house-style: Playfair Display, Montserrat, logo_black.png tinted wine."
+ "music": "Adobe Stock audio 1536842257 'Cool Creatives (Groove Upbeat Fashion Happy Funk)' (free, assigned by coordinator). 13.24 s = 32 beats at 145 bpm; looped 3x with 4 ms crossfades, track offset 13.233 s so reel beat 0 = bar downbeat and the CTA lands on the loop's phrase downbeat. mux_stock.py (with forced START), 1.4 s fade, -14 LUFS / -1.3 dBTP.",
+ "fonts_logo": "chatters-house-style: Playfair Display, Montserrat, logo_black.png tinted wine.",
+ "edit_notes": [
+  "2026-12-25 rev: hook now has the packs standing in frame 0 (true scale), sticker readable while hovering, slaps on beat 2, packs hop on beats 4-6; brand-name text list removed.",
+  "CTA life: packs hop one per beat in a wave out and back (beats 33-41), text never covered.",
+  "Line-up stickers enlarged (~1.1x pack width, max 176 px), varied height/tilt, placed below brand names, wrapped round the pack cylinder with edge shading.",
+  "Pack depth: cylinder light falloff, slightly softened silhouette, extra tight occlusion line at the base; close-up stickers also wrap.",
+  "Sweep re-graded to a cleaner, fresher blush (less grey at the top), lighter vignette.",
+  " Rendered as 2 parallel segments, ffmpeg concat -c copy.",
+  "2026-12-25 rev 2: one brand removed (not sold at Lawson Heights); 4 brands remain. Timeline closed up to 42 beats = 17.38 s, CTA at 13.23 s (beat 32 = loop phrase downbeat), music start 13.233 s. Rows re-spaced for 4 with bigger packs (line-up 29 px/cm, hook 21 px/cm). Rendered as 2 parallel segments, concat -c copy."
+ ]
 }

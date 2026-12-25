@@ -1,5 +1,5 @@
-"""Station plate from a real Lawson Heights photo (asma_flash_sale/src/p3_station.jpg): pale wall with the black
-station panels, grey tile backsplash, grey counter, black cabinets with bar handles.
+"""Station plate from a real Lawson Heights photo (asma_flash_sale/src/p3_station.jpg): (pale wall and black panels
+are replaced by the tile, see below), grey tile backsplash, grey counter, black cabinets with bar handles.
 Retouch: the client (hair, cape) and all counter clutter are removed. The wall behind the head is rebuilt from the
 clean wall rows above it (panel edges followed along their slant); the backsplash, counter and cabinets are rebuilt
 by tiling clean patches of the same photo along their rows. Then the bands are mapped into a portrait plate and
@@ -38,20 +38,35 @@ def tile_x(rows, x0, mirror=True):
     if mirror:
         i = np.where(i < w, i, 2 * w - 1 - i)
     return rows[:, i]
-tile = a[484:600, 60:240]                               # clean backsplash patch
-f[484:735] = tile_x(tile_rows(tile, 251), 60)
+tile = a[500:600, 60:240]                               # clean backsplash patch
+# the grey tile runs the full height above the counter: no pale wall, nothing that can read as a window
+# laid as staggered courses (no mirrored repeats): each course is the real patch stretched along its streaks,
+# taken at a different offset, with a faint grout joint between courses and between tiles
+rng = np.random.default_rng(7)
+long = np.asarray(Image.fromarray(np.uint8(tile)).resize((540, 125), Image.BICUBIC), np.float32)
+CH = 125
+top = 735 - CH * 6
+for c in range(6):
+    y0 = top + c * CH
+    off = int(rng.integers(0, 540))
+    course = tile_x(long, off, False) * rng.uniform(.97, 1.03)
+    jx = (np.arange(W0) + off) % 540
+    course[:, jx < 3] *= .82                               # vertical joint
+    course[:3] *= .8                                      # horizontal joint
+    ys = slice(max(0, y0), y0 + CH)
+    f[ys] = course[ys.start - y0:]
 ctr = a[818:836, 20:430]                                # clean counter top
 cm = ctr.mean((0, 1), keepdims=True)[0][None].repeat(W0, 1)
 back = np.linspace(.86, 1.0, 83)[:, None, None]         # soft shade under the backsplash
 f[735:818] = np.repeat(cm, 83, 0) * back
 f[818:836] = np.repeat(ctr.mean(1, keepdims=True), W0, 1)
 f[836:862] = np.repeat(a[836:862, 20:430].mean(1, keepdims=True), W0, 1)   # front lip
-f[862:1012] = tile_x(a[862:1012, 10:312], 10, False)    # drawer front with its bar handle
+f[862:1012] = np.repeat(a[862:1012, 10:200].mean(1, keepdims=True), W0, 1)   # drawer front, handles left out
 f[1012:1270] = np.repeat(a[1012:1270, 10:90].mean(1, keepdims=True), W0, 1)   # door below
 f[1270:] = tile_x(np.repeat(a[1262:1270, 10:90].mean((0, 1), keepdims=True), H0 - 1270, 0).repeat(190, 1), 10)
 # overhead light: soft horizontal falloff so rebuilt bands are not flat
 lx = 1 + 0.05 * np.exp(-((xs0 - 760) / 520) ** 2)
-f[484:] *= lx[None, :, None]
+f[:] *= lx[None, :, None]
 clean = Image.fromarray(np.uint8(np.clip(f, 0, 255)))
 
 # ---- portrait plate (plate px = 1.5 source px; counter depth stretched for a closer, higher camera)
@@ -70,7 +85,7 @@ levels = [0, 3, 7, 13, 20, 30]
 bl = [np.asarray(pl, np.float32) if s == 0 else np.asarray(pl.filter(ImageFilter.GaussianBlur(s)), np.float32) for s in levels]
 yy = np.arange(PH, dtype=np.float32)
 # focus plane: the counter at plate y ~1300-1420 (where the products stand)
-sig = np.interp(yy, [0, 700, 1000, 1200, 1360, 1460, 1540, 1900, PH], [30, 28, 20, 9, 3, 6, 12, 22, 28])
+sig = np.interp(yy, [0, 700, 1000, 1200, 1360, 1460, 1540, 1900, PH], [11, 11, 10, 7, 3, 6, 12, 22, 28])
 out = np.zeros_like(bl[0])
 for y in range(PH):
     s = sig[y]

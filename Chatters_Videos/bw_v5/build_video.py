@@ -1,6 +1,6 @@
 """Boxing Week 30% off reel, v5 "colour-block editorial".
 Each product on its own full-frame colour field sampled from its pack (wall + deeper floor tone), magazine layout in
-the house serif/script, colour fields slide between shots, a five-column lineup reunites them, CTA on a clean light
+the house serif/script, colour fields slide between shots, a grouped line-up reunites them, CTA on a clean light
 field with the black house logo. Facts: chatters.ca homepage banners 2026-12-24 ("30% OFF*", "LIMITED TIME OFFER",
 "*Exclusions apply"); regular sizes only (1 L sizes are not discounted); no prices, no end date on screen.
 usage: python3 build_video.py            -> CHATTERS_bw_v5_SILENT.mp4
@@ -25,23 +25,21 @@ B = 60 / 99                       # track tempo (Adobe Stock 481021224, ~99 bpm)
 INK = (28, 28, 30)
 HORIZON = 1255                    # wall/floor seam
 BASE = 1405                       # product base line (< 75 % of frame)
-CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "goldwell": 19.5, "designme": 20.0}
+CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "designme": 20.0}
 # wall / floor colours sampled from each pack, lifted to light editorial tones (Redken kept golden, never brown)
 FIELD = {
     "redken": ((248, 226, 166), (238, 202, 118)),
     "biolage": ((252, 251, 251), (247, 170, 203)),
     "matrix": ((251, 168, 82), (241, 136, 50)),
-    "goldwell": ((232, 221, 243), (213, 197, 232)),
     "designme": ((246, 182, 210), (236, 156, 193)),
 }
 INFO = {
     "redken": ("Redken", "All Soft Shampoo", "for dry, brittle hair"),
     "biolage": ("Biolage", "Color Last Shampoo", "for colour-treated hair"),
     "matrix": ("Matrix", "Mega Sleek Shampoo", "smoothing, for frizzy hair"),
-    "goldwell": ("Goldwell", "Color Brilliance Shampoo", "for fine to medium hair"),
     "designme": ("DesignMe", "Puff.Me Volumizing Mousse", "whip it up"),
 }
-ORDER = ["redken", "biolage", "matrix", "goldwell", "designme"]
+ORDER = ["redken", "biolage", "matrix", "designme"]   # four brands sold at Lawson Heights
 ONSCREEN = []
 
 
@@ -118,15 +116,17 @@ def field(wall, floor, horizon=HORIZON):
 
 
 CUTS = {}
+LIFT_G = float(os.environ.get("LIFT_G", ".93"))   # Redken exposure lift (1.0 = untouched packshot)
+LIFT_S = float(os.environ.get("LIFT_S", "1.04"))
 
 
 def product(n, h):
     im = Image.open(f"{S}/cut/{n}.png").convert("RGBA")
-    if n == "redken":  # gentle exposure lift so the gold pack reads golden, not brown, on the gold field
+    if n == "redken" and LIFT_G != 1.0:  # gentle exposure lift so the gold pack reads golden, not brown, on the gold field
         a_ = np.asarray(im, np.float32)
-        rgb = 255 * (a_[..., :3] / 255) ** .84
+        rgb = 255 * (a_[..., :3] / 255) ** LIFT_G
         lum = rgb.mean(2, keepdims=True)
-        a_[..., :3] = np.clip(lum + (rgb - lum) * 1.10, 0, 255)
+        a_[..., :3] = np.clip(lum + (rgb - lum) * LIFT_S, 0, 255)
         im = Image.fromarray(np.uint8(a_), "RGBA")
     return im.resize((round(im.width * h / im.height), round(h)), Image.LANCZOS)
 
@@ -162,62 +162,97 @@ def product_el(n, cx, h, wall, floor, base=BASE, t_in=0.0, rise=0, soft=1.0):
 
 # ---------- shots ----------
 GOLD_BG = None
+MIN_PX = 28                        # phone legibility floor for every line of text
+
+
+def fitmin(text, maker, size, max_w):
+    f = ht.fit(text, maker, size, max_w)
+    assert f.size >= MIN_PX, (text, f.size)
+    return f
+
+
+HOOK_K = 32.0                      # px per cm in the hook; columns sized to each pack
+
+
+def hook_columns():
+    ws = [product(n, CM[n] * HOOK_K).width + 12 for n in ORDER]
+    pad = (918 - sum(ws)) / 2
+    xs, x = [], max(0.0, pad)
+    for w in ws:
+        xs.append((x, x + w))
+        x += w
+    xs[0] = (0, xs[0][1])               # first column bleeds to the left edge
+    xs[-1] = (xs[-1][0], 918)
+    return xs
 
 
 def shot_intro():
-    cols = [FIELD[n][0] for n in ORDER]
-    els = [text_el("Boxing Week", ht.script(124), (470, 470), "ms"),
-           text_el("30% OFF*", ht.fit("30% OFF*", ht.serif, 270, 860), (470, 760), "ms"),
-           tracked("REDKEN · BIOLAGE · MATRIX · GOLDWELL · DESIGNME", 25, "SemiBold", 470, 880, "m", .16),
-           tracked("LIMITED TIME OFFER", 30, "SemiBold", 470, 1330, "m", .3)]
+    """Editorial cover: four pack-colour columns (wall + floor), one pack standing in each, big offer above."""
+    xs = hook_columns()
+    cols = []
+    for i, n in enumerate(ORDER):
+        x0, x1 = xs[i]
+        cols.append((round(x0), round(x1), field(*FIELD[n])))
+    top_bg = field((243, 243, 246), (243, 243, 246))
+    packs = [product_el(n, (xs[i][0] + xs[i][1]) / 2 + (6 if i == 0 else 0), CM[n] * HOOK_K, FIELD[n][0], FIELD[n][1], soft=.8)
+             for i, n in enumerate(ORDER)]
+    els = [text_el("Boxing Week", ht.script(128), (459, 290), "ms"),
+           text_el("30% OFF*", fitmin("30% OFF*", ht.serif, 260, 840), (459, 530), "ms"),
+           tracked("LIMITED TIME OFFER", 30, "SemiBold", 459, 625, "m", .3)]
+    CTOP = 690
 
-    def render(t, gold_grow=0.0):
-        """Five pack-colour bands; at the hand-off the gold band grows to fill the frame."""
-        f = np.empty((H, W, 3), np.float32)
-        hb = H / 5
-        top = hb + (H - hb) * gold_grow
-        f[:int(top)] = GOLD_BG[:int(top)]
-        for i in range(1, 5):
-            y0 = int(top + (i - 1) * hb)
-            if y0 < H:
-                f[y0:min(H, int(y0 + hb))] = cols[i]
-        a = max(0.0, 1 - gold_grow * 2.2)
+    def render(t, g=0.0):
+        """g: hand-off progress; the gold Redken column widens and rises to fill the frame."""
+        f = top_bg.copy()
+        top = int(CTOP * (1 - g))
+        x1g = round(cols[0][1] + (W - cols[0][1]) * g)
+        sh = x1g - cols[0][1]
+        f[top:, :x1g] = GOLD_BG[top:, :x1g]
+        for x0, x1, bgc in cols[1:]:
+            a, b = x0 + sh, min(W, x1 + sh)
+            if a < W:
+                f[CTOP:, a:b] = bgc[CTOP:, x0:x0 + b - a]
+        a = max(0.0, 1 - g * 2.5)
+        for i, p in enumerate(packs):
+            comp(f, p, a, sh if i else 0, 0)
         for e in els:
-            comp(f, e, a, 0, -6 * t)
+            comp(f, e, a, 0, -5 * t)
         return f
     return render
 
 
-def shot_single(n):
+def shot_single(n, fade_in=False):
     wall, floor = FIELD[n]
     bg = field(wall, floor)
     brand, name, sub = INFO[n]
-    hpx = CM[n] * 46
+    left = 72
+    mf = ht.fit(brand, ht.serif, 200, 800)
+    mast = text_el(brand, mf, (left - 6, 420), "ls", t_in=.08)
+    mast_bottom = mast.y + mast.a.shape[0]                    # includes descenders (g) and glow
+    hpx = min(CM[n] * 44, BASE - (mast_bottom + 60))          # clear space between masthead and cap
     cx = 640
     prod = product_el(n, cx, hpx, wall, floor)
-    left = 72
+    avail = cx - product(n, hpx).width / 2 - left - 44
     els = [
-        tracked("BOXING WEEK", 30, "SemiBold", left, 262, spacing=.34),
-        text_el(brand, ht.fit(brand, ht.serif, 210, 800), (left - 6, 448), "ls", t_in=.08),
-        text_el("30%", ht.serif(178), (left - 4, 1010), "ls", t_in=.30),
-        tracked("OFF*", 40, "SemiBold", left + 2, 1068, spacing=.36, t_in=.38),
-        text_el(name, ht.fit(name, lambda s: ht.sans(s, "SemiBold"), 34, cx - product(n, hpx).width / 2 - left - 44), (left, 1150), "ls", t_in=.50, rise=14),
-        text_el(sub, ht.fit(sub, ht.script, 64, cx - product(n, hpx).width / 2 - left - 44), (left - 2, 1226), "ls", t_in=.58, rise=14),
+        tracked("BOXING WEEK", 30, "SemiBold", left, 236, spacing=.34),
+        mast,
+        text_el("30%", ht.serif(178), (left - 4, 1000), "ls", t_in=.30),
+        tracked("OFF*", 46, "SemiBold", left + 2, 1064, spacing=.32, t_in=.38),
+        text_el(name, fitmin(name, lambda s: ht.sans(s, "SemiBold"), 36, avail), (left, 1150), "ls", t_in=.50, rise=14),
+        text_el(sub, fitmin(sub, ht.script, 66, avail), (left - 2, 1228), "ls", t_in=.58, rise=14),
     ]
 
     def render(t):
         f = bg.copy()
+        pa = ease_out(t / .4) if fade_in else 1.0
         z = 1 + .022 * ease(t / 2.6)                           # slow push on the product only
-        if abs(z - 1) > 1e-3:
-            hh, ww = prod.a.shape[:2]
-            im = Image.fromarray(np.uint8(prod.a * 255), "RGBA").resize((round(ww * z), round(hh * z)), Image.BILINEAR)
-            tmp = El.__new__(El)
-            tmp.a = np.asarray(im, np.float32) / 255
-            tmp.x = prod.cx - (prod.cx - prod.x) * z
-            tmp.y = prod.base - (prod.base - prod.y) * z + 0
-            comp(f, tmp, 1)
-        else:
-            comp(f, prod, 1)
+        hh, ww = prod.a.shape[:2]
+        im = Image.fromarray(np.uint8(prod.a * 255), "RGBA").resize((round(ww * z), round(hh * z)), Image.BILINEAR)
+        tmp = El.__new__(El)
+        tmp.a = np.asarray(im, np.float32) / 255
+        tmp.x = prod.cx - (prod.cx - prod.x) * z
+        tmp.y = prod.base - (prod.base - prod.y) * z
+        comp(f, tmp, pa, 0, 16 * (1 - pa))
         for e in els:
             p = ease_out((t - e.t_in) / e.dur)
             comp(f, e, p, 0, e.rise * (1 - p))
@@ -226,42 +261,38 @@ def shot_single(n):
 
 
 def shot_lineup():
-    wall = (249, 248, 250)
-    floor = (236, 234, 240)
-    bg = field(wall, floor, horizon=1330)
-    k = 29.0
-    ws = [product(n, CM[n] * k).width for n in ORDER]
-    gap = 16
-    total = sum(ws) + gap * 4
-    x0 = 470 - total / 2
-    cols, prods = [], []
-    x = x0
+    """Reunion: the four packs grouped in two rows on one pale lilac-white set (not the hook's columns)."""
+    wall, floor = (247, 245, 250), (232, 228, 238)
+    bg = field(wall, floor, horizon=1190)
+    k = 34.0
+    front = ["redken", "matrix", "designme"]
+    back = ["biolage"]
+    fw = {n: product(n, CM[n] * k).width for n in front}
+    gap = 34
+    total = sum(fw.values()) + gap * 2
+    x = 470 - total / 2
+    fx = {}
+    for n in front:
+        fx[n] = x + fw[n] / 2
+        x += fw[n] + gap
+    bx = {"biolage": (fx["redken"] + fx["matrix"]) / 2 + 8}
+    items = []
+    for i, n in enumerate(back):   # back row: a touch smaller, higher on the floor
+        items.append(product_el(n, bx[n], CM[n] * k * .9, wall, floor, base=1250, t_in=.15 + .14 * i, rise=36, soft=.7))
+    for i, n in enumerate(front):
+        items.append(product_el(n, fx[n], CM[n] * k, wall, floor, base=1355, t_in=.30 + .12 * i, rise=40, soft=.85))
+    sw = Image.new("RGBA", (W, H), (255, 255, 255, 0))
     for i, n in enumerate(ORDER):
-        cx = x + ws[i] / 2
-        c = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-        cw = ws[i] + gap - 2
-        ImageDraw.Draw(c).rectangle((cx - cw / 2, 560, cx + cw / 2, 1325), fill=FIELD[n][0] + (255,))
-        ImageDraw.Draw(c).rectangle((cx - cw / 2, 1325, cx + cw / 2, 1398), fill=FIELD[n][1] + (255,))
-        cols.append(El(c, .10 * i, 0))
-        p = product_el(n, cx, CM[n] * k, FIELD[n][0], FIELD[n][1], base=1380, t_in=.25 + .12 * i, rise=40, soft=.8)
-        prods.append(p)
-        x += ws[i] + gap
-    els = [text_el("Boxing Week", ht.script(110), (470, 330), "ms"),
-           text_el("All five, 30% off*", ht.fit("All five, 30% off*", ht.serif, 112, 800), (470, 470), "ms", t_in=.12),
-           tracked("LIMITED TIME OFFER · EXCLUSIONS APPLY", 22, "SemiBold", 470, 1440, "m", .2, t_in=.9)]
+        x0 = 470 - len(ORDER) * 46 / 2 + 46 * i
+        ImageDraw.Draw(sw).rectangle((x0, 520, x0 + 40, 530), fill=FIELD[n][1] + (255,))
+    els = [text_el("Boxing Week", ht.script(110), (470, 300), "ms"),
+           text_el("All four, 30% off*", fitmin("All four, 30% off*", ht.serif, 116, 820), (470, 450), "ms", t_in=.12),
+           El(sw, .25, 0),
+           tracked("LIMITED TIME OFFER · EXCLUSIONS APPLY", 28, "SemiBold", 470, 1440, "m", .14, t_in=.9)]
 
     def render(t):
         f = bg.copy()
-        for c in cols:  # colour columns rise from the floor, staggered
-            p = ease_out((t - c.t_in) / .6)
-            if p <= 0:
-                continue
-            hh = c.a.shape[0]
-            vis = int(hh * p)
-            tmp = El.__new__(El)
-            tmp.a, tmp.x, tmp.y = c.a[hh - vis:], c.x, c.y + hh - vis
-            comp(f, tmp, 1)
-        for p_ in prods:
+        for p_ in items:
             p = ease_out((t - p_.t_in) / p_.dur)
             comp(f, p_, p, 0, p_.rise * (1 - p))
         for e in els:
@@ -272,30 +303,32 @@ def shot_lineup():
 
 
 def shot_cta():
-    wall = (250, 250, 251)
-    bg = field(wall, (243, 242, 245), horizon=1700)
+    wall, floor = (250, 250, 251), (238, 237, 241)
+    bg = field(wall, floor, horizon=1330)
     cx = 470
-    lg = ht.logo("black", .60)
+    lg = ht.logo("black", .56)
     lim = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-    lim.alpha_composite(lg, (round(cx - lg.width / 2), 400))
-    stripe = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-    sw, sy = 64, 1010
+    lim.alpha_composite(lg, (round(cx - lg.width / 2), 250))
+    k = 17.0
+    ws = [product(n, CM[n] * k).width for n in ORDER]
+    gap = 26
+    x = cx - (sum(ws) + gap * (len(ORDER) - 1)) / 2
+    packs = []
     for i, n in enumerate(ORDER):
-        x = cx - sw * 2.5 + sw * i
-        ImageDraw.Draw(stripe).rectangle((x, sy, x + sw - 6, sy + 10), fill=FIELD[n][1] + (255,))
+        packs.append(product_el(n, x + ws[i] / 2, CM[n] * k, wall, floor, base=1430, t_in=.35 + .07 * i, rise=20, soft=.7))
+        x += ws[i] + gap
     els = [El(lim, 0, 14),
-           text_el("30% off*", ht.serif(96), (cx, 790), "ms", t_in=.15),
-           text_el("Shop at chatters.ca", ht.fit("Shop at chatters.ca", ht.script, 118, 760), (cx, 940), "ms", t_in=.28),
-           El(stripe, .4, 0),
-           text_el("Chatters Lawson Heights", ht.sans(44, "Bold"), (cx, 1120), "ms", t_in=.5, rise=14),
-           text_el("306-931-3010", ht.sans(44, "SemiBold"), (cx, 1185), "ms", t_in=.56, rise=14),
-           text_el("Lawson Heights Mall, Saskatoon", ht.sans(32, "Medium"), (cx, 1245), "ms", t_in=.62, rise=14),
-           text_el("Limited time offer. Exclusions apply.", ht.sans(28, "Medium"), (cx, 1380), "ms", t_in=.75, rise=10,
-                   fill=(70, 70, 74))]
+           text_el("30% off*", fitmin("30% off*", ht.serif, 230, 800), (cx, 600), "ms", t_in=.10),
+           text_el("Shop at chatters.ca", fitmin("Shop at chatters.ca", ht.script, 112, 760), (cx, 740), "ms", t_in=.22),
+           text_el("Chatters Lawson Heights", ht.sans(44, "Bold"), (cx, 850), "ms", t_in=.5, rise=14),
+           text_el("306-931-3010", ht.sans(44, "SemiBold"), (cx, 912), "ms", t_in=.56, rise=14),
+           text_el("Lawson Heights Mall, Saskatoon", ht.sans(32, "Medium"), (cx, 968), "ms", t_in=.62, rise=14),
+           text_el("Limited time offer. Exclusions apply.", ht.sans(28, "Medium"), (cx, 1026), "ms", t_in=.7, rise=10,
+                   fill=(60, 60, 64))]
 
     def render(t):
         f = bg.copy()
-        for e in els:
+        for e in els + packs:
             p = ease_out((t - e.t_in) / e.dur)
             comp(f, e, p, 0, e.rise * (1 - p))
         return f
@@ -306,15 +339,15 @@ def shot_cta():
 INTRO = 5 * B                      # 3.03 s
 SING = 4 * B                       # 2.42 s each
 LINE = 5 * B
-CTA_AT = INTRO + 5 * SING + LINE   # 18.18 s
-END = CTA_AT + 7 * B               # 22.42 s
+CTA_AT = INTRO + len(ORDER) * SING + LINE   # 15.76 s
+END = CTA_AT + 7 * B                        # 20.0 s
 TR = .5                            # slide duration
 
 GOLD_BG = field(*FIELD["redken"])
 shots = [("intro", 0, INTRO, shot_intro())]
 t = INTRO
 for n in ORDER:
-    shots.append((n, t, t + SING, shot_single(n)))
+    shots.append((n, t, t + SING, shot_single(n, fade_in=(n == "redken"))))
     t += SING
 shots.append(("lineup", t, t + LINE, shot_lineup()))
 shots.append(("cta", CTA_AT, END, shot_cta()))
@@ -332,7 +365,7 @@ def frame(T):
         if lt < TR:
             g = ease(lt / TR)
             return prev[3](T - prev[1], g)
-        return r(lt - TR + .05)
+        return r(lt - TR)
     if lt < TR:                                # colour field slides in from the right; old one parallaxes left
         e = ease(lt / TR)
         old = prev[3](T - prev[1])
@@ -361,18 +394,20 @@ if PREV:
         Image.fromarray(np.uint8(np.clip(frame(v), 0, 255))).save(f"{S}/v5_prev_{v:.2f}.png")
     sys.exit()
 
-out = f"{D}/CHATTERS_bw_v5_SILENT.mp4"
+N = round(END * FPS)
+SEG = os.environ.get("SEG")                    # "f0:f1" renders one segment (parallel renders, concat -c copy)
+f0, f1 = (int(v) for v in SEG.split(":")) if SEG else (0, N)
+out = f"{S}/v5_seg_{f0}.mp4" if SEG else f"{D}/CHATTERS_bw_v5_SILENT.mp4"
 ff = subprocess.Popen(
     ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
      "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high",
      "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", "-an", out],
     stdin=subprocess.PIPE)
-N = round(END * FPS)
-for i in range(N):
+for i in range(f0, f1):
     arr = np.clip(frame(i / FPS) + GRAIN[i % 6], 0, 255).astype(np.uint8)
     ff.stdin.write(arr.tobytes())
 ff.stdin.close()
 ff.wait()
 with open(f"{D}/onscreen.txt", "w") as fh:
     fh.write("\n".join(dict.fromkeys(ONSCREEN)) + "\n")
-print(f"bw_v5: {N / FPS:.2f}s, CTA at {CTA_AT:.2f}s")
+print(f"bw_v5: frames {f0}-{f1} of {N} ({N / FPS:.2f}s), CTA at {CTA_AT:.2f}s -> {out}")

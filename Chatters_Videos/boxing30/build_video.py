@@ -1,4 +1,4 @@
-"""Boxing Week 30% off reel: Redken, Biolage, Matrix, Goldwell, DesignMe (chatters.ca homepage banners
+"""Boxing Week 30% off reel: Redken, Biolage, Matrix, DesignMe (chatters.ca homepage banners
 "30% off* Limited time offer", prices verified 2026-12-24 on the regular sizes shown; the 1 L sizes are NOT discounted,
 so none appear). No prices on screen, no end date (none published). Built on the steals75 set: real Lawson Heights
 "happy" wall + station counter, official chatters.ca packshots (cut-outs in the scratchpad only), scaled by real height.
@@ -30,7 +30,6 @@ CM = {  # real pack heights (cm), estimated from pack sizes
     "redken": 19.5,    # All Soft Shampoo 300 ml
     "biolage": 21.0,   # Color Last Shampoo 400 ml
     "matrix": 19.0,    # Mega Sleek Shampoo 300 ml
-    "goldwell": 19.5,  # Dualsenses Color Brilliance Shampoo 300 ml
     "designme": 20.0,  # Puff.Me Volumizing Mousse 250 ml can
 }
 CUTS = {}
@@ -81,12 +80,12 @@ def place(layer, n, x0, base, h):
 # ---------- group: 5 products, two shallow rows, interleaved so no label is hidden ----------
 K = 20.0  # px per cm in the group shot
 BACK_BASE, FRONT_BASE = 1236, 1348
-GROUP = [("designme", "f"), ("redken", "b"), ("matrix", "f"), ("biolage", "b"), ("goldwell", "f")]  # left -> right
+GROUP = [("designme", "f"), ("redken", "b"), ("matrix", "f"), ("biolage", "b")]  # left -> right
 
 
 def _group_x():
     ws = [cut(n).width * CM[n] * K / cut(n).height for n, _ in GROUP]
-    gaps = [-2, 2, 0, 2]
+    gaps = [-2, 2, 0]
     span = sum(ws) + sum(gaps)
     x, out = TX - span / 2, {}
     for (n, _), w, g in zip(GROUP, ws, gaps + [0]):
@@ -138,10 +137,9 @@ SOLOS = [  # (cut, brand line, name, sub-line taken from the pack)
     ("redken", "REDKEN", "All Soft Shampoo", "for dry, brittle hair"),
     ("biolage", "BIOLAGE", "Color Last Shampoo", "for colour-treated hair"),
     ("matrix", "MATRIX", "Mega Sleek Shampoo", "smoothing, for frizzy hair"),
-    ("goldwell", "GOLDWELL", "Color Brilliance Shampoo", "for fine to medium hair"),
     ("designme", "DESIGNME", "Puff.Me Volumizing Mousse", "whip it up"),
 ]
-FIRST = ["designme", "redken", "biolage", "goldwell"]  # on the counter from frame 0; matrix lands on beat 2
+FIRST = ["designme", "redken", "biolage"]  # on the counter from frame 0; matrix lands on beat 2
 rnd = np.random.default_rng(11)
 NUDGE = {n: (int(rnd.integers(-4, 5)), int(rnd.integers(-2, 3))) for n, _ in GROUP}
 ZERO = {n: (0, 0) for n, _ in GROUP}
@@ -149,9 +147,9 @@ ZERO = {n: (0, 0) for n, _ in GROUP}
 SHOTS = [(0, 2, {n: NUDGE[n] for n in FIRST}, 0), (2, 4, dict(NUDGE), 0)]
 for i, sol in enumerate(SOLOS):
     SHOTS.append((4 + 3 * i, 7 + 3 * i, sol[0], 20 + i))
-SHOTS.append((19, 30, ZERO, 40))
-CTA_AT, TOTAL = 22 * B, 30 * B
-BRANDS = "Redken  ·  Biolage  ·  Matrix  ·  Goldwell  ·  DesignMe"
+SHOTS.append((16, 27, ZERO, 40))
+CTA_AT, TOTAL = 19 * B, 27 * B
+BRANDS = "Redken  ·  Biolage  ·  Matrix  ·  DesignMe"
 
 O = [(0, 4 * B - .05, ov([(.205, "30% off.", ht.serif(180)),
                           (.255, "Boxing Week faves", ht.fit("Boxing Week faves", ht.script, 92, MAXW))]), False),
@@ -161,7 +159,7 @@ for i, (n, brand, name, sub) in enumerate(SOLOS):
     O.append((a, a + 3 * B - .04, ov([(.155, f"{brand}  ·  30% OFF", sans(f"{brand}  ·  30% OFF", 34), GREY),
                                       (.21, name, ht.fit(name, ht.serif, 100, MAXW))]), False))
     O.append((a + .45, a + 3 * B - .04, ov([(.258, sub, ht.fit(sub, ht.script, 80, MAXW))]), True))
-O.append((19 * B + .05, CTA_AT - .04, ov([(.2, "Restock your shelf,", ht.fit("Restock your shelf,", ht.serif, 112, MAXW)),
+O.append((16 * B + .05, CTA_AT - .04, ov([(.2, "Restock your shelf,", ht.fit("Restock your shelf,", ht.serif, 112, MAXW)),
                                           (.252, "for less.", ht.fit("for less.", ht.script, 104, MAXW))]), True))
 
 

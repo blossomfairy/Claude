@@ -1,15 +1,56 @@
 {
-  "reel": "CHATTERS_bw_v4.mp4 — 5 Boxing Week restocks countdown (5 -> 1), 30% off",
-  "stock": [{"id": "137784968", "type": "Photo", "title": "Stone table top and background of white ceramic tile wall", "pricing": "free", "isGenTech": false, "use": "vanity plate (make_plate.py); raw file kept in scratchpad only"}],
-  "music": {"id": "506617443", "title": "Sunshine On Your Face", "source": "Adobe Stock audio", "pricing": "free", "isGenTech": false, "tempo_bpm": 112, "track_start_s": 182.87, "downbeat_on_cta_s": 18.21, "loudness": "-13.9 LUFS / -2.2 dBTP"},
+  "reel": "CHATTERS_bw_v4.mp4 — Boxing Week restocks, one product at a time, 30% off",
+  "stock": [
+    {
+      "id": "491681468",
+      "type": "Photo",
+      "title": "Empty white marble table top with blur tile wall bathroom background",
+      "use": "wall + countertop (vein muted to grey)",
+      "pricing": "free",
+      "isGenTech": false
+    },
+    {
+      "id": "313378127",
+      "type": "Photo",
+      "title": "Green plants on a clean bathroom tile countertop",
+      "use": "plant, cut out and blurred",
+      "pricing": "free",
+      "isGenTech": false
+    },
+    {
+      "id": "197101866",
+      "type": "Photo",
+      "title": "Folded clean terry towels on white background",
+      "use": "towels, recoloured blue to blush",
+      "pricing": "free",
+      "isGenTech": false
+    }
+  ],
+  "music": {
+    "id": "506617443",
+    "title": "Sunshine On Your Face",
+    "source": "Adobe Stock audio",
+    "pricing": "free",
+    "isGenTech": false,
+    "tempo_bpm": 112,
+    "downbeat_on_cta_s": 15.54,
+    "loudness": "-13.9 LUFS / -2.2 dBTP"
+  },
   "product_images": "official chatters.ca packshots (cut-outs in scratchpad, not copied here); scaled by real pack height",
   "facts_used": {
     "source": "chatters.ca homepage banners + product data, checked 2026-12-24",
     "offer": "30% OFF* Limited time offer; *Exclusions apply; no end date published (none stated)",
-    "products": ["DesignMe Puff.Me Volumizing Mousse 250 ml — 'whip it up'", "Goldwell Dualsenses Color Brilliance Shampoo 300 ml — 'for fine to medium hair'", "Matrix Mega Sleek Shampoo 300 ml — 'smoothing, for frizzy hair'", "Biolage Color Last Shampoo 400 ml — 'for colour-treated hair'", "Redken All Soft Shampoo 300 ml — 'for dry, brittle hair'"],
+    "products": [
+      "DesignMe Puff.Me Volumizing Mousse 250 ml — 'whip it up'",
+      "Matrix Mega Sleek Shampoo 300 ml — 'smoothing, for frizzy hair'",
+      "Biolage Color Last Shampoo 400 ml — 'for colour-treated hair'",
+      "Redken All Soft Shampoo 300 ml — 'for dry, brittle hair'"
+    ],
     "not_shown": "prices, 1 L sizes (not discounted), end dates",
     "cta": "Shop at chatters.ca · Chatters Lawson Heights · 306-931-3010 · Lawson Heights Mall, Saskatoon"
   },
-  "edit_notes": "v2: Top 5 wording removed (not a sales ranking), products land on the beat in the hook, tile wall tinted sage, alternating sides and closer shots for Matrix and Redken.",
-  "ranking_note": "Countdown order is an editorial ordering, not a sales ranking."
+  "edit_notes": "v3: countertop set from the user's reference photos; v4: numbers removed on request; four products only (the salon does not carry a fifth brand); styled cluster with towels and plant. Reference photos sent by the user were not used as source images.",
+  "licensed_not_used": [
+    "137784968"
+  ]
 }

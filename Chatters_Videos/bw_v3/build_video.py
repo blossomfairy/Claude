@@ -1,5 +1,5 @@
 """Boxing Week 30% off reel, v3: stop-motion on a blush-pink seamless paper sweep.
-Facts (chatters.ca homepage, checked 2026-12-24): Redken, Biolage, Matrix, Goldwell, DesignMe banners "30% OFF*",
+Facts (chatters.ca homepage, checked 2026-12-24): Redken, Biolage, Matrix, DesignMe (+1 brand not sold at Lawson Heights) banners "30% OFF*",
 "LIMITED TIME OFFER", footer "*Exclusions apply"; regular sizes only (1 L not discounted, none shown); no prices, no date.
 Set: procedural paper sweep (no stock). Animation on twos (15 poses/s), every landing on the 145 bpm grid of
 Adobe Stock 1536842257. usage: python3 build_video.py [OUT.mp4] [--stills t1,t2,...]
@@ -26,22 +26,20 @@ TX = 459                         # centre of the usable width (right 15 % kept c
 INK = (112, 18, 36)              # wine ink for type
 RED = (200, 39, 54)              # chatters.ca banner red, sampled
 SHADOW = (96, 34, 46)            # shadows are a deep rose, never grey, on pink paper
-CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "goldwell": 19.5, "designme": 20.0}
-ORDER = ["redken", "biolage", "matrix", "goldwell", "designme"]
+CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "designme": 20.0}
+ORDER = ["redken", "biolage", "matrix", "designme"]
 LINES = {
     "redken": ("Redken All Soft", "for dry, brittle hair"),
     "biolage": ("Biolage Color Last", "for colour-treated hair"),
     "matrix": ("Matrix Mega Sleek", "smoothing, for frizzy hair"),
-    "goldwell": ("Goldwell Color Brilliance", "for fine to medium hair"),
     "designme": ("DesignMe Puff.Me", "whip it up"),
 }
 # sticker spot on each pack (fraction of width, height) over small print only, and its tilt (deg)
-SPOT = {"redken": (.54, .83, -11), "biolage": (.50, .79, 9), "matrix": (.50, .83, -8),
-        "goldwell": (.48, .80, 12), "designme": (.52, .80, -10)}
+SPOT = {"redken": (.54, .83, -11), "biolage": (.50, .79, 9), "matrix": (.50, .83, -8), "designme": (.52, .80, -10)}
 
 F = lambda t: round(t * FPS)  # noqa: E731
 BEAT = lambda k: F(k * B)      # noqa: E731
-HOOK, PROD0, LINE0, CTA, END = 0, 8, 28, 36, 46   # in beats
+HOOK, PROD0, LINE0, CTA, END = 0, 8, 24, 32, 42   # in beats
 NF = BEAT(END)
 
 
@@ -55,14 +53,14 @@ def plate(cove, spread, seed):
     y = np.arange(H, dtype=np.float32)[:, None]
     x = np.arange(W, dtype=np.float32)[None, :]
     wall_top, wall, cv, floor = (np.array(c, np.float32) for c in
-                                 ((222, 156, 158), (238, 186, 185), (249, 215, 210), (243, 201, 198)))
+                                 ((238, 178, 182), (246, 200, 201), (252, 224, 221), (248, 211, 209)))
     t1 = smooth(0, cove - spread, y)[..., None]
     col = np.broadcast_to(wall_top + (wall - wall_top) * t1, (H, W, 3)).copy()
     col = col + (cv - col) * smooth(cove - spread, cove, y)[..., None]
     col = col + (floor - col) * smooth(cove, cove + spread * 2.2, y)[..., None]
     # soft key from upper left + gentle vignette
     r = np.sqrt(((x - 300) / 900) ** 2 + ((y - cove * .8) / 1300) ** 2)
-    col *= (1.05 - .09 * np.clip(r, 0, 1.4))[..., None]
+    col *= (1.035 - .06 * np.clip(r, 0, 1.4))[..., None]
     rng = np.random.default_rng(seed)
     mott = Image.fromarray(np.uint8(128 + rng.normal(0, 30, (H // 40, W // 40)))).resize((W, H), Image.BICUBIC)
     col *= (1 + (np.asarray(mott, np.float32)[..., None] - 128) / 128 * .012)
@@ -89,7 +87,12 @@ def cut(n, h):
         xx = np.linspace(0, 1, im.width)[None, :, None]
         bounce = .04 + .10 * yy ** 2
         a[..., :3] = a[..., :3] * (1 - bounce) + a[..., :3] * np.array([1.0, .80, .82]) * bounce
-        a[..., :3] *= 1 - .07 * smooth(.6, 1, xx)
+        # cylinder-like falloff: brightest just left of centre (key upper left), rolling off to both edges
+        roll = np.where(xx < .40, .07 * ((.40 - xx) / .40) ** 2, .17 * ((xx - .40) / .60) ** 2)
+        a[..., :3] *= 1 - roll - .04 * yy
+        # slightly softer silhouette so the edge doesn't read as a scissor cut
+        al = Image.fromarray(np.uint8(a[..., 3])).filter(ImageFilter.GaussianBlur(.7 if h > 700 else .45))
+        a[..., 3] = np.asarray(al, np.float32)
         _cuts[key] = Image.fromarray(np.uint8(np.clip(a, 0, 255)), "RGBA")
     return _cuts[key]
 
@@ -156,14 +159,35 @@ def slap_pose(p):
     return {-2: (1.32, 9, 26), -1: (1.12, 4, 10), 0: (.95, -1, 0), 1: (1.02, 0, 0)}.get(p, (1, 0, 0))
 
 
-def put_sticker(arr_img, d, cx, cy, rot, p, star=False, shadow_surface=SHADOW):
+def wrap(st, x, axis, r):
+    """Wrap a flat sticker (left edge at x) around a vertical cylinder: arc s -> screen axis + r sin(s/r)."""
+    a = np.asarray(st, np.float32)
+    s0, s1 = x - axis, x + st.width - axis
+    v0, v1 = r * math.sin(max(-1.45, s0 / r)), r * math.sin(min(1.45, s1 / r))
+    X = np.arange(math.floor(v0), math.ceil(v1) + 1, dtype=np.float32)
+    s = r * np.arcsin(np.clip(X / r, -.999, .999))
+    u = s - s0
+    ok = (u >= 0) & (u <= st.width - 1)
+    u = np.clip(u, 0, st.width - 1)
+    i0 = np.floor(u).astype(int)
+    i1 = np.minimum(i0 + 1, st.width - 1)
+    fr = (u - i0)[None, :, None]
+    out = a[:, i0] * (1 - fr) + a[:, i1] * fr
+    out[..., 3] *= ok[None, :]
+    out[..., :3] *= (.86 + .14 * np.sqrt(np.clip(np.cos(s / r), 0, 1)))[None, :, None]
+    return Image.fromarray(np.uint8(np.clip(out, 0, 255)), "RGBA"), round(axis + X[0])
+
+
+def put_sticker(arr_img, d, cx, cy, rot, p, star=False, shadow_surface=SHADOW, cyl=None, hover=None):
     if p < -2:
         return
-    sc, dr_, lift = slap_pose(p)
+    sc, dr_, lift = slap_pose(p) if hover is None else hover
     st = sticker(d, star)
     sz = max(8, round(d * sc))
     st = st.resize((sz, sz), Image.LANCZOS).rotate(rot + dr_, Image.BICUBIC, expand=True)
     x, y = round(cx - st.width / 2), round(cy - st.height / 2 - lift)
+    if cyl and not lift:
+        st, x = wrap(st, x, *cyl)
     off, bl = 3 + lift * .9, 2.2 + lift * .5
     pad = int(bl * 3 + 2)
     sh = Image.new("L", (st.width + 2 * pad, st.height + 2 * pad), 0)
@@ -171,6 +195,9 @@ def put_sticker(arr_img, d, cx, cy, rot, p, star=False, shadow_surface=SHADOW):
     multiply_shadow(arr_img, (sh.filter(ImageFilter.GaussianBlur(bl)),
                               (x + round(off * .6) - pad, y + round(off) - pad)), shadow_surface)
     return st, (x, y)
+
+
+HOP = {-2: (.045, .985, 1.03), -1: (.075, .99, 1.02), 0: (0, 1.025, .955), 1: (0, .995, 1.01)}
 
 
 def drop_pose(p):
@@ -186,10 +213,13 @@ class Frame:
         rng = np.random.default_rng(seed)
         self.flicker = 1 + rng.normal(0, .0045)   # stop-motion exposure flicker per pose
 
-    def product(self, n, h, cx, base, p, tilt=0.0, sticker_p=None, sticker_d=None):
+    def product(self, n, h, cx, base, p, tilt=0.0, sticker_p=None, sticker_d=None, hop=None, spot=None):
         if p < -3:
             return
         lift, sx, sy = drop_pose(p)
+        if hop is not None and hop in HOP:     # small on-the-beat hop of a standing pack
+            lift, sx, sy = HOP[hop]
+            p = hop
         im = cut(n, h)
         w = im.width
         im = im.resize((max(4, round(w * sx)), max(4, round(h * sy))), Image.LANCZOS)
@@ -201,13 +231,14 @@ class Frame:
         multiply_shadow(self.a, blob(w * (.96 + .25 * (1 - k)), w * .075 * (2 - k), 3 + 10 * (1 - k), 210 * k ** 2,
                                      center=(cx, base - 2)))
         multiply_shadow(self.a, blob(w * 1.5, w * .30, 26, 95 * k, center=(cx + w * .22, base - w * .07)))
+        multiply_shadow(self.a, blob(w * .86, max(3, w * .03), 1.4, 170 * k ** 3, center=(cx, base - 1)))
         x, y = round(cx - im.width / 2), round(base - im.height - z)
         if sticker_p is not None and sticker_p >= -2:
             # sticker shadow lands on the pack, so draw the pack into the frame now
             self._paste(im, (x, y))
-            fx, fy, rot = SPOT[n]
+            fx, fy, rot = (spot or SPOT)[n]
             put = put_sticker(self.a, sticker_d, x + fx * im.width, y + fy * im.height, rot, sticker_p,
-                              shadow_surface=(70, 40, 40))
+                              shadow_surface=(70, 40, 40), cyl=(x + im.width / 2, im.width / 2))
             if put:
                 self._paste(*put)
         else:
@@ -272,39 +303,53 @@ def pose(f, beat, lead=0):
 
 # ---- layout -----------------------------------------------------------------------------------------------
 CLOSE_K, CLOSE_BASE = 46, 1400          # px per cm in the product close-ups; pack base y (72.9 %)
-WIDE_K, WIDE_BASE, GAP = 26.5, 1185, 14
-_ws = {n: round(Image.open(f"{CUT}/{n}.png").width * round(CM[n] * WIDE_K) / Image.open(f"{CUT}/{n}.png").height)
-       for n in ORDER}
-_x = TX - (sum(_ws.values()) + GAP * 4) / 2
-LINE_X = {}
-for n in ORDER:
-    LINE_X[n] = _x + _ws[n] / 2
-    _x += _ws[n] + GAP
-TILT = {"redken": .8, "biolage": -.7, "matrix": .9, "goldwell": -.8, "designme": .7}
-BRANDS = [("Redken", 2), ("Biolage", 2.5), ("Matrix", 3), ("Goldwell", 3.5), ("DesignMe", 4)]
+WIDE_K, WIDE_BASE, GAP = 29, 1215, 18
+HOOK_K, HOOK_BASE = 21, 1440
+
+
+def row(k, gap):
+    ws = {n: round(Image.open(f"{CUT}/{n}.png").width * round(CM[n] * k) / Image.open(f"{CUT}/{n}.png").height)
+          for n in ORDER}
+    x, xs = TX - (sum(ws.values()) + gap * (len(ORDER) - 1)) / 2, {}
+    for n in ORDER:
+        xs[n] = x + ws[n] / 2
+        x += ws[n] + gap
+    return ws, xs
+
+
+_ws, LINE_X = row(WIDE_K, GAP)
+_hws, HOOK_X = row(HOOK_K, 22)
+# line-up sticker spots: varied height/tilt, below every brand name (fraction of pack w, h, tilt)
+SPOT_WIDE = {"redken": (.50, .82, -14), "biolage": (.50, .80, 11), "matrix": (.50, .70, -6), "designme": (.52, .85, -9)}
+HOPS = {n: [33 + j, 41 - j] for j, n in enumerate(ORDER)}   # CTA: a wave out and back, one pack per beat
+
+
+def hop_pose(f, beats):
+    for b in beats:
+        q = pose(f, b)
+        if -2 <= q <= 1:
+            return q
+    return None
+TILT = {"redken": .8, "biolage": -.7, "matrix": .9, "designme": .7}
 
 
 def render(f):
     seed = f // 2
     if f < BEAT(PROD0) - 4:                                    # hook
         fr = Frame(PLATE_CLOSE, seed)
-        fr.text("Boxing Week", ht.serif(132), 420)
-        d = 560
-        put = put_sticker(fr.a, d, TX, 850, -7, 99, star=True)
+        for j, n in enumerate(ORDER):   # the five packs already standing; a hop wave on beats 4-6
+            fr.product(n, round(CM[n] * HOOK_K), HOOK_X[n], HOOK_BASE, 99, TILT[n] * .6,
+                       hop=hop_pose(f, [4 + j * .5]))
+        fr.text("Boxing Week", ht.serif(128), 318)
+        sp = pose(f, 2)                 # sticker hovers (readable) and slaps down on the first kick
+        hov = None if sp >= -2 else (1.14, 5 + (seed % 2) * 2, 20 + (seed % 3) * 3)
+        put = put_sticker(fr.a, 420, TX, 680, -7, sp if sp >= -2 else 0, star=True, hover=hov)
         fr._paste(*put)
-        fr.text("SALON FAVOURITES", ht.sans(40, "SemiBold"), 1230, pop=pose(f, 1.5))
-        fy = ht.sans(44, "Bold")
-        for i, (b, k) in enumerate(BRANDS):
-            p = pose(f, k)
-            if p < 0:
-                continue
-            yy, xs = (1310, [-235, 0, 215][i]) if i < 3 else (1378, [-125, 120][i - 3])
-            fr.text(b, fy, yy, fill=RED, x=TX + xs, pop=p)
-        fr.text("LIMITED TIME OFFER", ht.sans(40, "ExtraBold"), 1458, pop=pose(f, 5))
-        fr.text("*Exclusions apply", ht.sans(26, "Medium"), 1500, pop=pose(f, 5))
+        fr.text("LIMITED TIME OFFER", ht.sans(40, "ExtraBold"), 948, pop=pose(f, 3))
+        fr.text("*Exclusions apply", ht.sans(26, "Medium"), 984, pop=pose(f, 3))
         return fr.out()
     if f < BEAT(LINE0) - 6:                                    # one pack per shot
-        i = max(j for j in range(5) if j == 0 or f >= BEAT(PROD0 + 4 * j) - 4)
+        i = max(j for j in range(len(ORDER)) if j == 0 or f >= BEAT(PROD0 + 4 * j) - 4)
         n = ORDER[i]
         b0 = PROD0 + 4 * i
         fr = Frame(PLATE_CLOSE, seed)
@@ -321,11 +366,12 @@ def render(f):
     cta = pose(f, CTA)
     for j, n in enumerate(ORDER):
         h = round(CM[n] * WIDE_K)
-        sp = pose(f, 32.5 + j * .5)
+        sp = pose(f, LINE0 + 4.5 + j * .5)
         fr.product(n, h, LINE_X[n], WIDE_BASE, pose(f, LINE0 + j), TILT[n] * .6,
-                   sticker_p=sp if sp >= -2 else None, sticker_d=round(min(_ws[n] * .86, 118)))
+                   sticker_p=sp if sp >= -2 else None, sticker_d=round(min(_ws[n] * 1.12, 176)),
+                   hop=hop_pose(f, HOPS[n]), spot=SPOT_WIDE)
     if cta < 0:
-        p = pose(f, LINE0 + 4.5)
+        p = pose(f, LINE0 + 4)
         fr.text("Boxing Week", ht.serif(104), 360, pop=p)
         fr.text("30% OFF*", ht.sans(92, "ExtraBold"), 476, fill=RED, pop=p)
         fr.text("LIMITED TIME OFFER", ht.sans(36, "ExtraBold"), 532, pop=p)
@@ -346,12 +392,17 @@ def main():
         for t in ts:
             Image.fromarray(render(F(t))).save(f"{S}/bw/v3_{t:05.2f}.png")
         return
+    a, b = 0, NF
+    if "--range" in args:
+        i = args.index("--range")
+        a, b = int(args[i + 1]), int(args[i + 2])
+        args = args[:i] + args[i + 3:]
     out = args[0] if args else f"{D}/CHATTERS_bw_v3_SILENT.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
                           "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709",
                           "-colorspace", "bt709", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-    for f in range(NF):
+    for f in range(a, b):
         p.stdin.write(render(f).tobytes())
     p.stdin.close()
     p.wait()

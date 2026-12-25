@@ -1,7 +1,7 @@
-"""bw_v4 — "5 Boxing Week restocks" countdown (5 -> 1, not a sales ranking), 30% off Redken, Biolage, Matrix, Goldwell, DesignMe
+"""bw_v4 — "Boxing Week restocks": one product at a time, 30% off Redken, Biolage, Matrix, DesignMe
 (chatters.ca homepage banners "30% OFF* Limited time offer", *Exclusions apply; regular sizes only, 1 L not on sale,
-none shown). No prices, no end date. Set: Adobe Stock 137784968 (white mosaic tile + marble vanity, make_plate.py).
-Each product: big numeral + its pack sub-line as the hair-need hook. Track 506617443 at 112 bpm -> beat grid B = 60/112.
+none shown). No prices, no end date. Set: bathroom countertop from Adobe Stock 491681468 + 313378127 + 197101866 (make_plate.py).
+Each product: its pack sub-line as the hair-need hook. Track 506617443 at 112 bpm -> beat grid B = 60/112.
 PREVIEW=0,5.5 renders stills only."""
 import math
 import os
@@ -24,18 +24,10 @@ W, H, FPS = 1080, 1920, 30
 B = 60 / 112
 TX = 465            # text/product centre: right ~15 % (IG buttons) stays clear
 INK, GREY, RED = (28, 28, 31), (92, 92, 97), (178, 34, 40)
-WALL = (208, 226, 215)
+WALL = (236, 238, 239)
 FRONT_EDGE = 1558   # marble front lip (make_plate.py)
-def tinted():
-    """Soft sage on the tile wall only (sets it apart from boxing30's white marble); the marble stays neutral."""
-    a = np.asarray(Image.open(f"{S}/v4/plate.png").convert("RGB"), np.float32)
-    k = np.clip((1165 - np.arange(H, dtype=np.float32)) / 30, 0, 1)[:, None, None]
-    return Image.fromarray(np.uint8(a * (1 - k) + a * np.array(TINT, np.float32) * k))
-
-
-TINT = (.835, .905, .855)
-PLATE = tinted()
-CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "goldwell": 19.5, "designme": 20.0}  # real heights, cm
+PLATE = Image.open(f"{S}/v4/plate2.png").convert("RGB")
+CM = {"redken": 19.5, "biolage": 21.0, "matrix": 19.0, "designme": 20.0}  # real heights, cm
 CUTS = {}
 
 
@@ -82,36 +74,27 @@ def place(layer, n, x0, base, h):
     layer.alpha_composite(im, (x, y))
 
 
-# ---------- countdown order (5 -> 1) and the shelf line-up (left -> right = 5 .. 1) ----------
-SOLOS = [  # (cut, numeral, brand, name, pack sub-line)
-    ("designme", "5", "DESIGNME", "Puff.Me Volumizing Mousse", "whip it up"),
-    ("goldwell", "4", "GOLDWELL", "Color Brilliance Shampoo", "for fine to medium hair"),
-    ("matrix", "3", "MATRIX", "Mega Sleek Shampoo", "smoothing, for frizzy hair"),
-    ("biolage", "2", "BIOLAGE", "Color Last Shampoo", "for colour-treated hair"),
-    ("redken", "1", "REDKEN", "All Soft Shampoo", "for dry, brittle hair"),
+# ---------- order of the solo shots ----------
+SOLOS = [  # (cut, brand, name, pack sub-line)
+    ("designme", "DESIGNME", "Puff.Me Volumizing Mousse", "whip it up"),
+    ("matrix", "MATRIX", "Mega Sleek Shampoo", "smoothing, for frizzy hair"),
+    ("biolage", "BIOLAGE", "Color Last Shampoo", "for colour-treated hair"),
+    ("redken", "REDKEN", "All Soft Shampoo", "for dry, brittle hair"),
 ]
-K, BASE = 25.0, 1345
-GAP = 16
-
-
-def _gx():
-    ws = [cut(n).width * CM[n] * K / cut(n).height for n, *_ in SOLOS]
-    x = TX - (sum(ws) + GAP * 4) / 2
-    out = {}
-    for (n, *_), w in zip(SOLOS, ws):
-        out[n] = x
-        x += w + GAP
-    return out
-
-
-GX = _gx()
+K, BASE = 25.0, 1362
+# styled cluster beside the towels, left -> right: (cut, base, scale, gap to the next pack); lower base = nearer
+CLUSTER = [("designme", BASE, 1.0, -16), ("biolage", BASE - 38, .97, -14), ("matrix", BASE - 4, 1.0, -8), ("redken", BASE, 1.0, 0)]
+GX, x = {}, 345
+for n, bs, sc, gap in CLUSTER:
+    GX[n] = (x, bs, sc)
+    x += cut(n).width * CM[n] * K * sc / cut(n).height + gap
 
 
 def group(nudge, only=None):
     layer = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-    for n, *_ in SOLOS:
+    for n in sorted(GX, key=lambda n: GX[n][1]):          # back to front
         if only is None or n in only:
-            place(layer, n, GX[n] + nudge[n][0], BASE + nudge[n][1], CM[n] * K)
+            place(layer, n, GX[n][0] + nudge[n][0], GX[n][1] + nudge[n][1], CM[n] * K * GX[n][2])
     return layer
 
 
@@ -137,9 +120,8 @@ def ov(rows, grow=45, cx=TX):
 
 
 MAXW = int(W * .70)
-# solo layouts alternate: (product centre, numeral centre, px per cm); the middle one is a closer shot
-LAY = {"designme": (610, 262, 33.0), "goldwell": (300, 660, 33.0), "matrix": (610, 250, 41.0),
-       "biolage": (300, 660, 33.0), "redken": (610, 250, 38.0)}
+# solos: centred under the text, px per cm varies for closer and wider shots; they glide in from alternate sides
+LAY = {"designme": (TX, 1, 37.0), "matrix": (TX, -1, 42.0), "biolage": (TX, 1, 36.0), "redken": (TX, -1, 40.0)}
 
 
 def sans(s, size, wt="SemiBold"):
@@ -148,28 +130,27 @@ def sans(s, size, wt="SemiBold"):
 
 rnd = np.random.default_rng(4)
 NUDGE = {n: (int(rnd.integers(-3, 4)), int(rnd.integers(-2, 3))) for n, *_ in SOLOS}
-HOOK, PER, OUTRO, CTA_B, TOTAL_B = 6, 5, 3, 34, 44
-START = {"goldwell", "matrix", "biolage"}      # on the vanity at frame 0
+HOOK, PER, OUTRO, CTA_B, TOTAL_B = 6, 5, 3, 29, 39
+START = {"matrix", "biolage"}      # on the vanity at frame 0
 LAND = [("designme", 1), ("redken", 2)]        # these two are set down on beats 1 and 2
 SHOTS = [(0, HOOK, "hook", 0)]
 for i, s in enumerate(SOLOS):
     SHOTS.append((HOOK + PER * i, HOOK + PER * (i + 1), s[0], 10 + i))
-SHOTS.append((HOOK + PER * 5, TOTAL_B, NUDGE, 40))
+SHOTS.append((HOOK + PER * 4, TOTAL_B, NUDGE, 40))
 CTA_AT, TOTAL = CTA_B * B, TOTAL_B * B
-BRANDS = "Redken  ·  Biolage  ·  Matrix  ·  Goldwell  ·  DesignMe"
+BRANDS = "Redken  ·  Biolage  ·  Matrix  ·  DesignMe"
 
-O = [(0, HOOK * B - .05, ov([(.165, "5", ht.serif(250)),
-                            (.236, "Boxing Week restocks", ht.fit("Boxing Week restocks", ht.script, 96, MAXW)),
+O = [(0, HOOK * B - .05, ov([(.165, "Boxing Week", ht.fit("Boxing Week", ht.serif, 150, MAXW)),
+                            (.225, "restocks", ht.fit("restocks", ht.script, 130, MAXW)),
                             (.287, "ALL 30% OFF*", sans("ALL 30% OFF*", 80, "Bold"), RED)]), False),
      (3 * B, HOOK * B - .05, ov([(.33, "which one is yours?", sans("which one is yours?", 40), INK)]), True)]
-for i, (n, num, brand, name, sub) in enumerate(SOLOS):
+for i, (n, brand, name, sub) in enumerate(SOLOS):
     a = (HOOK + PER * i) * B
     b = a + PER * B - .04
-    O.append((a, b, ov([(.5, num, ht.serif(470), RED)], 61, LAY[n][1]), False))
     O.append((a, b, ov([(.218, name, ht.fit(name, ht.serif, 70, MAXW)),
                         (.256, f"{brand}  ·  30% OFF", sans(f"{brand}  ·  30% OFF", 34), GREY)]), False))
     O.append((a + .3, b, ov([(.16, sub, ht.fit(sub, ht.script, 96, MAXW))]), True))
-O.append(((HOOK + PER * 5) * B + .05, CTA_AT - .04,
+O.append(((HOOK + PER * 4) * B + .05, CTA_AT - .04,
           ov([(.19, "Restock your shelf,", ht.fit("Restock your shelf,", ht.serif, 108, MAXW)),
               (.245, "for less.", ht.fit("for less.", ht.script, 104, MAXW))]), True))
 
@@ -256,7 +237,7 @@ def render(k):
         slide = 0
         if isinstance(what, str) and not hook:   # each product glides in from its own side
             q = min(1, i / 10)
-            slide = (1 - q) ** 3 * (1 if LAY[what][0] > 500 else -1) * 260
+            slide = (1 - q) ** 3 * LAY[what][1] * 260
         prod = view(layer, zl, dx * 1.15, dy * 1.15)
         fr.alpha_composite(shift(prod, slide, 0) if abs(slide) >= 1 else prod)
         for dl, land in drops:                   # set down from above, soft settle
