@@ -29,6 +29,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 23 | Tue Dec 22 | Olaplex Jumbo Bottles up to 30% off — feed + story (online offer) | `olaplex_jumbo_post/` | — | `caption.txt` + `first_comment.txt` |
 | 24 | Wed Dec 23 | Beauty Steals 75% off reel (online, chatters.ca/75-off) | `steals75/` | Stock: Dance Pop Party | `caption.txt` + `first_comment.txt` |
 | 25 | Sat Dec 26 a.m. (Boxing Day; confirm in-salon pricing at LH) | Boxing Week 30% off reel: Redken, Biolage, Matrix, DesignMe (chatters.ca banners, regular sizes only; 1 L not discounted) | `boxing30/` | Stock: Groovy Hip-Hop | `caption.txt` + `first_comment.txt` |
+| 26 | Amy's birthday (date to confirm) | Happy birthday Amy: reel, feed post, Story | `amy_birthday/` reel, feed_4x5, story_9x16, caption.txt, first_comment.txt | Ready, waiting for user OK |  |
 | 25 pick | Dec 26 (proposed) | bw_cart "What's in your cart?" reel: basket, real hands, styled counter; Redken, Biolage, Matrix, DesignMe 30% off* | `bw_cart/CHATTERS_bw_cart.mp4`, caption.txt, first_comment.txt | Ready, waiting for user OK |  |
 | 25 alt | Pick ONE in place of #25 (user to choose) | Boxing Week 30% off, 5-agent competition: v1 website banner, v2 Lawson Heights station, v3 stop-motion stickers, v4 restocks on a marble bathroom counter (no numbers), v5 colour-block | `bw_v1/` to `bw_v5/` | Stock: Vlog Future Bass / Fashion Beauty Vlog / Cool Creatives / Sunshine On Your Face / Abstract Fashion Chill | `caption.txt` + `first_comment.txt` in each folder |
 
