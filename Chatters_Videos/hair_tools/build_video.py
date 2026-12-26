@@ -1,11 +1,11 @@
-"""Hair tools sale reel. Full-frame stock footage + chatters.ca product photos on their own white background. No composites.
+"""Hair tools sale reel. Full-frame footage and a photo shot at Chatters Lawson Heights + chatters.ca product photos on their own white background. No composites.
 Offer (chatters.ca/hair-tools-sale, read 2026-12-26): up to 60% off, Dec 23-31 2026, in-store and online, select products, prices as marked.
-Adobe Stock 1948186852, 864856951 (free, isGenTech false); music 676139631, 112 bpm. Product photos and raw stock are not in the repo.
+No stock footage. Music: Adobe Stock 676139631, 112 bpm. Product photos are not in the repo.
 PREVIEW=1 saves stills only."""
 import os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 D = os.path.dirname(os.path.abspath(__file__))
 S = "/tmp/claude-0/s/092276988535/scratchpad/tools"
 sys.path.insert(0, os.path.expanduser("~/.claude/plugins/synced/aaa4054b-393e-49a4-a4aa-cf26603f340c_09a11075-96da-4ac6-a038-39dc0a7b9638/chatters-house-style/skills/chatters-house-style/scripts"))
@@ -82,10 +82,25 @@ CTA = ov([(610, "Up to 60% off*", "se", 124, WHITE), (740, "hair tools until Dec
           (985, "Chatters Lawson Heights", "sa", 42, WHITE), (1045, "Lawson Heights Mall, Saskatoon", "sa", 38, WHITE), (1110, "Call to check stock: 306-931-3010", "sa", 42, WHITE),
           (1210, "*Select products only, prices as marked.", "sa", 30, WHITE)], logo=("white", 385, .38), dim=(-900, 500, .5), shadow=True)
 T, C = "setpts=N/30/TB,", ":flags=lanczos"
-SH = [("flat", .2, T + "scale=1080:1920" + C, 0, 6, HOOK),
-      ("auburn", 3.0, T + "crop=940:1671:70:60,scale=1080:1920" + C, 6, 11, WHEN),
+R = os.path.dirname(D)
+SRC = {"asma": f"{R}/asma_xmas_before_after/src/after_video.mp4", "rose": f"{R}/rose_layers_trend/src/after_video.mov", "station": f"{S}/station.mov"}
+FULL = "scale=1080:1920:force_original_aspect_ratio=increase" + C + ",crop=1080:1920,setsar=1"
+SH = [("asma", 21.3, "fps=30," + T + FULL + ",hqdn3d=2:2:4:4,cas=.35,eq=contrast=1.04:brightness=.015", 0, 6, HOOK),
+      ("rose", .3, "fps=30," + T + FULL, 6, 11, WHEN),
       ("wand", 0, 0, 11, 16, 0), ("chronos", 0, 0, 16, 21, 0), ("avanti", 0, 0, 21, 26, 0), ("dyson", 0, 0, 26, 31, 0),
-      ("auburn", 14.0, T + "crop=940:1671:70:60,scale=1080:1920" + C, 31, 41, CTA)]
+      ("station", 0, T + "setsar=1", 31, 41, CTA)]
+
+
+def station():
+    """Slow push in on the station photo, sub-pixel smooth."""
+    im = ImageOps.exif_transpose(Image.open(f"{R}/asma_flash_sale/src/p3_station.jpg")).convert("RGB")
+    N = round(10 * B * FPS) + 5
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv"]
+                         + X264[:4] + ["-crf", "12"] + X264[6:] + [SRC["station"]], stdin=subprocess.PIPE)
+    for i in range(N):
+        z = im.height / H / (1 + .06 * i / N)
+        p.stdin.write(im.transform((W, H), Image.AFFINE, (z, 0, im.width * .515 - z * CX, 0, z, im.height / 2 - z * 960), Image.BICUBIC).tobytes())
+    p.stdin.close(); p.wait()
 
 
 def shot(k):
@@ -112,12 +127,13 @@ def shot(k):
         return out
     t.save(f"{S}/t{k}.png")
     fade = "" if k == 0 else ",fade=in:st=0.05:d=0.3:alpha=1"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(st), "-i", f"{S}/{n}.mov", "-loop", "1", "-framerate", str(FPS), "-i", f"{S}/t{k}.png", "-filter_complex",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(st), "-i", SRC[n], "-loop", "1", "-framerate", str(FPS), "-i", f"{S}/t{k}.png", "-filter_complex",
                     f"[0:v]{vf}[v];[1:v]format=rgba{fade}[t];[v][t]overlay=format=auto"] + (["-ss", "1", "-frames:v", "1", f"{S}/pv{k}.png"] if PREV else ["-frames:v", str(N)] + X264 + [out]), check=True)
     return out
 
 
 if __name__ == "__main__":
+    station()
     with ProcessPoolExecutor(4) as ex:
         L = list(ex.map(shot, range(len(SH))))
     if not PREV:
