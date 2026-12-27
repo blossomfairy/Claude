@@ -1,4 +1,4 @@
-"""Asma "Silver or blonde?" New Year reel (15.3 s, 117.45 bpm) + 5-slide post. Real Lawson Heights client footage/photos by Asma;
+"""Asma "Silver blend?" New Year reel (15.3 s, 117.45 bpm) + 5-slide post. Real Lawson Heights client footage/photos by Asma;
 one stock shot only: Adobe Stock 595963299 (twin sparkler on black, free, isGenTech false), not in the repo.
 Client/stylist faces show in the mirror at 6.7-8.9, 12.9-15.9, 19.2-20.6 s of the source: those windows are never used.
 PREVIEW=1 saves one still per shot. POST=1 builds the slides only."""
@@ -45,13 +45,13 @@ def photo(n):
 VID, SPK = f"{A}/asma_blonde_video.mp4", f"{S}/spark.mov"
 CROWN, ENDS = (.51, .372, .74), (.47, .618, .76)          # p2_close: centre x, centre y, crop width (fractions)
 BOT = (1000, 1450, .6)
-SH = [(0, 4, VID, 5.05, ov([(1270, "Silver or blonde?", "se", 124)], dim=BOT)),
-      (4, 7, "p2_close", CROWN, ov([(1290, "Silver up top", "sc", 150)], dim=BOT)),
-      (7, 10, "p2_close", ENDS, ov([(1290, "blonde at the ends", "sc", 150)], dim=BOT)),
-      (10, 14, SPK, 7.0, ov([(1040, "New year.", "se", 124), (1180, "Have both.", "sc", 160)])),
+SH = [(0, 4, VID, 5.05, ov([(1270, "Silver blend?", "se", 150)], dim=BOT)),
+      (4, 7, "p2_close", CROWN, ov([(1290, "Blended from the top", "sc", 150)], dim=BOT)),
+      (7, 10, "p2_close", ENDS, ov([(1290, "right to the ends", "sc", 150)], dim=BOT)),
+      (10, 14, SPK, 7.0, ov([(1040, "New year.", "se", 124), (1180, "New silver blend.", "sc", 170)])),
       (14, 18, VID, 10.7, None),
       (18, 22, VID, 16.15, None),
-      (22, 30, VID, 21.0, ov([(640, "Hair by Asma", "sc", 170), (810, "Silver or blonde? Tell us below.", "sa", 46), (945, "Call and ask for Asma", "sa", 42),
+      (22, 30, VID, 21.0, ov([(640, "Silver blend by Asma", "sc", 150), (810, "Would you try a silver blend? Tell us below.", "sa", 46), (945, "Call and ask for Asma", "sa", 42),
                               (1025, "306-931-3010", "sa", 60), (1120, "Chatters, Lawson Heights Mall, Saskatoon", "sa", 36)], logo=(330, .38), dim=(-900, 500, .5)))]
 
 
@@ -82,12 +82,12 @@ def slides():
         im = photo(n); cw = im.width * w; ch = cw * 1.25; x = min(max(cx * im.width - cw / 2, 0), im.width - cw); y = min(max(cy * im.height - ch / 2, 0), im.height - ch)
         return im.crop((round(x), round(y), round(x + cw), round(y + ch))).resize((1080, 1350), Image.LANCZOS)
     low = (900, 1230, .55)
-    P = [(crop("p3_station", .5, 1, 1), ov([(1200, "Silver or blonde?", "se", 118), (1290, "Swipe", "sa", 34)], 1350, dim=low)),
-         (crop("p2_close", .5, .26, .9), ov([(1215, "Silver up top", "sc", 140)], 1350, dim=low)),
-         (crop("p2_close", .47, .66, .9), ov([(1215, "Soft blonde at the ends", "sc", 140)], 1350, dim=low)),
+    P = [(crop("p3_station", .5, 1, 1), ov([(1200, "Silver blend?", "se", 140), (1290, "Swipe", "sa", 34)], 1350, dim=low)),
+         (crop("p2_close", .5, .26, .9), ov([(1215, "Blended from the top", "sc", 140)], 1350, dim=low)),
+         (crop("p2_close", .47, .66, .9), ov([(1215, "right to the ends", "sc", 140)], 1350, dim=low)),
          (crop("p1_wide", .5, .47, 1), ov([(1215, "Long layers that move", "sc", 140)], 1350, dim=low)),
-         (crop("p2_close", .5, .5, 1), ov([(330, "New year. Have both.", "se", 100), (440, "Save this for your next appointment", "sa", 40), (590, "Cool silver up top", "sc", 100), (710, "Soft blonde ends", "sc", 100),
-                                          (830, "Long, light layers", "sc", 100), (1010, "Hair by Asma", "sa", 46), (1075, "Call and ask for Asma: 306-931-3010", "sa", 40),
+         (crop("p2_close", .5, .5, 1), ov([(330, "New year, silver blend", "se", 100), (440, "Save this for your next appointment", "sa", 40), (590, "Silver blend, top to ends", "sc", 100), (710, "Long, light layers", "sc", 100),
+                                          (830, "Soft, curved ends", "sc", 100), (1010, "Silver blend by Asma", "sa", 46), (1075, "Call and ask for Asma: 306-931-3010", "sa", 40),
                                           (1135, "Chatters, Lawson Heights Mall, Saskatoon", "sa", 34)], 1350, logo=(120, .34), dim=(-900, 100, .58)))]
     for i, (im, t) in enumerate(P, 1):
         im = im.convert("RGBA"); im.alpha_composite(t); im.convert("RGB").save(f"{D}/post_{i}.jpg", quality=94, subsampling=0)
@@ -100,5 +100,5 @@ if __name__ == "__main__":
             L = list(ex.map(shot, range(len(SH))))
         if not os.environ.get("PREVIEW"):
             open(f"{S}/l.txt", "w").write("".join(f"file '{p}'\n" for p in L))
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{S}/l.txt", "-c", "copy", "-movflags", "+faststart", f"{D}/CHATTERS_ASMA_silver_blonde_SILENT.mp4"], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{S}/l.txt", "-c", "copy", "-movflags", "+faststart", f"{D}/CHATTERS_ASMA_silver_SILENT.mp4"], check=True)
     print("CTA", 22 * B)
