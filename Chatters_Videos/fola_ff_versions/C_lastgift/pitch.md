@@ -1,0 +1,1 @@
+C Last Gift: holiday angle. Stock gift-bow hook 'Last-minute gift? Sunday is the last day', product cards tagged to the host / bestie / Secret Santa interleaved with Fola's hair ('for you: holiday-photo hair'), Fola portrait 'Book Fola for your holiday hair', flyer, CTA. Jingle Bells celesta, 24.8 s. Best blend of sale + Fola + season.

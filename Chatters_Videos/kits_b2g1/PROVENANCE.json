@@ -1,0 +1,12 @@
+{
+ "offer": "Buy 2, get 1 free on holiday kits: stated by the user 2026-12-20; NOT on chatters.ca that day (site shows 'Holiday Kits on Sale' at 25% off online). Fine print kept to '*Ask in salon for details.' Confirm scope/dates before posting.",
+ "stock": [
+  {"id": "239499391", "source": "Adobe Stock (free, isGenTech=false)", "use": "gold/silver gift boxes filling a table, top-down", "url": "https://stock.adobe.com/239499391"},
+  {"id": "309063120", "source": "Adobe Stock (free, isGenTech=false)", "use": "white satin bow on a gift box", "url": "https://stock.adobe.com/309063120"},
+  {"id": "545822379", "source": "Adobe Stock (free, isGenTech=false)", "use": "sack of wrapped presents, string lights", "url": "https://stock.adobe.com/545822379"},
+  {"id": "464285153", "source": "Adobe Stock (free, isGenTech=false)", "use": "presents on a wooden table, tree bokeh", "url": "https://stock.adobe.com/464285153"}
+ ],
+ "packshots": "chatters.ca 'Holiday Kits on Sale' product images (VERB Stellar Moisture Kit, Sebastian Drench Kit, L'Oreal Professionnel Metal Detox Trio, KMS Moistrepair Trio, Joico Moisture Recovery Kit, Schwarzkopf BC Moisture Kick Trio, designME Bounce.Me Curl Kit, Coco & Eve Hair Repair Icons Set, Biolage Hydra Source Duo); all IN_STOCK online 2026-12-20; kept out of the public repo. IGK Smoothing kit skipped (model's face printed on box).",
+ "music": "Jingle Bells, B_piano, original MIDI arrangement (public domain melody).",
+ "note": "No faces. Raw stock + packshots in scratchpad only."
+}

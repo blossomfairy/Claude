@@ -1,0 +1,9 @@
+{
+  "stock": [
+    {"source": "Adobe Stock", "id": "549330107", "title": "Hands tie a gift wrapping bow.", "pricing": "free",
+     "isGenTech": false, "license": "licensed via Adobe for creativity MCP 2026-12-17, HD 1080",
+     "used": "10.43-11.74 s (src 5.0-6.3 s), centre 9:16 crop, hands only, no faces",
+     "local_file": "$STOCK_DIR/stock_549330107.mov (not in repo)"}
+  ],
+  "own_assets": "../../asma_flash_sale/src/: asma_blonde_video.mp4, p1_wide.jpg, p2_close.jpg, flyer_friends_family.jpg, chatters_ff_ad_screenrec.mov"
+}

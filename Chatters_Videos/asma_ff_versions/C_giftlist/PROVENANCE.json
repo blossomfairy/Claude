@@ -1,0 +1,10 @@
+{
+  "video": "CHATTERS_asma_ff_C_A_celesta.mp4 / CHATTERS_asma_ff_C_SILENT.mp4",
+  "chatters_sources": "../../asma_flash_sale/src: asma_blonde_video.mp4 (face-free windows 9.2-11.2, 11.0-12.3, 16.2-17.5, 21.0-26.2 s), p1_wide.jpg, p2_close.jpg, p3_station.jpg, flyer_friends_family.jpg, chatters_ff_ad_screenrec.mov (stills at 5.2, 6.3, 7.4, 8.6 s, cropped x 52-404 y 32-656: no FB icons, no banner)",
+  "stock": [
+    {"provider": "Adobe Stock", "id": "549330107", "title": "Hands tie a gift wrapping bow.", "pricing": "free", "isGenTech": false,
+     "used": "0-2.6 s hook, source 9.5-12.1 s, 9:16 crop x 1150-2366", "faces": "none (hands only)",
+     "raw_location": "$STOCK_DIR (default /tmp/claude-0/s/092276988535/scratchpad/C/raw), not in repo"}
+  ],
+  "music": "Jingle Bells (J. L. Pierpont, 1857, public domain), own arrangement, build_music.py option A_celesta, FluidR3_GM soundfont, 92 BPM, chorus + tag, END_BEAT=38"
+}

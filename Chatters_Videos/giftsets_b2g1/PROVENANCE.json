@@ -1,0 +1,31 @@
+{
+ "offer": "Buy 2, get 1 free on holiday gift sets: stated by the user 2026-12-20; NOT on chatters.ca that day. Fine print kept to '*Ask in salon for details.' Confirm scope/dates before posting.",
+ "stock": [
+  {
+   "id": "230636629",
+   "source": "Adobe Stock (free, isGenTech=false)",
+   "use": "presents filling a table, top-down",
+   "url": "https://stock.adobe.com/230636629"
+  },
+  {
+   "id": "185254358",
+   "source": "Adobe Stock (free, isGenTech=false)",
+   "use": "hands wrapping a box",
+   "url": "https://stock.adobe.com/185254358"
+  },
+  {
+   "id": "466263792",
+   "source": "Adobe Stock (free, isGenTech=false)",
+   "use": "wrapped gifts by a tree",
+   "url": "https://stock.adobe.com/466263792"
+  },
+  {
+   "id": "466325507",
+   "source": "Adobe Stock (free, isGenTech=false)",
+   "use": "gifts on a table, bokeh",
+   "url": "https://stock.adobe.com/466325507"
+  }
+ ],
+ "packshots": "chatters.ca Gift Sets product images (Biolage Full Rescue Duo, Matrix Food For Soft Trio, Moroccanoil Stocking Stuffer, Olaplex Total Hair Repair Set, Pureology Strength Cure Trio, milk_shake Icy Blond Mini Duo, Kerasilk Repairing Trio, Paul Mitchell Cozy With The Classics, Wella Ultimate Repair Kit); kept out of the public repo.",
+ "note": "No faces. Raw stock + packshots in scratchpad only."
+}
