@@ -37,6 +37,7 @@ Post 6:30-8:30 pm or 11 am-1 pm (Saskatchewan time) until Instagram Insights "Mo
 | 31 | Sat Jan 2 or later | Marina "See that line?" before/after reel | `marina_line/CHATTERS_MARINA_line.mp4` (or SILENT) | `caption.txt` + `first_comment.txt` | Ready; client consent |
 | 32 | 2-3 days after #31 | Marina before/after swipe post, 4 slides | `marina_line/post_1-4.jpg` | `caption_post.txt` + `first_comment.txt` | Ready; client consent |
 | 33 | Wed Dec 30, story again Dec 31 and Jan 1 | Happy New Year + hours (Dec 31 10-5, Jan 1 closed, Jan 2 regular) | `new_year_hours/` feed, story, 8.5 s reel | `caption.txt` + `first_comment.txt` | Ready |
+| 34 | After consent is confirmed | Ear piercing by Amy, before/after | 2-slide post + 9 s reel, sent in chat only | `amy_piercing/caption.txt` + `first_comment.txt` | Waiting for client (or parent/guardian) OK |
 | 25 pick | Dec 26 (proposed) | bw_cart "What's in your cart?" reel: basket, real hands, styled counter; Redken, Biolage, Matrix, DesignMe 30% off* | `bw_cart/CHATTERS_bw_cart.mp4`, caption.txt, first_comment.txt | Ready, waiting for user OK |  |
 | 25 alt | Pick ONE in place of #25 (user to choose) | Boxing Week 30% off, 5-agent competition: v1 website banner, v2 Lawson Heights station, v3 stop-motion stickers, v4 restocks on a marble bathroom counter (no numbers), v5 colour-block | `bw_v1/` to `bw_v5/` | Stock: Vlog Future Bass / Fashion Beauty Vlog / Cool Creatives / Sunshine On Your Face / Abstract Fashion Chill | `caption.txt` + `first_comment.txt` in each folder |
 
